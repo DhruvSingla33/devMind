@@ -1,0 +1,98 @@
+// Content for the new Aarambh landing page, copied from the aarambh2.html design.
+// Live models load their standalone HTML from /public/models/<id>.html.
+
+export const MODELS = [
+  {
+    id: 'cardiac-cycle', name: 'Cardiac Cycle Lab', subj: 'Physiology', thumb: 'cycle', live: true,
+    desc: 'Wiggers diagram, animated heart and PV loop, all in sync. Loop any of the 7 phases.',
+    feat: ['Animation', 'Sound', 'Quiz', '7 conditions'],
+    keys: 'cardiac cycle wiggers pressure volume pv loop phases systole diastole isovolumetric ejection filling s1 s2 s3 s4 aortic stenosis regurgitation mitral heart failure exercise jvp a c v wave dicrotic notch ejection fraction',
+    tips: ['Tap a number (1–7) to loop one phase', 'Drag across the Wiggers diagram to scrub', 'Try a disease, then take the quiz at the bottom'],
+  },
+  {
+    id: 'heart-sounds', name: 'Heart Murmur Lab', subj: 'Medicine · Cardiology', thumb: 'murmur', live: true,
+    desc: 'Hear 14 valvular and congenital murmurs while watching valves, blood flow and the abnormal jets.',
+    feat: ['Sound', 'Animation', 'Auscultation sites'],
+    keys: 'murmur heart sounds valve aortic stenosis regurgitation mitral prolapse tricuspid pulmonary vsd asd pda coarctation tetralogy fallot hcm hypertrophic auscultation valsalva squat handgrip phonocardiogram s1 s2 click opening snap',
+    tips: ['Pick a condition, then press Listen (use headphones)', 'Tap a chest area to move the stethoscope', 'Try Valsalva, squatting and handgrip'],
+  },
+  {
+    id: 'ecg', part: true, name: 'ECG Lab', subj: 'Medicine · Cardiology', thumb: 'ecg', live: true,
+    desc: '26 conditions on a live monitor, with the conduction system lighting up and a full 12‑lead.',
+    feat: ['Live monitor', '12‑lead', '26 conditions'],
+    keys: 'ecg ekg electrocardiogram af atrial fibrillation flutter svt vt vf torsades asystole heart block wenckebach mobitz rbbb lbbb wpw stemi nstemi pericarditis hyperkalaemia hypokalaemia potassium lvh long qt arrhythmia conduction',
+    tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'],
+  },
+  {
+    id: 'inguinal', pro: true, name: 'Inguinal Canal 3D', subj: 'Anatomy · Surgery', thumb: 'inguinal', live: true,
+    desc: 'Rotate, peel the layers and watch indirect, direct and femoral hernias form, including the laparoscopic view.',
+    feat: ['3D', 'Hernias', 'Dissection'],
+    keys: 'inguinal canal hernia indirect direct femoral hesselbach triangle deep ring superficial ring spermatic cord anatomy surgery 3d laparoscopic tep tapp conjoint tendon external oblique cremaster',
+    tips: ['Drag to rotate, pinch to zoom, tap to name a part', 'Use Dissect to peel off layers', 'Pick a hernia and drag the size slider'],
+  },
+  { id: 'lung', name: 'Lung Sounds Lab', subj: 'Medicine · Respiratory', thumb: 'lung', live: false, desc: 'Crackles, wheeze, stridor, bronchial breathing and pleural rub on a tap‑to‑listen chest.', feat: ['Sound'], keys: 'lung breath sounds crackles wheeze stridor respiratory chest' },
+  { id: 'fetal', name: 'Fetal Circulation', subj: 'Physiology · OBGY', thumb: 'fetal', live: false, desc: 'Follow blood through the foramen ovale and ductus arteriosus, and watch what changes at birth.', feat: ['Animation'], keys: 'fetal circulation foramen ovale ductus arteriosus obgy paediatrics' },
+  { id: 'ctg', name: 'CTG Lab', subj: 'OBGY', thumb: 'ctg', live: false, desc: 'Accelerations and early, late and variable decelerations with fetal heart sounds.', feat: ['Sound', 'Quiz'], keys: 'ctg cardiotocography fetal heart rate deceleration obgy labour' },
+  { id: 'eye', name: 'Visual Pathway', subj: 'Anatomy · Ophthalmology', thumb: 'eye', live: false, desc: 'Tap a lesion anywhere along the pathway and see the field defect it causes.', feat: ['Interactive'], keys: 'visual pathway field defect hemianopia optic chiasma ophthalmology neuro' },
+  { id: 'nerve', name: 'Brachial Plexus', subj: 'Anatomy', thumb: 'nerve', live: false, desc: 'Injure any root, trunk or nerve and see the deficit: Erb, Klumpke, wrist drop, claw hand.', feat: ['Interactive'], keys: 'brachial plexus erb klumpke wrist drop claw hand nerve injury anatomy upper limb' },
+  { id: 'jvp', name: 'JVP Lab', subj: 'Medicine', thumb: 'jvp', live: false, desc: 'a, c and v waves with their patterns in TR, tamponade, complete heart block and more.', feat: ['Animation'], keys: 'jvp jugular venous pressure waves cannon tamponade constrictive' },
+];
+
+export const FILTERS = ['All', 'Physiology', 'Medicine', 'Anatomy', 'Coming soon'];
+
+export const PRICE = {
+  month: { p: 149, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
+  year: { p: 699, label: 'yearly', per: '/ year', was: '₹1,788', mo: 'Just ₹58 a month' },
+};
+
+export const FREE_FEATURES = [
+  { ok: true, text: 'Cardiac Cycle Lab and Heart Murmur Lab' },
+  { ok: true, text: 'ECG Lab: normal and sinus rhythms, STEMI, NSTEMI and pericarditis' },
+  { ok: true, text: 'Quizzes inside free models' },
+  { ok: true, text: 'Light and dark mode, slow‑motion controls' },
+  { ok: true, text: 'Progress saved on this device' },
+  { ok: false, text: 'ECG arrhythmias, blocks and electrolytes; Inguinal Canal 3D; new models' },
+  { ok: false, text: 'Mock tests and spaced revision' },
+];
+
+export const PRO_FEATURES = [
+  { bold: 'All models', text: ', including all 26 ECG conditions and Inguinal Canal 3D' },
+  { text: 'Every new model as soon as it launches' },
+  { text: 'All conditions, quizzes and explanations' },
+  { text: 'Mock tests and spaced revision', soon: true },
+  { text: 'Progress synced across phone and laptop' },
+  { text: 'Request the next model you want built' },
+];
+
+export const FAQS = [
+  ['Is Aarambh really free to start?', 'Yes. Two full models, plus the normal and ischaemia sections of ECG Lab, are free forever, with no card needed. Create an account only if you want to save progress across devices.'],
+  ['Can I cancel Pro anytime?', 'Yes. Cancel from your account and you keep Pro until the end of the period you paid for.'],
+  ['Which payment methods will you accept?', 'UPI (Google Pay, PhonePe, Paytm), debit and credit cards and net banking through a secure Indian payment gateway.'],
+  ['Is there a student or group discount?', 'Yes. Ask about batch pricing for your class or study group.'],
+];
+
+export const STEPS = [
+  { n: 1, color: 'sun', title: 'See it', text: 'Valves open, blood flows, impulses travel and layers peel away, all moving in real time and in slow motion.' },
+  { n: 2, color: '#ff4f6d', title: 'Hear it', text: 'Heart sounds, murmurs and monitor beeps play in sync with what you see. Use headphones for the best experience.' },
+  { n: 3, color: 'indigo', title: 'Test it', text: 'Exam‑style questions with instant explanations, and a button that takes you straight to the answer in the model.' },
+];
+
+export const WHY = [
+  ['Made for phones', 'Big buttons, slow‑motion controls and layouts that fit one hand.'],
+  ['No sign‑up', 'Open a model and start. Your progress is saved on your device.'],
+  ['Exam focused', 'Clinical pearls, criteria and mnemonics for NEET PG and INI‑CET.'],
+  ['Light and dark', 'Comfortable for late‑night revision. Tap the theme button anytime.'],
+];
+
+export function filterModels(filter, query) {
+  const q = query.trim().toLowerCase();
+  return MODELS.filter((m) => {
+    if (filter === 'Coming soon' && m.live) return false;
+    if (filter !== 'All' && filter !== 'Coming soon' && !m.subj.includes(filter)) return false;
+    if (!q) return true;
+    const hay = `${m.name} ${m.subj} ${m.desc} ${m.keys}`.toLowerCase();
+    return q.split(/\s+/).every((w) => hay.includes(w));
+  });
+}
+
+export const getModel = (id) => MODELS.find((m) => m.live && m.id === id);

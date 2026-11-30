@@ -16,6 +16,8 @@ import PublicBookDetailScreen from '../screens/public/PublicBookDetailScreen';
 import PublicChapterReaderScreen from '../screens/public/PublicChapterReaderScreen';
 import BlogListScreen from '../screens/public/blog/BlogListScreen';
 import BlogPostScreen from '../screens/public/blog/BlogPostScreen';
+import ModelsHomeScreen from '../screens/models/ModelsHomeScreen';
+import ModelViewerScreen from '../screens/models/ModelViewerScreen';
 import { useHeaderOptions } from './headerOptions';
 
 const Stack = createNativeStackNavigator();
@@ -24,6 +26,9 @@ export default function AuthStack() {
   const headerOptions = useHeaderOptions();
   return (
     <Stack.Navigator
+      // New landing page (aarambh2 design) is the first screen; the deprecated
+      // WelcomeScreen stays reachable at /welcome.
+      initialRouteName="Models"
       screenOptions={{
         ...headerOptions,
         // The web variants of Login/Signup/Otp render their own full-bleed
@@ -73,6 +78,9 @@ export default function AuthStack() {
         component={BlogPostScreen}
         options={{ headerShown: Platform.OS !== 'web', title: 'Blog' }}
       />
+      {/* New landing page + interactive models (aarambh2 design) */}
+      <Stack.Screen name="Models" component={ModelsHomeScreen} options={{ headerShown: false, title: 'Aarambh' }} />
+      <Stack.Screen name="ModelViewer" component={ModelViewerScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   );
 }

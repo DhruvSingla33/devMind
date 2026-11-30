@@ -83,7 +83,7 @@ function WebLogin({ navigation }) {
     <AuthCard
       title="Sign in to Aarambh"
       subtitle="Welcome back! Please sign in to continue."
-      onLogoPress={() => navigation.navigate('Welcome')}
+      onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
           prompt="Don't have an account?"

@@ -7,7 +7,8 @@ const linking = {
   prefixes: [],
   config: {
     screens: {
-      Welcome: '',
+      // Deprecated landing page — the new one (Models) now owns "/".
+      Welcome: 'welcome',
       Login: 'login',
       Signup: 'signup',
       ForgotPassword: 'forgot-password',
@@ -21,6 +22,10 @@ const linking = {
       // Public blog (works logged-out via AuthStack and logged-in via MainStack)
       Blog: 'blog',
       BlogPost: 'blog/:slug',
+
+      // New landing page + interactive models (both stacks)
+      Models: '',
+      ModelViewer: 'models/:id',
 
       // Authenticated app shell (MainStack): the 3-tab app (Home / Leaderboard
       // / Aarambh+) plus Textbooks/Tests/More/Profile/Admin, each pushed on

@@ -116,7 +116,7 @@ function WebSignup({ navigation }) {
     <AuthCard
       title="Create your account"
       subtitle="Start practicing high-probability NCERT questions today."
-      onLogoPress={() => navigation.navigate('Welcome')}
+      onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
           prompt="Already have an account?"

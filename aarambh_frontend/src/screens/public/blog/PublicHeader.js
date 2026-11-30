@@ -66,7 +66,7 @@ export default function PublicHeader({ activeKey = 'blog' }) {
     if (isAuthenticated) {
       navigation.navigate('Tabs', { screen: 'Home' });
     } else {
-      navigation.navigate('Welcome');
+      navigation.navigate('Models');
     }
   };
 

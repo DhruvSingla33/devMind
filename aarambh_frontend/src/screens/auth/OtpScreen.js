@@ -84,7 +84,7 @@ function WebOtp({ navigation }) {
     <AuthCard
       title="Sign in with OTP"
       subtitle="Use your phone number or email — no password needed."
-      onLogoPress={() => navigation.navigate('Welcome')}
+      onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
           prompt="Prefer a password?"
