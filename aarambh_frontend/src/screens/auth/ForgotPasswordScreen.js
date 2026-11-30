@@ -42,7 +42,7 @@ function WebForgotPassword({ navigation }) {
     <AuthCard
       title="Forgot Password?"
       subtitle="Don't worry! It happens. Please enter the email or mobile number associated with your account."
-      onLogoPress={() => navigation.navigate('Welcome')}
+      onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
           prompt="Remembered it?"

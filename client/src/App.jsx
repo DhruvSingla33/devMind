@@ -35,6 +35,7 @@ import DQ3 from "./routes/defaultQuestions/DQ3";
 import DQ4 from "./routes/defaultQuestions/DQ4";
 import DQ5 from "./routes/defaultQuestions/DQ5";
 import Home2 from "./pages/Home";
+import Aarambh from "./routes/Aarambh/Aarambh";
 import Video from "./pages/Video";
 import StudySection from "./pages/StudySection/StudySection";
 
@@ -46,7 +47,8 @@ function App() {
         <Routes>
 
           {/* Public Routes */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Aarambh />} />
+          <Route path="/home-old" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/logout" element={<Logout />} />
           <Route path="/register" element={<Signup />} />

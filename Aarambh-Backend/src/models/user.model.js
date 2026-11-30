@@ -86,6 +86,18 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false,
     },
+    // Aarambh Pro subscription. `plan` is the source of truth; `planExpiresAt`
+    // bounds it. Serialization (toJSON) downgrades an expired plan to 'free' so
+    // clients that only check `user.plan === 'pro'` never see a stale Pro.
+    plan: {
+      type: String,
+      enum: ['free', 'pro'],
+      default: 'free',
+    },
+    planExpiresAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -94,6 +106,10 @@ const userSchema = new mongoose.Schema(
         delete ret.password;
         delete ret.refreshToken;
         delete ret.__v;
+        // Present an expired Pro plan as free without mutating stored data.
+        if (ret.plan === 'pro' && ret.planExpiresAt && new Date(ret.planExpiresAt).getTime() < Date.now()) {
+          ret.plan = 'free';
+        }
         return ret;
       },
     },

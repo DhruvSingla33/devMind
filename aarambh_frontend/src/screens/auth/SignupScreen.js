@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/ScreenContainer';
 import TextField from '../../components/TextField';
 import SelectField from '../../components/SelectField';
@@ -27,7 +27,7 @@ const CLASS_OPTIONS = [
 
 function useSignupLogic() {
   const { signup } = useAuth();
-  // requestGoogleSignIn kept on useAuth for the phase-2 Google signup button below.
+  // Drives the "Continue with Google" buttons below (web + native signup).
   const { requestGoogleSignIn } = useAuth();
   const [name, setName] = useState('');
   const [classLevel, setClassLevel] = useState('');
@@ -58,7 +58,8 @@ function useSignupLogic() {
     }
   };
 
-  // Not wired to any button yet — Google auth ships in phase 2.
+  // Opens the Google OAuth flow; AuthContext exchanges the returned id_token
+  // with the backend (/auth/google) and creates/links the account.
   const handleGoogleSignup = async () => {
     setIsGoogleSubmitting(true);
     try {
@@ -106,17 +107,17 @@ function WebSignup({ navigation }) {
     password,
     setPassword,
     isSubmitting,
-    // isGoogleSubmitting,
+    isGoogleSubmitting,
     error,
     handleSignup,
-    // handleGoogleSignup,
+    handleGoogleSignup,
   } = useSignupLogic();
 
   return (
     <AuthCard
       title="Create your account"
       subtitle="Start practicing high-probability NCERT questions today."
-      onLogoPress={() => navigation.navigate('Welcome')}
+      onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
           prompt="Already have an account?"
@@ -125,9 +126,8 @@ function WebSignup({ navigation }) {
         />
       }
     >
-      {/* Google sign-up ships in phase 2 — kept commented, not removed. */}
-      {/* <GoogleButton onPress={handleGoogleSignup} loading={isGoogleSubmitting} /> */}
-      {/* <AuthDivider /> */}
+      <GoogleButton onPress={handleGoogleSignup} loading={isGoogleSubmitting} />
+      <AuthDivider />
 
       <AuthField label="Full name" value={name} onChangeText={setName} placeholder="Jane Doe" />
       <AuthSelect
@@ -187,8 +187,10 @@ function NativeSignup({ navigation }) {
     password,
     setPassword,
     isSubmitting,
+    isGoogleSubmitting,
     error,
     handleSignup,
+    handleGoogleSignup,
   } = useSignupLogic();
 
   return (
@@ -235,6 +237,19 @@ function NativeSignup({ navigation }) {
 
         <Button title="Create account" onPress={handleSignup} loading={isSubmitting} />
 
+        <View style={styles.divider}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>or</Text>
+          <View style={styles.dividerLine} />
+        </View>
+
+        <Button
+          title="Continue with Google"
+          variant="light"
+          onPress={handleGoogleSignup}
+          loading={isGoogleSubmitting}
+        />
+
         <Text style={styles.terms}>
           By signing up, you agree to our Terms & Conditions and Privacy Policy.
         </Text>
@@ -272,6 +287,20 @@ const makeStyles = ({ colors, typography }) => StyleSheet.create({
   },
   spaced: {
     marginTop: spacing.sm,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: spacing.lg,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    color: colors.textMuted,
+    marginHorizontal: spacing.sm,
   },
   terms: {
     ...typography.caption,

@@ -10,6 +10,8 @@ import ProfileScreen from '../screens/profile/ProfileScreen';
 import ResetPasswordScreen from '../screens/profile/ResetPasswordScreen';
 import BlogListScreen from '../screens/public/blog/BlogListScreen';
 import BlogPostScreen from '../screens/public/blog/BlogPostScreen';
+import ModelsHomeScreen from '../screens/models/ModelsHomeScreen';
+import ModelViewerScreen from '../screens/models/ModelViewerScreen';
 import { useHeaderOptions } from './headerOptions';
 
 const Stack = createNativeStackNavigator();
@@ -50,6 +52,9 @@ export default function MainStack() {
         component={BlogPostScreen}
         options={{ ...headerOptions, headerShown: Platform.OS !== 'web', title: 'Blog' }}
       />
+      {/* New landing page + interactive models — also reachable while logged in */}
+      <Stack.Screen name="Models" component={ModelsHomeScreen} options={{ headerShown: false, title: 'Aarambh' }} />
+      <Stack.Screen name="ModelViewer" component={ModelViewerScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   );
 }

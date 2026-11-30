@@ -1,3 +1,4 @@
+// DEPRECATED: replaced by src/screens/models/ModelsHomeScreen.js (route "Models"). See the @deprecated note on the default export.
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -1806,6 +1807,11 @@ function NativeWelcome({ navigation }) {
   );
 }
 
+/**
+ * @deprecated Superseded by screens/models/ModelsHomeScreen (route "Models",
+ * web path /), built from the aarambh2.html design. Kept at /welcome until
+ * it is removed; do not add features here.
+ */
 export default function WelcomeScreen({ navigation }) {
   if (Platform.OS === 'web') {
     return <WebLanding navigation={navigation} />;

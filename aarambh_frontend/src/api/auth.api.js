@@ -10,8 +10,8 @@ export const login = (payload) =>
 export const sendOtp = ({ target, purpose = 'login' }) =>
   apiClient.post('/auth/send-otp', { target, purpose }).then((res) => res.data.data);
 
-export const verifyOtp = ({ target, otpCode, purpose = 'login', name }) =>
-  apiClient.post('/auth/verify-otp', { target, otpCode, purpose, name }).then((res) => res.data.data);
+export const verifyOtp = ({ target, otpCode, purpose = 'login', name, phone }) =>
+  apiClient.post('/auth/verify-otp', { target, otpCode, purpose, name, phone }).then((res) => res.data.data);
 
 export const resetPassword = ({ target, otpCode, newPassword }) =>
   apiClient
