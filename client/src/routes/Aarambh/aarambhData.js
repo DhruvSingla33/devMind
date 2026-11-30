@@ -1,0 +1,53 @@
+// Data + helpers ported verbatim from aarambh.html's inline script.
+
+export const THUMB = {
+  cycle: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="#0b1418"/><g stroke="#18272e"><path d="M0 30H300M0 60H300M0 90H300M0 120H300"/></g><path d="M0 70 H70 C90 70 95 30 120 28 C150 26 160 40 172 52 L176 48 C200 52 230 64 300 70" fill="none" stroke="#ff5d6c" stroke-width="3"/><path d="M0 128 H80 L95 60 C110 20 150 22 165 60 L180 128 H300" fill="none" stroke="#ffc24b" stroke-width="3"/><path d="M0 120 C30 112 40 118 60 116 C120 122 170 110 190 104 C210 128 240 120 300 120" fill="none" stroke="#4cc9f0" stroke-width="3"/><g fill="#fff" opacity=".9"><circle cx="120" cy="28" r="4"/></g></svg>`,
+  murmur: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="th1" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#a3313b"/></radialGradient></defs><rect width="300" height="150" fill="#fff1e8"/><path d="M110,128 C60,96 50,56 80,44 C96,37 106,46 110,56 C114,46 124,37 140,44 C170,56 160,96 110,128Z" fill="url(#th1)"/><g fill="none" stroke="#e8890c" stroke-width="4" stroke-linecap="round"><path d="M180 60 Q192 80 180 100"/><path d="M200 48 Q218 80 200 112"/><path d="M220 36 Q244 80 220 124"/></g><path d="M86 74 L132 96" stroke="#ffb020" stroke-width="5" stroke-dasharray="7 6" stroke-linecap="round"/></svg>`,
+  ecg: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><defs><pattern id="tg" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#f3d5d1"/></pattern></defs><rect width="300" height="150" fill="#fdf4f2"/><rect width="300" height="150" fill="url(#tg)"/><path d="M0 90 H40 Q48 78 56 90 H66 L72 98 L80 30 L88 110 L94 90 H110 Q124 66 138 90 H170 Q178 78 186 90 H196 L202 98 L210 30 L218 110 L224 90 H240 Q254 66 268 90 H300" fill="none" stroke="#14232b" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
+  inguinal: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice"><rect width="300" height="150" fill="#e8eef0"/><path d="M0 40 L300 10 V60 L0 92Z" fill="#d9d4c7"/><path d="M0 62 L300 34 V86 L0 112Z" fill="#c4574f" opacity=".9"/><path d="M0 86 L300 60 V108 L0 134Z" fill="#e6d38a" opacity=".9"/><path d="M60 70 C120 80 170 96 210 112 C230 120 240 135 244 150" fill="none" stroke="#e8b7a0" stroke-width="14" stroke-linecap="round"/><path d="M60 70 C120 80 170 96 210 112" fill="none" stroke="#f28aa0" stroke-width="22" stroke-linecap="round" opacity=".55"/><circle cx="60" cy="70" r="12" fill="none" stroke="#8b6b1f" stroke-width="3"/></svg>`,
+  lung: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#eef4f7"/><path d="M146 30 V70 M146 70 Q120 80 110 100 M146 70 Q172 80 182 100" stroke="#9fb3bd" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M130 50 C90 50 80 100 90 128 C110 132 128 120 132 100Z" fill="#f3b6bd"/><path d="M162 50 C202 50 212 100 202 128 C182 132 164 120 160 100Z" fill="#f3b6bd"/></svg>`,
+  fetal: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#f6efff"/><circle cx="150" cy="78" r="50" fill="#e7dcff"/><circle cx="135" cy="62" r="18" fill="#c9b6ff"/><path d="M150 80 C175 78 185 100 170 112 C150 124 128 110 132 92" fill="#c9b6ff"/><path d="M168 110 C200 120 230 110 250 90" stroke="#ff8fa3" stroke-width="5" fill="none"/></svg>`,
+  ctg: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#fff8ec"/><path d="M0 60 L20 56 L30 64 L45 50 L60 62 L80 58 L100 90 L120 60 L150 58 L170 62 L190 48 L210 60 L240 88 L270 60 L300 58" fill="none" stroke="#c8323c" stroke-width="2.4"/><path d="M0 120 Q40 120 60 100 Q80 120 120 120 Q160 120 180 100 Q200 120 300 120" fill="none" stroke="#3b2f8f" stroke-width="2.4"/></svg>`,
+  eye: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#eef7f1"/><circle cx="90" cy="60" r="20" fill="none" stroke="#2b8a5a" stroke-width="4"/><circle cx="210" cy="60" r="20" fill="none" stroke="#2b8a5a" stroke-width="4"/><path d="M100 76 L150 110 L200 76 M150 110 V140" stroke="#2b8a5a" stroke-width="4" fill="none"/></svg>`,
+  nerve: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#fff9e6"/><g stroke="#e0a800" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 30 C100 40 120 60 170 70 L260 120"/><path d="M40 55 C100 60 120 70 170 70"/><path d="M40 80 C100 80 120 76 170 72 L250 70"/><path d="M40 105 C100 100 120 86 170 74 L240 30"/></g></svg>`,
+  jvp: `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#eef4ff"/><path d="M0 90 Q30 60 50 84 Q60 70 70 86 Q90 120 120 100 Q150 60 170 70 Q190 120 220 96 Q240 70 260 84 Q270 70 300 90" fill="none" stroke="#3b5fb5" stroke-width="3"/><g font-size="14" fill="#3b5fb5" font-family="sans-serif"><text x="40" y="54">a</text><text x="62" y="62">c</text><text x="160" y="56">v</text></g></svg>`,
+};
+
+export const MODELS = [
+  { id: 'cardiac-cycle', src: 'cardiac-cycle', name: 'Cardiac Cycle Lab', subj: 'Physiology', thumb: 'cycle', live: true, desc: 'Wiggers diagram, animated heart and PV loop, all in sync. Loop any of the 7 phases.', feat: ['Animation', 'Sound', 'Quiz', '7 conditions'], keys: 'cardiac cycle wiggers pressure volume pv loop phases systole diastole isovolumetric ejection filling s1 s2 s3 s4 aortic stenosis regurgitation mitral heart failure exercise jvp a c v wave dicrotic notch ejection fraction', tips: ['Tap a number (1–7) to loop one phase', 'Drag across the Wiggers diagram to scrub', 'Try a disease, then take the quiz at the bottom'] },
+  { id: 'heart-sounds', src: 'heart-sounds', name: 'Heart Murmur Lab', subj: 'Medicine · Cardiology', thumb: 'murmur', live: true, desc: 'Hear 14 valvular and congenital murmurs while watching valves, blood flow and the abnormal jets.', feat: ['Sound', 'Animation', 'Auscultation sites'], keys: 'murmur heart sounds valve aortic stenosis regurgitation mitral prolapse tricuspid pulmonary vsd asd pda coarctation tetralogy fallot hcm hypertrophic auscultation valsalva squat handgrip phonocardiogram s1 s2 click opening snap', tips: ['Pick a condition, then press Listen (use headphones)', 'Tap a chest area to move the stethoscope', 'Try Valsalva, squatting and handgrip'] },
+  { id: 'ecg', part: true, src: 'ecg', name: 'ECG Lab', subj: 'Medicine · Cardiology', thumb: 'ecg', live: true, desc: '26 conditions on a live monitor, with the conduction system lighting up and a full 12‑lead.', feat: ['Live monitor', '12‑lead', '26 conditions'], keys: 'ecg ekg electrocardiogram af atrial fibrillation flutter svt vt vf torsades asystole heart block wenckebach mobitz rbbb lbbb wpw stemi nstemi pericarditis hyperkalaemia hypokalaemia potassium lvh long qt arrhythmia conduction', tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'] },
+  { id: 'inguinal', pro: true, src: 'inguinal', name: 'Inguinal Canal 3D', subj: 'Anatomy · Surgery', thumb: 'inguinal', live: true, desc: 'Rotate, peel the layers and watch indirect, direct and femoral hernias form, including the laparoscopic view.', feat: ['3D', 'Hernias', 'Dissection'], keys: 'inguinal canal hernia indirect direct femoral hesselbach triangle deep ring superficial ring spermatic cord anatomy surgery 3d laparoscopic tep tapp conjoint tendon external oblique cremaster', tips: ['Drag to rotate, pinch to zoom, tap to name a part', 'Use Dissect to peel off layers', 'Pick a hernia and drag the size slider'] },
+  { id: '', name: 'Lung Sounds Lab', subj: 'Medicine · Respiratory', thumb: 'lung', live: false, desc: 'Crackles, wheeze, stridor, bronchial breathing and pleural rub on a tap‑to‑listen chest.', feat: ['Sound'], keys: 'lung breath sounds crackles wheeze stridor respiratory chest' },
+  { id: '', name: 'Fetal Circulation', subj: 'Physiology · OBGY', thumb: 'fetal', live: false, desc: 'Follow blood through the foramen ovale and ductus arteriosus, and watch what changes at birth.', feat: ['Animation'], keys: 'fetal circulation foramen ovale ductus arteriosus obgy paediatrics' },
+  { id: '', name: 'CTG Lab', subj: 'OBGY', thumb: 'ctg', live: false, desc: 'Accelerations and early, late and variable decelerations with fetal heart sounds.', feat: ['Sound', 'Quiz'], keys: 'ctg cardiotocography fetal heart rate deceleration obgy labour' },
+  { id: '', name: 'Visual Pathway', subj: 'Anatomy · Ophthalmology', thumb: 'eye', live: false, desc: 'Tap a lesion anywhere along the pathway and see the field defect it causes.', feat: ['Interactive'], keys: 'visual pathway field defect hemianopia optic chiasma ophthalmology neuro' },
+  { id: '', name: 'Brachial Plexus', subj: 'Anatomy', thumb: 'nerve', live: false, desc: 'Injure any root, trunk or nerve and see the deficit: Erb, Klumpke, wrist drop, claw hand.', feat: ['Interactive'], keys: 'brachial plexus erb klumpke wrist drop claw hand nerve injury anatomy upper limb' },
+  { id: '', name: 'JVP Lab', subj: 'Medicine', thumb: 'jvp', live: false, desc: 'a, c and v waves with their patterns in TR, tamponade, complete heart block and more.', feat: ['Animation'], keys: 'jvp jugular venous pressure waves cannon tamponade constrictive' },
+];
+
+export const FILTERS = ['All', 'Physiology', 'Medicine', 'Anatomy', 'Coming soon'];
+
+export const PRICE = {
+  month: { p: 149, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
+  year: { p: 699, label: 'yearly', per: '/ year', was: '₹1,788', mo: 'Just ₹58 a month' },
+};
+
+export const ICONS = {
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>',
+  light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+};
+
+export const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+// localStorage wrapper — same keys (aarambh-*) as the original page.
+export const store = {
+  get(k, d) {
+    try { const v = localStorage.getItem('aarambh-' + k); return v == null ? d : JSON.parse(v); }
+    catch (e) { return d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem('aarambh-' + k, JSON.stringify(v)); } catch (e) { /* ignore */ }
+  },
+};
