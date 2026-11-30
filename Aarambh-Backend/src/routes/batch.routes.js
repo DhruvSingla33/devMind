@@ -3,6 +3,7 @@ import {
   getBatches,
   getBatchById,
   enrollInBatch,
+  getEnrollmentStatus,
   createBatch,
   updateBatch,
   deleteBatch,
@@ -14,6 +15,7 @@ const router = Router();
 // Client routes
 router.get('/', getBatches);
 router.get('/:id', getBatchById);
+router.get('/:id/enrollment', authenticateJWT, getEnrollmentStatus);
 router.post('/:id/enroll', authenticateJWT, enrollInBatch);
 
 // Admin routes

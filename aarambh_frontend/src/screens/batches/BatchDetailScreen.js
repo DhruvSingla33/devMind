@@ -5,8 +5,10 @@ import Card from '../../components/Card';
 import Button from '../../components/Button';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
-import { getBatch, enrollBatch } from '../../api/batches.api';
+import { getBatch, enrollBatch, getEnrollmentStatus } from '../../api/batches.api';
+import { createPaymentOrder, verifyPayment } from '../../api/payments.api';
 import { extractErrorMessage } from '../../api/client';
+import RazorpayCheckout from '../../components/RazorpayCheckout';
 import { notify } from '../../utils/alert';
 import { spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
@@ -20,12 +22,18 @@ export default function BatchDetailScreen({ route, navigation }) {
   const [errorMessage, setErrorMessage] = useState(null);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [order, setOrder] = useState(null);
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const data = await getBatch(batchId);
+      const [data, enrollment] = await Promise.all([
+        getBatch(batchId),
+        // Non-blocking: if this fails, the backend still rejects duplicate enroll/purchase.
+        getEnrollmentStatus(batchId).catch(() => null),
+      ]);
       setBatch(data);
+      setIsEnrolled(Boolean(enrollment?.enrolled));
       navigation.setOptions({ title: data.title });
       setStatus('ready');
     } catch (error) {
@@ -38,17 +46,63 @@ export default function BatchDetailScreen({ route, navigation }) {
     load();
   }, [load]);
 
+  const markEnrolled = () => {
+    setIsEnrolled(true);
+    setBatch((prev) => (prev ? { ...prev, enrolledStudentsCount: prev.enrolledStudentsCount + 1 } : prev));
+  };
+
   const handleEnroll = async () => {
     setIsEnrolling(true);
     try {
+      if (batch.price > 0) {
+        // Paid batch: create order, then open UPI checkout. Enrollment happens after /verify.
+        const created = await createPaymentOrder(batchId);
+        setOrder(created);
+        return;
+      }
       await enrollBatch(batchId);
-      setIsEnrolled(true);
-      setBatch((prev) => (prev ? { ...prev, enrolledStudentsCount: prev.enrolledStudentsCount + 1 } : prev));
+      markEnrolled();
+      setIsEnrolling(false);
     } catch (error) {
-      notify('Could not enroll', extractErrorMessage(error));
+      const message = extractErrorMessage(error);
+      if (/already purchased/i.test(message)) {
+        setIsEnrolled(true);
+      } else {
+        notify('Could not enroll', message);
+      }
+      setIsEnrolling(false);
+    }
+  };
+
+  const handlePaymentSuccess = async (response) => {
+    setOrder(null);
+    try {
+      await verifyPayment({
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      });
+      markEnrolled();
+      notify('Payment successful', 'You are now enrolled in this batch.');
+    } catch (error) {
+      notify(
+        'Verification pending',
+        'Payment received but verification failed. If money was debited, enrollment will update shortly.'
+      );
     } finally {
       setIsEnrolling(false);
     }
+  };
+
+  const handlePaymentDismiss = () => {
+    setOrder(null);
+    setIsEnrolling(false);
+  };
+
+  const handlePaymentFailure = (message) => {
+    setOrder(null);
+    setIsEnrolling(false);
+    notify('Payment failed', message || 'Please try again.');
   };
 
   if (status === 'loading') return <LoadingState variant="detail" label="Loading batch…" />;
@@ -108,13 +162,21 @@ export default function BatchDetailScreen({ route, navigation }) {
         </Text>
 
         <Button
-          title={isEnrolled ? 'Enrolled ✓' : 'Enroll now'}
+          title={isEnrolled ? 'Enrolled ✓' : batch.price > 0 ? `Pay ₹${batch.price} via UPI` : 'Enroll now'}
           onPress={handleEnroll}
           loading={isEnrolling}
           disabled={isEnrolled}
           style={styles.enrollButton}
         />
       </ScrollView>
+      {order ? (
+        <RazorpayCheckout
+          order={order}
+          onSuccess={handlePaymentSuccess}
+          onDismiss={handlePaymentDismiss}
+          onFailure={handlePaymentFailure}
+        />
+      ) : null}
     </ScreenContainer>
   );
 }

@@ -3,6 +3,7 @@ import { sendSuccess, sendCreated } from '../utils/responseMapper.js';
 import { HTTP_STATUS } from '../constants/app.constants.js';
 import { Batch } from '../models/batch.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { Enrollment, enrollUser } from '../models/enrollment.model.js';
 
 export const getBatches = asyncHandler(async (req, res) => {
   const { targetExam } = req.query;
@@ -23,15 +24,29 @@ export const getBatchById = asyncHandler(async (req, res) => {
 });
 
 export const enrollInBatch = asyncHandler(async (req, res) => {
-  const batch = await Batch.findByIdAndUpdate(
-    req.params.id,
-    { $inc: { enrolledStudentsCount: 1 } },
-    { new: true }
-  );
-  if (!batch) {
+  const existing = await Batch.findById(req.params.id).select('price');
+  if (!existing) {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Batch not found');
   }
-  sendSuccess(res, HTTP_STATUS.OK, { batchId: batch._id, enrolled: true }, 'Enrolled in batch successfully');
+  if (existing.price > 0) {
+    throw new ApiError(
+      HTTP_STATUS.FORBIDDEN,
+      'This is a paid batch. Create an order via POST /payments/orders to enroll.'
+    );
+  }
+  await enrollUser({ userId: req.user._id, batchId: existing._id, source: 'free' });
+  sendSuccess(res, HTTP_STATUS.OK, { batchId: existing._id, enrolled: true }, 'Enrolled in batch successfully');
+});
+
+// GET /batches/:id/enrollment  -> { enrolled, source }
+export const getEnrollmentStatus = asyncHandler(async (req, res) => {
+  const enrollment = await Enrollment.findOne({ user: req.user._id, batch: req.params.id }).select('source');
+  sendSuccess(
+    res,
+    HTTP_STATUS.OK,
+    { enrolled: Boolean(enrollment), source: enrollment?.source ?? null },
+    'Enrollment status retrieved'
+  );
 });
 
 // Admin Controllers

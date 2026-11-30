@@ -28,6 +28,7 @@ import { getPublicStats } from '../../api/stats.api';
 import { radius, shadow, spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
 import { useBreakpoint, useColumns } from '../../theme/responsive';
+import { filterNavLinks } from '../../constants/nav';
 import { hexToRgba } from '../../utils/color';
 
 // The hero banners carry a handwritten-script accent line ("Learn from the
@@ -616,7 +617,7 @@ const CONTACT_LINKS = [
 // one-off color.
 const FOOTER_BG = '#17171A';
 
-const NAV_LINKS = [
+const ALL_NAV_LINKS = [
   { key: 'subjects', label: 'Subjects' },
   { key: 'features', label: 'Features' },
   { key: 'predictor', label: 'Try it' },
@@ -624,6 +625,7 @@ const NAV_LINKS = [
   { key: 'faq', label: 'FAQ' },
   { key: 'contact', label: 'Contact' },
 ];
+const NAV_LINKS = filterNavLinks(ALL_NAV_LINKS);
 
 function NavPill({ label, onPress }) {
   const styles = useThemedStyles(makeStyles);

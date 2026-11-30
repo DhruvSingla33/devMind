@@ -14,6 +14,7 @@ import batchRoutes from '../batch.routes.js';
 import doubtRoutes from '../doubt.routes.js';
 import bookmarkRoutes from '../bookmark.routes.js';
 import statsRoutes from '../stats.routes.js';
+import paymentRoutes from '../payment.routes.js';
 import { checkDbConnection } from '../../config/db.js';
 import { authenticateJWT } from '../../middlewares/auth.middleware.js';
 import { cacheMiddleware } from '../../middlewares/cache.middleware.js';
@@ -50,6 +51,7 @@ router.use('/analytics', checkDbConnection, authenticateJWT, analyticsRoutes);
 router.use('/predictions', checkDbConnection, authenticateJWT, predictionRoutes);
 router.use('/doubts', checkDbConnection, authenticateJWT, doubtRoutes);
 router.use('/bookmarks', checkDbConnection, authenticateJWT, bookmarkRoutes);
+router.use('/payments', checkDbConnection, authenticateJWT, paymentRoutes);
 
 export default router;
 

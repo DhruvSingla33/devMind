@@ -8,6 +8,7 @@ import { radius, spacing } from '../../../theme/theme';
 import { useThemedStyles } from '../../../theme/ThemeContext';
 import { useBreakpoint } from '../../../theme/responsive';
 import { useAuth } from '../../../context/AuthContext';
+import { filterNavLinks } from '../../../constants/nav';
 
 // Website-style top bar for the public blog pages. Mirrors the landing page's
 // navbar (WelcomeScreen) — logo, section links, theme toggle, auth buttons —
@@ -21,7 +22,7 @@ import { useAuth } from '../../../context/AuthContext';
 
 // Section links live on the landing page; tapping one takes the visitor back
 // to the website home. "Blog" stays on the blog list.
-const SECTION_LINKS = [
+const ALL_SECTION_LINKS = [
   { key: 'subjects', label: 'Subjects' },
   { key: 'features', label: 'Features' },
   { key: 'predictor', label: 'Try it' },
@@ -29,6 +30,7 @@ const SECTION_LINKS = [
   { key: 'faq', label: 'FAQ' },
   { key: 'contact', label: 'Contact' },
 ];
+const SECTION_LINKS = filterNavLinks(ALL_SECTION_LINKS);
 
 function NavPill({ label, active, onPress }) {
   const styles = useThemedStyles(makeStyles);

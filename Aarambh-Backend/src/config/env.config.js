@@ -54,6 +54,11 @@ export const envConfig = {
     secretAccessKey: envVars.AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY,
     bucketName: envVars.AWS_S3_BUCKET_NAME || process.env.AWS_S3_BUCKET_NAME,
   },
+  razorpay: {
+    keyId: process.env.RAZORPAY_KEY_ID,
+    keySecret: process.env.RAZORPAY_KEY_SECRET,
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+  },
   redis: {
     host: envVars.REDIS_HOST || process.env.REDIS_HOST || '127.0.0.1',
     port: envVars.REDIS_PORT || process.env.REDIS_PORT || 6379,

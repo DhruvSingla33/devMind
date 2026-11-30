@@ -1,0 +1,154 @@
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { sendSuccess, sendCreated } from '../utils/responseMapper.js';
+import { HTTP_STATUS } from '../constants/app.constants.js';
+import { ApiError } from '../utils/ApiError.js';
+import { Batch } from '../models/batch.model.js';
+import { Payment } from '../models/payment.model.js';
+import { enrollUser } from '../models/enrollment.model.js';
+import { envConfig } from '../config/env.config.js';
+import { logger } from '../utils/logger.js';
+import {
+  getRazorpay,
+  verifyPaymentSignature,
+  verifyWebhookSignature,
+} from '../services/razorpay.service.js';
+
+/**
+ * Marks a payment as paid and creates the enrollment (count is bumped only once).
+ * Safe to call from both /verify and the webhook (whichever arrives first wins).
+ */
+const markPaid = async (orderId, paymentId, signature = null) => {
+  const payment = await Payment.findOneAndUpdate(
+    { razorpayOrderId: orderId, status: { $ne: 'paid' } },
+    {
+      status: 'paid',
+      razorpayPaymentId: paymentId,
+      ...(signature && { razorpaySignature: signature }),
+      failureReason: null,
+    },
+    { new: true }
+  );
+  if (payment) {
+    await enrollUser({
+      userId: payment.user,
+      batchId: payment.batch,
+      source: 'paid',
+      paymentId: payment._id,
+    });
+  }
+  return payment;
+};
+
+export const hasPaidForBatch = (userId, batchId) =>
+  Payment.exists({ user: userId, batch: batchId, status: 'paid' });
+
+// POST /payments/orders  { batchId }
+export const createOrder = asyncHandler(async (req, res) => {
+  const { batchId } = req.body;
+  if (!batchId) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'batchId is required');
+
+  const batch = await Batch.findById(batchId);
+  if (!batch || !batch.isActive) throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Batch not found');
+  if (!batch.price || batch.price <= 0) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'This batch is free, enroll directly');
+  }
+  if (await hasPaidForBatch(req.user._id, batch._id)) {
+    throw new ApiError(HTTP_STATUS.CONFLICT, 'You have already purchased this batch');
+  }
+
+  // Amount always comes from the DB, never from the client. Razorpay wants paise.
+  const amount = Math.round(batch.price * 100);
+  const order = await getRazorpay().orders.create({
+    amount,
+    currency: 'INR',
+    receipt: `rcpt_${Date.now()}`,
+    notes: { userId: String(req.user._id), batchId: String(batch._id) },
+  });
+
+  await Payment.create({
+    user: req.user._id,
+    batch: batch._id,
+    amount,
+    currency: order.currency,
+    razorpayOrderId: order.id,
+  });
+
+  sendCreated(
+    res,
+    {
+      keyId: envConfig.razorpay.keyId, // public key for Checkout
+      orderId: order.id,
+      amount,
+      currency: order.currency,
+      batch: { id: batch._id, title: batch.title },
+      prefill: { name: req.user.name, email: req.user.email, contact: req.user.phone },
+    },
+    'Order created'
+  );
+});
+
+// POST /payments/verify  { razorpay_order_id, razorpay_payment_id, razorpay_signature }
+export const verifyPayment = asyncHandler(async (req, res) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Missing payment fields');
+  }
+
+  const payment = await Payment.findOne({ razorpayOrderId: razorpay_order_id, user: req.user._id });
+  if (!payment) throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Order not found');
+
+  if (!verifyPaymentSignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
+    if (payment.status !== 'paid') {
+      payment.status = 'failed';
+      payment.failureReason = 'Signature mismatch';
+      await payment.save();
+    }
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Payment verification failed');
+  }
+
+  await markPaid(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+  sendSuccess(
+    res,
+    HTTP_STATUS.OK,
+    { batchId: payment.batch, enrolled: true },
+    'Payment verified, enrolled successfully'
+  );
+});
+
+// GET /payments/my
+export const getMyPayments = asyncHandler(async (req, res) => {
+  const payments = await Payment.find({ user: req.user._id })
+    .populate('batch', 'title targetExam price bannerImageUrl')
+    .sort({ createdAt: -1 });
+  sendSuccess(res, HTTP_STATUS.OK, payments, 'Payments retrieved');
+});
+
+// POST /payments/webhook  (raw body, no JWT). Backup in case the app closes before /verify.
+export const handleWebhook = async (req, res) => {
+  const signature = req.headers['x-razorpay-signature'];
+  if (!verifyWebhookSignature(req.body, signature)) {
+    return res.status(HTTP_STATUS.BAD_REQUEST).json({ success: false, message: 'Invalid signature' });
+  }
+
+  try {
+    const event = JSON.parse(req.body.toString('utf8'));
+    const entity = event.payload?.payment?.entity;
+
+    if ((event.event === 'payment.captured' || event.event === 'order.paid') && entity) {
+      await markPaid(entity.order_id, entity.id);
+    } else if (event.event === 'payment.failed' && entity) {
+      await Payment.updateOne(
+        { razorpayOrderId: entity.order_id, status: 'created' },
+        {
+          status: 'failed',
+          razorpayPaymentId: entity.id,
+          failureReason: entity.error_description || 'Payment failed',
+        }
+      );
+    }
+  } catch (err) {
+    logger.error(`Razorpay webhook processing error: ${err.message}`);
+  }
+  // Always 200 once the signature is valid, so Razorpay stops retrying.
+  return res.status(HTTP_STATUS.OK).json({ success: true });
+};

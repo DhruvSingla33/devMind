@@ -8,6 +8,9 @@ export const getBatch = (id) => apiClient.get(`/batches/${id}`).then((res) => re
 export const enrollBatch = (id) =>
   apiClient.post(`/batches/${id}/enroll`).then((res) => res.data.data);
 
+export const getEnrollmentStatus = (id) =>
+  apiClient.get(`/batches/${id}/enrollment`).then((res) => res.data.data);
+
 // --- Admin ---
 
 export const adminCreateBatch = (payload) =>

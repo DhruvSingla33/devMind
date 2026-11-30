@@ -11,6 +11,7 @@ import { errorHandler } from './middlewares/error.middleware.js';
 import { ApiError } from './utils/ApiError.js';
 import { globalLimiter, authLimiter } from './middlewares/rateLimiter.middleware.js';
 import { cloudWatchRequestLogger } from './middlewares/logging.middleware.js';
+import { handleWebhook } from './controllers/payment.controller.js';
 
 const app = express();
 
@@ -37,6 +38,14 @@ app.use(cloudWatchRequestLogger);
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// Razorpay webhook: must be registered BEFORE express.json() so the signature
+// can be checked against the exact raw bytes Razorpay sent.
+app.post(
+  '/api/v1/payments/webhook',
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  handleWebhook
+);
 
 // Body Parsing Middlewares
 app.use(express.json({ limit: '16kb' }));
