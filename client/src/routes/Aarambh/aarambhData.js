@@ -29,8 +29,8 @@ export const MODELS = [
 export const FILTERS = ['All', 'Physiology', 'Medicine', 'Anatomy', 'Coming soon'];
 
 export const PRICE = {
-  month: { p: 149, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
-  year: { p: 699, label: 'yearly', per: '/ year', was: '₹1,788', mo: 'Just ₹58 a month' },
+  month: { p: 59, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
+  year: { p: 364, label: 'yearly', per: '/ year', was: '₹708', mo: 'Less than ₹1 per day' },
 };
 
 export const ICONS = {

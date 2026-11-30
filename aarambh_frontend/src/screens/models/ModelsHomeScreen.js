@@ -106,7 +106,6 @@ export default function ModelsHomeScreen({ navigation }) {
             {!sm ? <NavLink label="How it works" onPress={() => scrollTo('how')} /> : null}
             {!sm ? <NavLink label="About" onPress={() => scrollTo('about')} /> : null}
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} />
-            <NavLink label="Blog" onPress={() => navigation.navigate('Blog')} />
             <ThemeButton />
             {user ? (
               <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
@@ -134,7 +133,6 @@ export default function ModelsHomeScreen({ navigation }) {
           <View style={[s.hr, { backgroundColor: c.line }]} />
           {!isPro ? <MenuItem label="Upgrade to Pro" onPress={() => { setMenuOpen(false); plan.openPay(); }} /> : null}
           <MenuItem label="View plans" onPress={() => { setMenuOpen(false); scrollTo('pricing'); }} />
-          <MenuItem label="Open the study app" onPress={() => { setMenuOpen(false); navigation.navigate('Tabs'); }} />
           <MenuItem
             label="Log out"
             onPress={async () => {

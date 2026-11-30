@@ -16,7 +16,7 @@ const paymentSchema = new mongoose.Schema(
     },
     // Set only for type 'pro'.
     plan: { type: String, enum: ['month', 'year', null], default: null },
-    amount: { type: Number, required: true }, // in paise
+    amount: { type: Number, required: true }, // in rupees
     currency: { type: String, default: 'INR' },
     razorpayOrderId: { type: String, required: true, unique: true },
     razorpayPaymentId: { type: String, default: null },

@@ -107,7 +107,7 @@ export const createOrder = asyncHandler(async (req, res) => {
   await Payment.create({
     user: req.user._id,
     batch: batch._id,
-    amount,
+    amount: batch.price, // stored in rupees (Razorpay order uses paise)
     currency: order.currency,
     razorpayOrderId: order.id,
   });
@@ -149,7 +149,7 @@ export const createProOrder = asyncHandler(async (req, res) => {
     user: req.user._id,
     type: 'pro',
     plan,
-    amount,
+    amount: amount / 100, // stored in rupees (Razorpay order uses paise)
     currency: order.currency,
     razorpayOrderId: order.id,
   });
