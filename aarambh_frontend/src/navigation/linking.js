@@ -14,8 +14,7 @@ const linking = {
       ForgotPassword: 'forgot-password',
       ResetOtp: 'forgot-password/otp',
       ResetPasswordOtp: 'forgot-password/reset',
-      // OTP sign-in is off for now — kept commented, not removed.
-      // Otp: 'otp',
+      Otp: 'otp',
       PublicBookDetail: 'book/:code',
       PublicChapterReader: 'book/:code/chapter/:chapterNumber',
 

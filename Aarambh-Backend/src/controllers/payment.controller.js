@@ -4,31 +4,70 @@ import { HTTP_STATUS } from '../constants/app.constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { Batch } from '../models/batch.model.js';
 import { Payment } from '../models/payment.model.js';
+import { User } from '../models/user.model.js';
 import { enrollUser } from '../models/enrollment.model.js';
+import { PRO_PLANS } from '../constants/plans.js';
 import { envConfig } from '../config/env.config.js';
 import { logger } from '../utils/logger.js';
 import {
   getRazorpay,
+  fetchPayment,
   verifyPaymentSignature,
   verifyWebhookSignature,
 } from '../services/razorpay.service.js';
 
+/** Pulls the storable payment details out of a Razorpay payment entity. */
+const extractPaymentDetails = (entity) => {
+  if (!entity) return {};
+  return {
+    method: entity.method ?? null,
+    email: entity.email ?? null,
+    contact: entity.contact ?? null,
+    vpa: entity.vpa ?? null,
+    bank: entity.bank ?? null,
+    wallet: entity.wallet ?? null,
+    cardId: entity.card_id ?? null,
+    fee: entity.fee ?? null,
+    tax: entity.tax ?? null,
+  };
+};
+
 /**
- * Marks a payment as paid and creates the enrollment (count is bumped only once).
+ * Activates (or extends) the buyer's Aarambh Pro subscription. Any time left on
+ * an existing plan is kept, so renewing early never loses days. Uses updateOne
+ * so we don't trip the User's full-document validators (e.g. required password).
+ */
+const grantPro = async (payment) => {
+  const months = PRO_PLANS[payment.plan]?.durationMonths ?? 1;
+  const now = new Date();
+  const user = await User.findById(payment.user).select('planExpiresAt');
+  if (!user) return;
+  const base = user.planExpiresAt && user.planExpiresAt > now ? new Date(user.planExpiresAt) : now;
+  base.setMonth(base.getMonth() + months);
+  await User.updateOne({ _id: payment.user }, { plan: 'pro', planExpiresAt: base });
+};
+
+/**
+ * Marks a payment as paid and fulfils it (enroll in the batch, or grant Pro).
+ * Fulfilment runs only once because the status guard makes the update atomic.
  * Safe to call from both /verify and the webhook (whichever arrives first wins).
  */
-const markPaid = async (orderId, paymentId, signature = null) => {
+const markPaid = async (orderId, paymentId, signature = null, details = null) => {
   const payment = await Payment.findOneAndUpdate(
     { razorpayOrderId: orderId, status: { $ne: 'paid' } },
     {
       status: 'paid',
       razorpayPaymentId: paymentId,
       ...(signature && { razorpaySignature: signature }),
+      ...(details && details),
       failureReason: null,
     },
     { new: true }
   );
-  if (payment) {
+  if (!payment) return null;
+  if (payment.type === 'pro') {
+    await grantPro(payment);
+  } else {
     await enrollUser({
       userId: payment.user,
       batchId: payment.batch,
@@ -87,6 +126,48 @@ export const createOrder = asyncHandler(async (req, res) => {
   );
 });
 
+// POST /payments/pro/orders  { plan: 'month' | 'year' }
+export const createProOrder = asyncHandler(async (req, res) => {
+  const { plan } = req.body;
+  const planConfig = PRO_PLANS[plan];
+  if (!planConfig) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Choose a monthly or yearly plan');
+
+  if (req.user.plan === 'pro' && req.user.planExpiresAt && req.user.planExpiresAt > new Date()) {
+    throw new ApiError(HTTP_STATUS.CONFLICT, 'You are already on Aarambh Pro');
+  }
+
+  // Amount is read from the server-side plan config, never from the client.
+  const amount = planConfig.amount;
+  const order = await getRazorpay().orders.create({
+    amount,
+    currency: 'INR',
+    receipt: `pro_${Date.now()}`,
+    notes: { userId: String(req.user._id), plan },
+  });
+
+  await Payment.create({
+    user: req.user._id,
+    type: 'pro',
+    plan,
+    amount,
+    currency: order.currency,
+    razorpayOrderId: order.id,
+  });
+
+  sendCreated(
+    res,
+    {
+      keyId: envConfig.razorpay.keyId, // public key for Checkout
+      orderId: order.id,
+      amount,
+      currency: order.currency,
+      description: `Aarambh Pro (${planConfig.label})`,
+      prefill: { name: req.user.name, email: req.user.email, contact: req.user.phone },
+    },
+    'Order created'
+  );
+});
+
 // POST /payments/verify  { razorpay_order_id, razorpay_payment_id, razorpay_signature }
 export const verifyPayment = asyncHandler(async (req, res) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
@@ -106,7 +187,21 @@ export const verifyPayment = asyncHandler(async (req, res) => {
     throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Payment verification failed');
   }
 
-  await markPaid(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+  // Pull the real payment details (method, payer, fees) from Razorpay. Best
+  // effort: never block fulfilment if this read fails — the webhook also fills
+  // them in as a backstop.
+  let details = null;
+  try {
+    details = extractPaymentDetails(await fetchPayment(razorpay_payment_id));
+  } catch (err) {
+    logger.error(`Could not fetch Razorpay payment ${razorpay_payment_id}: ${err.message}`);
+  }
+
+  await markPaid(razorpay_order_id, razorpay_payment_id, razorpay_signature, details);
+
+  if (payment.type === 'pro') {
+    return sendSuccess(res, HTTP_STATUS.OK, { plan: 'pro' }, 'Payment verified, Aarambh Pro is active');
+  }
   sendSuccess(
     res,
     HTTP_STATUS.OK,
@@ -135,13 +230,15 @@ export const handleWebhook = async (req, res) => {
     const entity = event.payload?.payment?.entity;
 
     if ((event.event === 'payment.captured' || event.event === 'order.paid') && entity) {
-      await markPaid(entity.order_id, entity.id);
+      // The webhook entity already carries the full payment details.
+      await markPaid(entity.order_id, entity.id, null, extractPaymentDetails(entity));
     } else if (event.event === 'payment.failed' && entity) {
       await Payment.updateOne(
         { razorpayOrderId: entity.order_id, status: 'created' },
         {
           status: 'failed',
           razorpayPaymentId: entity.id,
+          ...extractPaymentDetails(entity),
           failureReason: entity.error_description || 'Payment failed',
         }
       );

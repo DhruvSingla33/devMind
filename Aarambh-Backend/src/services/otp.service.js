@@ -19,8 +19,15 @@ const generate6DigitOtp = () => {
 const sendRealSms = async (phoneNumber, otpCode) => {
   const message = `Your Aarambh verification code is ${otpCode}. Valid for 10 minutes. Do not share it with anyone.`;
 
-  // 1. Twilio Integration (If configured in .env)
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) {
+  // 1. Twilio Integration (only when fully configured — a valid E.164 "From"
+  // number is required, otherwise skip Twilio and use Fast2SMS below. This
+  // keeps Fast2SMS as the active provider for India without a failed Twilio
+  // call on every send when TWILIO_PHONE_NUMBER is unset/placeholder.)
+  if (
+    process.env.TWILIO_ACCOUNT_SID &&
+    process.env.TWILIO_AUTH_TOKEN &&
+    process.env.TWILIO_PHONE_NUMBER?.startsWith('+')
+  ) {
     try {
       const auth = Buffer.from(
         `${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`
@@ -154,7 +161,7 @@ export const sendOtpService = async ({ target, purpose = OTP_PURPOSE.LOGIN }) =>
 /**
  * Verify OTP Service Endpoint
  */
-export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.LOGIN, name }) => {
+export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.LOGIN, name, phone }) => {
   if (!target || !otpCode) {
     throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Target (phone/email) and OTP code are required');
   }
@@ -180,6 +187,9 @@ export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.
   otpRecord.isVerified = true;
   await otpRecord.save();
 
+  // Mobile captured alongside email-OTP registration (last 10 digits).
+  const cleanPhone = phone ? String(phone).replace(/\D/g, '').slice(-10) : '';
+
   // Find or create user
   const query = isEmail ? { email: normalizedTarget } : { phone: normalizedTarget };
   let user = await User.findOne(query).select('+refreshToken');
@@ -188,11 +198,15 @@ export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.
     user = new User({
       name: name || (isEmail ? normalizedTarget.split('@')[0] : `User_${normalizedTarget.slice(-4)}`),
       ...(isEmail ? { email: normalizedTarget, isEmailVerified: true } : { phone: normalizedTarget, isPhoneVerified: true }),
+      // Store the mobile number given at email registration too.
+      ...(isEmail && cleanPhone ? { phone: cleanPhone } : {}),
       authProvider: isEmail ? AUTH_PROVIDERS.LOCAL : AUTH_PROVIDERS.PHONE,
     });
   } else {
     if (isEmail) user.isEmailVerified = true;
     else user.isPhoneVerified = true;
+    // Backfill the phone for an existing email user that doesn't have one yet.
+    if (isEmail && cleanPhone && !user.phone) user.phone = cleanPhone;
   }
 
   const accessToken = generateAccessToken(user);

@@ -1,33 +1,42 @@
 import React, { useEffect, useRef } from 'react';
 import { Modal, Platform, StyleSheet, View } from 'react-native';
 
-// UPI-only Razorpay Checkout.
+// Razorpay Checkout.
 // Native: renders checkout.js inside a WebView. Web: loads checkout.js into the page.
-// Props: order (response of POST /payments/orders), onSuccess(response), onDismiss(), onFailure(message)
+// Props: order (response of POST /payments/orders or /payments/pro/orders),
+//        onSuccess(response), onDismiss(), onFailure(message),
+//        allMethods (default false → UPI-only; true → UPI, cards, netbanking, …)
 
-const buildOptions = (order) => ({
-  key: order.keyId,
-  order_id: order.orderId,
-  amount: order.amount,
-  currency: order.currency,
-  name: 'Aarambh',
-  description: order.batch?.title || 'Batch purchase',
-  prefill: order.prefill || {},
-  theme: { color: '#4F46E5' },
-  config: {
-    display: {
-      blocks: {
-        upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] },
+const buildOptions = (order, allMethods) => {
+  const options = {
+    key: order.keyId,
+    order_id: order.orderId,
+    amount: order.amount,
+    currency: order.currency,
+    name: 'Aarambh',
+    description: order.description || order.batch?.title || 'Purchase',
+    prefill: order.prefill || {},
+    theme: { color: '#4F46E5' },
+  };
+  // Default: restrict Checkout to UPI. When allMethods is set we leave the
+  // config off so Razorpay shows every method enabled on the account.
+  if (!allMethods) {
+    options.config = {
+      display: {
+        blocks: {
+          upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] },
+        },
+        sequence: ['block.upi'],
+        preferences: { show_default_blocks: false },
       },
-      sequence: ['block.upi'],
-      preferences: { show_default_blocks: false },
-    },
-  },
-});
+    };
+  }
+  return options;
+};
 
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 
-function WebCheckout({ order, onSuccess, onDismiss, onFailure }) {
+function WebCheckout({ order, onSuccess, onDismiss, onFailure, allMethods }) {
   const handlers = useRef({ onSuccess, onDismiss, onFailure });
   handlers.current = { onSuccess, onDismiss, onFailure };
 
@@ -38,7 +47,7 @@ function WebCheckout({ order, onSuccess, onDismiss, onFailure }) {
     const open = () => {
       if (cancelled) return;
       const rzp = new window.Razorpay({
-        ...buildOptions(order),
+        ...buildOptions(order, allMethods),
         handler: (response) => handlers.current.onSuccess(response),
         modal: { ondismiss: () => handlers.current.onDismiss() },
       });
@@ -65,7 +74,7 @@ function WebCheckout({ order, onSuccess, onDismiss, onFailure }) {
   return null;
 }
 
-function NativeCheckout({ order, onSuccess, onDismiss, onFailure }) {
+function NativeCheckout({ order, onSuccess, onDismiss, onFailure, allMethods }) {
   // Lazy require so the web bundle never touches react-native-webview.
   const { WebView } = require('react-native-webview');
   if (!order) return null;
@@ -75,7 +84,7 @@ function NativeCheckout({ order, onSuccess, onDismiss, onFailure }) {
 <script src="${CHECKOUT_SRC}"></script></head><body>
 <script>
   function send(type, data) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: type, data: data })); }
-  var options = ${JSON.stringify(buildOptions(order))};
+  var options = ${JSON.stringify(buildOptions(order, allMethods))};
   options.handler = function (r) { send('success', r); };
   options.modal = { ondismiss: function () { send('dismiss'); } };
   var rzp = new Razorpay(options);

@@ -24,7 +24,7 @@ function useOtpLogic() {
     setIsSubmitting(true);
     try {
       await requestOtp(target.trim(), 'login');
-      setInfo('A 6-digit code has been sent. It also prints to the backend console in dev mode.');
+      setInfo('A 6-digit code has been sent to your phone or email.');
       setStep('code');
     } catch (err) {
       setError(extractErrorMessage(err));

@@ -2,9 +2,12 @@ import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useBreakpoint } from '../../theme/responsive';
+import { createProOrder, verifyPayment } from '../../api/payments.api';
+import { extractErrorMessage } from '../../api/client';
+import RazorpayCheckout from '../../components/RazorpayCheckout';
 import { FONTS, usePalette } from './aarambhPalette';
 import { PRICE } from './modelsData';
-import { allowTrial, isProUser, turnOnProPreview, usePlanState } from './planStore';
+import { allowTrial, isProUser, usePlanState } from './planStore';
 import { Btn, LockIcon, Segmented, Sheet, useToast } from './ui';
 
 const BILLING_OPTIONS = [
@@ -16,15 +19,17 @@ const DEFAULT_WHY = 'Log in or create a free account to save your progress.';
 // One controller for the design's auth, payment and paywall overlays.
 // Usage: const plan = usePlanSheets({ onSeePlans }); then render {plan.elements}.
 export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, refreshUser } = useAuth();
   const planState = usePlanState();
-  const isPro = isProUser(user, planState);
+  const isPro = isProUser(user);
   const [toast, toastEl] = useToast();
   const [billing, setBilling] = useState('year');
 
   const [auth, setAuth] = useState({ open: false, why: DEFAULT_WHY });
   const afterLogin = useRef(null);
-  const [pay, setPay] = useState({ open: false, step: 'main' });
+  const [pay, setPay] = useState({ open: false });
+  const [order, setOrder] = useState(null); // Razorpay order while Checkout is open
+  const [paying, setPaying] = useState(false);
   const [wall, setWall] = useState({ open: false, mode: 'model', name: '', model: null });
 
   const openAuth = (why, then) => {
@@ -33,14 +38,62 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
   };
   const openPay = () => {
     if (!isAuthenticated) {
-      openAuth('Create a free account first, then choose your Pro plan.', () => setPay({ open: true, step: 'main' }));
+      openAuth('Create a free account first, then choose your Pro plan.', () => setPay({ open: true }));
       return;
     }
     if (isPro) {
       toast('You’re already on Pro');
       return;
     }
-    setPay({ open: true, step: 'main' });
+    setPay({ open: true });
+  };
+
+  // Create the order on the server (amount is server-trusted), then open Checkout.
+  const startProPayment = async () => {
+    setPaying(true);
+    try {
+      const created = await createProOrder(billing);
+      setOrder(created);
+    } catch (e) {
+      setPaying(false);
+      const msg = extractErrorMessage(e);
+      if (/already on aarambh pro|already purchased/i.test(msg)) {
+        await refreshUser();
+        setPay({ open: false });
+        toast('You’re already on Pro');
+      } else {
+        toast(msg || 'Could not start the payment');
+      }
+    }
+  };
+
+  const onProSuccess = async (response) => {
+    setOrder(null);
+    try {
+      await verifyPayment({
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      });
+      await refreshUser();
+      setPay({ open: false });
+      toast('Welcome to Aarambh Pro ★');
+    } catch {
+      toast('Payment received — Pro will activate shortly');
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const onProDismiss = () => {
+    setOrder(null);
+    setPaying(false);
+  };
+
+  const onProFailure = (msg) => {
+    setOrder(null);
+    setPaying(false);
+    toast(msg || 'Payment failed. Please try again.');
   };
   const showWall = (model) => setWall({ open: true, mode: 'model', name: model.name, model });
   const showFeatureWall = (name) => setWall({ open: true, mode: 'feature', name, model: null });
@@ -83,17 +136,21 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
       />
       <PaySheet
         visible={pay.open}
-        step={pay.step}
         billing={billing}
         setBilling={setBilling}
+        paying={paying}
         onClose={() => setPay((p) => ({ ...p, open: false }))}
-        onPay={() => setPay({ open: true, step: 'preview' })}
-        onProPreview={() => {
-          turnOnProPreview(PRICE[billing].label);
-          setPay((p) => ({ ...p, open: false }));
-          toast('Pro preview is on ★');
-        }}
+        onPay={startProPayment}
       />
+      {order ? (
+        <RazorpayCheckout
+          order={order}
+          allMethods
+          onSuccess={onProSuccess}
+          onDismiss={onProDismiss}
+          onFailure={onProFailure}
+        />
+      ) : null}
       <WallSheet visible={wall.open} mode={wall.mode} name={wall.name} onClose={closeWall} onPro={wallPro} onTry={wallTry} />
       {toastEl}
     </>
@@ -129,10 +186,15 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const boxes = useRef([]);
+
+  // OTP is always sent to email; the mobile number is collected + saved too.
+  const target = email.trim().toLowerCase();
+  const digits = phone.replace(/\D/g, '');
 
   const reset = () => {
     setStep(1);
@@ -146,13 +208,13 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
 
   const send = async () => {
     const n = name.trim();
-    const p = phone.replace(/\D/g, '');
     if (n.length < 2) return setErr('Please enter your name.');
-    if (!/^[6-9]\d{9}$/.test(p)) return setErr('Enter a valid 10‑digit Indian mobile number.');
+    if (!/^[6-9]\d{9}$/.test(digits)) return setErr('Enter a valid 10‑digit Indian mobile number.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) return setErr('Enter a valid email address.');
     setBusy(true);
     setErr('');
     try {
-      await requestOtp(p, 'login');
+      await requestOtp(target, 'login');
       setOtp(['', '', '', '', '', '']);
       setStep(2);
       setTimeout(() => boxes.current[0]?.focus(), 60);
@@ -165,7 +227,7 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
 
   const resend = async () => {
     try {
-      await requestOtp(phone.replace(/\D/g, ''), 'login');
+      await requestOtp(target, 'login');
       toast('OTP sent again');
     } catch {
       toast('Could not resend the OTP');
@@ -194,7 +256,7 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
     setBusy(true);
     setErr('');
     try {
-      await confirmOtp(phone.replace(/\D/g, ''), code, 'login', name.trim());
+      await confirmOtp(target, code, 'login', name.trim(), digits);
       reset();
       onDone(name.trim());
     } catch (e) {
@@ -204,7 +266,6 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
     }
   };
 
-  const p = phone.replace(/\D/g, '');
   const input = [st.input, { borderColor: c.line, backgroundColor: c.bg, color: c.ink, fontFamily: FONTS.body }];
 
   return (
@@ -222,7 +283,7 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
           </Pressable>
           <View style={st.or}>
             <View style={[st.orLine, { backgroundColor: c.line }]} />
-            <Text style={{ color: c.muted, fontSize: 13 }}>or use your phone</Text>
+            <Text style={{ color: c.muted, fontSize: 13 }}>or continue with OTP</Text>
             <View style={[st.orLine, { backgroundColor: c.line }]} />
           </View>
           <Text style={[st.label, { color: c.ink }]}>Your name</Text>
@@ -237,10 +298,24 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
               placeholderTextColor={c.muted}
               keyboardType="number-pad"
               autoComplete="tel"
-              onSubmitEditing={send}
               style={[st.phoneInput, { color: c.ink, fontFamily: FONTS.body }]}
             />
           </View>
+          <Text style={[st.label, { color: c.ink }]}>Email address</Text>
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            placeholder="you@example.com"
+            placeholderTextColor={c.muted}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            onSubmitEditing={send}
+            style={input}
+          />
+          <Text style={{ color: c.muted, fontSize: 12, marginTop: 6 }}>
+            We’ll email your 6-digit login code.
+          </Text>
           <Text style={[st.err, { color: c.err }]}>{err}</Text>
           <Btn title={busy ? 'Sending…' : 'Send OTP'} full onPress={send} disabled={busy} />
           <Small>By continuing you agree to the Terms and Privacy Policy.</Small>
@@ -250,7 +325,7 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
           <H2>Enter the OTP</H2>
           <View style={st.row}>
             <Sub>
-              Sent to <Text style={{ fontWeight: '700', color: c.ink }}>+91 {p.slice(0, 5)} {p.slice(5)}</Text>.{' '}
+              Sent to <Text style={{ fontWeight: '700', color: c.ink }}>{target}</Text>.{' '}
             </Sub>
             <Pressable onPress={reset}>
               <Text style={[st.link, { color: c.sun }]}>Change</Text>
@@ -287,61 +362,40 @@ function AuthSheet({ visible, why, onClose, onDone, toast }) {
   );
 }
 
-function PaySheet({ visible, step, billing, setBilling, onClose, onPay, onProPreview }) {
+function PaySheet({ visible, billing, setBilling, paying, onClose, onPay }) {
   const { c } = usePalette();
   const wide = useWide();
-  const [method, setMethod] = useState('UPI');
   const P = PRICE[billing];
   return (
     <Sheet visible={visible} onClose={onClose} wide={wide}>
-      {step === 'main' ? (
-        <View>
-          <H2>Upgrade to Pro</H2>
-          <Sub>Unlock every model and every new release.</Sub>
-          <View style={{ marginBottom: 12 }}>
-            <Segmented value={billing} onChange={setBilling} options={BILLING_OPTIONS} />
-          </View>
-          <View style={[st.sum, { backgroundColor: c.surface2 }]}>
-            <View style={st.sumRow}>
-              <Text style={{ color: c.ink }}>Aarambh Pro, {P.label}</Text>
-              <Text style={{ color: c.ink }}>₹{P.p}</Text>
-            </View>
-            <View style={st.sumRow}>
-              <Text style={{ color: c.muted, fontSize: 14 }}>Taxes</Text>
-              <Text style={{ color: c.muted, fontSize: 14 }}>Included</Text>
-            </View>
-            <View style={[st.sumRow, st.tot, { borderTopColor: c.line }]}>
-              <Text style={[st.totText, { color: c.ink }]}>Total today</Text>
-              <Text style={[st.totText, { color: c.ink }]}>₹{P.p}</Text>
-            </View>
-          </View>
-          <View style={st.paysel}>
-            {['UPI', 'Card', 'Netbanking'].map((m) => {
-              const on = m === method;
-              return (
-                <Pressable
-                  key={m}
-                  onPress={() => setMethod(m)}
-                  accessibilityState={{ selected: on }}
-                  style={[st.payBtn, { borderColor: on ? c.sun : c.line, backgroundColor: on ? `${c.sun}1A` : c.surface }]}
-                >
-                  <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14 }}>{m}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Btn title={`Pay ₹${P.p} securely`} full onPress={onPay} />
-          <Small>Cancel anytime from your account.</Small>
+      <View>
+        <H2>Upgrade to Pro</H2>
+        <Sub>Unlock every model and every new release.</Sub>
+        <View style={{ marginBottom: 12 }}>
+          <Segmented value={billing} onChange={setBilling} options={BILLING_OPTIONS} />
         </View>
-      ) : (
-        <View>
-          <LockIcon star />
-          <H2>Payments open at launch</H2>
-          <Sub>This is a preview of the checkout. You can switch on a Pro preview to see the full Pro experience on this device.</Sub>
-          <Btn title="Turn on Pro preview" full onPress={onProPreview} />
-          <Btn title="Maybe later" variant="dark" full onPress={onClose} style={{ marginTop: 8 }} />
+        <View style={[st.sum, { backgroundColor: c.surface2 }]}>
+          <View style={st.sumRow}>
+            <Text style={{ color: c.ink }}>Aarambh Pro, {P.label}</Text>
+            <Text style={{ color: c.ink }}>₹{P.p}</Text>
+          </View>
+          <View style={st.sumRow}>
+            <Text style={{ color: c.muted, fontSize: 14 }}>Taxes</Text>
+            <Text style={{ color: c.muted, fontSize: 14 }}>Included</Text>
+          </View>
+          <View style={[st.sumRow, st.tot, { borderTopColor: c.line }]}>
+            <Text style={[st.totText, { color: c.ink }]}>Total today</Text>
+            <Text style={[st.totText, { color: c.ink }]}>₹{P.p}</Text>
+          </View>
         </View>
-      )}
+        <Btn
+          title={paying ? 'Opening payment…' : `Pay ₹${P.p} securely`}
+          full
+          onPress={onPay}
+          disabled={paying}
+        />
+        <Small>UPI, cards and net banking. Cancel anytime from your account.</Small>
+      </View>
     </Sheet>
   );
 }
@@ -393,6 +447,4 @@ const st = StyleSheet.create({
   sumRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   tot: { borderTopWidth: 1, marginTop: 6, paddingTop: 10 },
   totText: { fontWeight: '800', fontSize: 18 },
-  paysel: { flexDirection: 'row', gap: 6, marginBottom: 14 },
-  payBtn: { flex: 1, borderWidth: 1.5, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
 });

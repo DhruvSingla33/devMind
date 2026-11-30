@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/ScreenContainer';
 import TextField from '../../components/TextField';
 import Button from '../../components/Button';
@@ -37,7 +37,8 @@ function useLoginLogic(navigation) {
     }
   };
 
-  // Not wired to any button yet — Google auth ships in phase 2.
+  // Opens the Google OAuth flow; AuthContext exchanges the returned id_token
+  // with the backend (/auth/google) and sets the session on success.
   const handleGoogleLogin = async () => {
     setIsGoogleSubmitting(true);
     try {
@@ -73,10 +74,10 @@ function WebLogin({ navigation }) {
     password,
     setPassword,
     isSubmitting,
-    // isGoogleSubmitting,
+    isGoogleSubmitting,
     error,
     handleLogin,
-    // handleGoogleLogin,
+    handleGoogleLogin,
   } = useLoginLogic(navigation);
 
   return (
@@ -92,9 +93,8 @@ function WebLogin({ navigation }) {
         />
       }
     >
-      {/* Google sign-in ships in phase 2 — kept commented, not removed. */}
-      {/* <GoogleButton onPress={handleGoogleLogin} loading={isGoogleSubmitting} /> */}
-      {/* <AuthDivider /> */}
+      <GoogleButton onPress={handleGoogleLogin} loading={isGoogleSubmitting} />
+      <AuthDivider />
 
       <AuthField
         label="Email address"
@@ -120,13 +120,12 @@ function WebLogin({ navigation }) {
 
       <Button title="Continue" onPress={handleLogin} loading={isSubmitting} />
 
-      {/* OTP sign-in is off for now — kept commented, not removed. */}
-      {/* <Button
+      <Button
         title="Use phone / email OTP instead"
         variant="ghost"
         onPress={() => navigation.navigate('Otp')}
         style={styles.webGhost}
-      /> */}
+      />
     </AuthCard>
   );
 }
@@ -140,10 +139,10 @@ function NativeLogin({ navigation }) {
     password,
     setPassword,
     isSubmitting,
-    // isGoogleSubmitting,
+    isGoogleSubmitting,
     error,
     handleLogin,
-    // handleGoogleLogin,
+    handleGoogleLogin,
   } = useLoginLogic(navigation);
 
   return (
@@ -178,29 +177,25 @@ function NativeLogin({ navigation }) {
 
         <Button title="Log in" onPress={handleLogin} loading={isSubmitting} />
 
-        {/*
-          Google + OTP sign-in are off for now (no OTP service yet, Google
-          ships in phase 2) — kept commented, not removed.
+        <View style={styles.divider}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>or</Text>
+          <View style={styles.dividerLine} />
+        </View>
 
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
+        <Button
+          title="Continue with Google"
+          variant="light"
+          onPress={handleGoogleLogin}
+          loading={isGoogleSubmitting}
+        />
 
-          <Button
-            title="Continue with Google"
-            variant="light"
-            onPress={handleGoogleLogin}
-            loading={isGoogleSubmitting}
-          />
-          <Button
-            title="Use phone / email OTP instead"
-            variant="ghost"
-            onPress={() => navigation.navigate('Otp')}
-            style={styles.spaced}
-          />
-        */}
+        <Button
+          title="Use phone / email OTP instead"
+          variant="ghost"
+          onPress={() => navigation.navigate('Otp')}
+          style={styles.spaced}
+        />
 
         <Button
           title="New here? Create an account"

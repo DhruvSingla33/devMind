@@ -99,6 +99,8 @@ export const verifyOtpSchema = Joi.object({
     .valid(...Object.values(OTP_PURPOSE))
     .default(OTP_PURPOSE.LOGIN),
   name: Joi.string().trim().allow(''),
+  // Optional mobile captured at email-OTP registration so we store it too.
+  phone: Joi.string().trim().allow('', null),
 });
 
 export const googleAuthSchema = Joi.object({

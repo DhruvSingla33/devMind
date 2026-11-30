@@ -22,12 +22,19 @@ export function AuthProvider({ children }) {
   // auth request, guarding against replay. Generated synchronously so it's
   // available before useAuthRequest builds its config (no render race).
   const [googleNonce] = useState(() => Crypto.randomUUID());
+  // Must exactly match an Authorized redirect URI registered on the Google
+  // OAuth client (mismatch → "Error 400: redirect_uri_mismatch").
+  const redirectUri = AuthSession.makeRedirectUri();
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
       clientId: GOOGLE_CLIENT_ID,
       scopes: ['openid', 'profile', 'email'],
-      redirectUri: AuthSession.makeRedirectUri(),
+      redirectUri,
       responseType: 'id_token',
+      // We use the implicit id_token flow, so PKCE must be off. Left on (the
+      // expo-auth-session default) it adds code_challenge_method, which Google
+      // rejects for responseType=id_token → "Error 400: invalid_request".
+      usePKCE: false,
       extraParams: { nonce: googleNonce },
     },
     GOOGLE_DISCOVERY
@@ -94,8 +101,8 @@ export function AuthProvider({ children }) {
 
   const requestOtp = useCallback((target, purpose = 'login') => authApi.sendOtp({ target, purpose }), []);
 
-  const confirmOtp = useCallback(async (target, otpCode, purpose = 'login', name) => {
-    const result = await authApi.verifyOtp({ target, otpCode, purpose, name });
+  const confirmOtp = useCallback(async (target, otpCode, purpose = 'login', name, phone) => {
+    const result = await authApi.verifyOtp({ target, otpCode, purpose, name, phone });
     await saveTokens(result);
     setUser(result.user);
     return result.user;
@@ -123,6 +130,13 @@ export function AuthProvider({ children }) {
     return updated;
   }, []);
 
+  // Re-fetch the signed-in user (e.g. after a Pro upgrade changes their plan).
+  const refreshUser = useCallback(async () => {
+    const me = await authApi.getMe();
+    setUser(me);
+    return me;
+  }, []);
+
   const logout = useCallback(async () => {
     await clearTokens();
     setUser(null);
@@ -140,6 +154,7 @@ export function AuthProvider({ children }) {
       resetPassword,
       changePassword,
       updateProfile,
+      refreshUser,
       requestGoogleSignIn,
       isGoogleReady: !!request,
       logout,
@@ -155,6 +170,7 @@ export function AuthProvider({ children }) {
       resetPassword,
       changePassword,
       updateProfile,
+      refreshUser,
       requestGoogleSignIn,
       request,
       logout,

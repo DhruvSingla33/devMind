@@ -17,6 +17,13 @@ export const MODELS = [
     tips: ['Pick a condition, then press Listen (use headphones)', 'Tap a chest area to move the stethoscope', 'Try Valsalva, squatting and handgrip'],
   },
   {
+    id: 'diagnose-the-patient', name: 'Diagnose the Patient', subj: 'Medicine · Clinical cases', thumb: 'diagnose', live: true,
+    desc: 'Meet a patient, take a history, examine and order tests — each move costs points — then make the diagnosis across 80+ cases.',
+    feat: ['Interactive', 'Quiz', '80+ cases'],
+    keys: 'diagnose patient clinical case history examination investigations diagnosis medicine surgery obgy pediatrics scoring game differential symptoms signs',
+    tips: ['Ask history questions before you examine', 'Every question and test costs points', 'Lock in your diagnosis to earn up to three stars'],
+  },
+  {
     id: 'ecg', part: true, name: 'ECG Lab', subj: 'Medicine · Cardiology', thumb: 'ecg', live: true,
     desc: '26 conditions on a live monitor, with the conduction system lighting up and a full 12‑lead.',
     feat: ['Live monitor', '12‑lead', '26 conditions'],

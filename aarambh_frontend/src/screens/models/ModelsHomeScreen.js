@@ -12,7 +12,6 @@ import { FAQS, FILTERS, FREE_FEATURES, MODELS, PRICE, PRO_FEATURES, STEPS, WHY, 
 import { getItem } from './modelsStore';
 import { THUMBS } from './thumbs';
 import { usePlanSheets } from './PlanSheets';
-import { clearProPreview } from './planStore';
 import { Arrow, Btn, Check, Cross, GradientPill, Segmented } from './ui';
 
 // New public landing page, built from the aarambh2.html design.
@@ -23,6 +22,11 @@ const HERO_SVG = `<svg viewBox="0 0 420 240"><defs><pattern id="gp" width="14" h
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Tiro+Devanagari+Hindi&display=swap';
 const CONTACT_EMAIL = 'mailto:aggarwal7m@gmail.com?subject=Aarambh%20institute%20licence';
+const CONTACT_LINKS = [
+  { key: 'instagram', glyph: 'IG', label: 'Instagram', value: '@chale_mukul', url: 'https://www.instagram.com/chale_mukul?stkn=MWZtaG83OG9qNHVqcw==' },
+  { key: 'youtube', glyph: 'YT', label: 'YouTube', value: '@chale_mukul7', url: 'https://youtube.com/@chale_mukul7?si=fNWGKMVEPmeBu_rw' },
+  { key: 'email', glyph: '@', label: 'Email', value: 'aggarwal7m@gmail.com', url: 'mailto:aggarwal7m@gmail.com' },
+];
 const MAX_W = 1160;
 
 function useWebFonts() {
@@ -125,7 +129,7 @@ export default function ModelsHomeScreen({ navigation }) {
           <Text style={D({ fontSize: 18, fontWeight: '700' })}>{user.name}</Text>
           <Text style={{ color: c.muted }}>{user.phone ? `+91 ${user.phone}` : user.email}</Text>
           <View style={{ marginTop: 8 }}>
-            <PlanBadge pro={isPro} long={isPro ? `Pro plan (${plan.planState.proPreview?.billing || 'yearly'})` : 'Free plan'} />
+            <PlanBadge pro={isPro} long={isPro ? 'Pro plan' : 'Free plan'} />
           </View>
           <View style={[s.hr, { backgroundColor: c.line }]} />
           {!isPro ? <MenuItem label="Upgrade to Pro" onPress={() => { setMenuOpen(false); plan.openPay(); }} /> : null}
@@ -135,7 +139,6 @@ export default function ModelsHomeScreen({ navigation }) {
             label="Log out"
             onPress={async () => {
               setMenuOpen(false);
-              clearProPreview();
               await logout();
               plan.toast('Logged out');
             }}
@@ -381,9 +384,17 @@ export default function ModelsHomeScreen({ navigation }) {
 
         {/* footer */}
         <View style={[s.footer, { borderTopColor: c.line }]}>
-          <View style={[wrap, s.footRow]}>
-            <Text style={{ color: c.muted, fontSize: 14 }}>© Aarambh. Simplified teaching models for learning only, not for clinical decisions.</Text>
-            <Text style={{ color: c.muted, fontSize: 14 }}>Made with care for MBBS students</Text>
+          <View style={wrap}>
+            <Text style={D({ fontSize: 18, fontWeight: '700', marginBottom: 14 })}>Get in touch</Text>
+            <View style={s.contactRow}>
+              {CONTACT_LINKS.map((contact) => (
+                <FooterLink key={contact.key} contact={contact} />
+              ))}
+            </View>
+            <View style={[s.footRow, { marginTop: 28 }]}>
+              <Text style={{ color: c.muted, fontSize: 14 }}>© Aarambh. Simplified teaching models for learning only, not for clinical decisions.</Text>
+              <Text style={{ color: c.muted, fontSize: 14 }}>Made with care for MBBS students</Text>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -404,6 +415,27 @@ function NavLink({ label, onPress }) {
       style={[s.navlink, hover && { backgroundColor: c.surface2 }]}
     >
       <Text style={{ color: c.ink, fontSize: 15, fontFamily: FONTS.body }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function FooterLink({ contact }) {
+  const { c } = usePalette();
+  const [hover, setHover] = useState(false);
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(contact.url)}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      style={[s.contactLink, { borderColor: c.line, backgroundColor: hover ? c.surface2 : c.surface }]}
+    >
+      <View style={[s.contactBadge, { backgroundColor: hover ? c.ink : c.surface2 }]}>
+        <Text style={{ color: hover ? c.bg : c.ink, fontSize: 13, fontWeight: '800', fontFamily: FONTS.body }}>{contact.glyph}</Text>
+      </View>
+      <View>
+        <Text style={{ color: c.muted, fontSize: 12, fontFamily: FONTS.body }}>{contact.label}</Text>
+        <Text style={{ color: c.ink, fontSize: 15, fontWeight: '700', fontFamily: FONTS.body }}>{contact.value}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -604,4 +636,7 @@ const s = StyleSheet.create({
   aboutWide: { flexDirection: 'row', padding: 32 },
   footer: { borderTopWidth: 1, paddingTop: 28, paddingBottom: 40 },
   footRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 10, justifyContent: 'space-between' },
+  contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  contactLink: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
+  contactBadge: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

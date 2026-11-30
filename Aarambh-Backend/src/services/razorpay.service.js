@@ -15,6 +15,9 @@ export const getRazorpay = () => {
   return client;
 };
 
+/** Fetches the full payment entity from Razorpay (method, payer, fees, …). */
+export const fetchPayment = (paymentId) => getRazorpay().payments.fetch(paymentId);
+
 const safeEqual = (a, b) => {
   const bufA = Buffer.from(String(a));
   const bufB = Buffer.from(String(b));

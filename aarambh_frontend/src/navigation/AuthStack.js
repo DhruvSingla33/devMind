@@ -10,8 +10,7 @@ import ResetOtpScreen from '../screens/auth/ResetOtpScreen';
 // already has an authenticated "ResetPassword" screen (old→new password,
 // reached from Profile) and the two must not share a route name.
 import ResetPasswordOtpScreen from '../screens/auth/ResetPasswordScreen';
-// OTP sign-in is off for now (no OTP service yet) — kept commented, not removed.
-// import OtpScreen from '../screens/auth/OtpScreen';
+import OtpScreen from '../screens/auth/OtpScreen';
 import PublicBookDetailScreen from '../screens/public/PublicBookDetailScreen';
 import PublicChapterReaderScreen from '../screens/public/PublicChapterReaderScreen';
 import BlogListScreen from '../screens/public/blog/BlogListScreen';
@@ -53,8 +52,7 @@ export default function AuthStack() {
         component={ResetPasswordOtpScreen}
         options={{ title: 'Reset password' }}
       />
-      {/* OTP sign-in is off for now — kept commented, not removed. */}
-      {/* <Stack.Screen name="Otp" component={OtpScreen} options={{ title: 'OTP Sign-in' }} /> */}
+      <Stack.Screen name="Otp" component={OtpScreen} options={{ title: 'OTP Sign-in' }} />
       <Stack.Screen
         name="PublicBookDetail"
         component={PublicBookDetailScreen}
