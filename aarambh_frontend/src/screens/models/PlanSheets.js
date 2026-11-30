@@ -415,13 +415,6 @@ function WallSheet({ visible, mode, name, onClose, onPro, onTry }) {
           : 'Go Pro to unlock it, along with every model we release next.'}
       </Sub>
       <Btn title={feature ? 'Upgrade to Pro' : 'See Pro plans'} full onPress={onPro} />
-      <Btn
-        title={feature ? 'Try all conditions free during launch' : 'Try it free during launch'}
-        variant="dark"
-        full
-        onPress={onTry}
-        style={{ marginTop: 8 }}
-      />
     </Sheet>
   );
 }

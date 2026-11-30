@@ -68,7 +68,7 @@ export default function AdminHubScreen({ navigation }) {
           <Button
             title="← Back to app"
             variant="outline"
-            onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Tabs'))}
+            onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Models'))}
             style={styles.backButton}
           />
           <Button title="Log out" variant="ghost" onPress={logout} style={styles.logout} />

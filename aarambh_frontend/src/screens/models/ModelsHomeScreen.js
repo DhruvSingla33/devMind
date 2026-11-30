@@ -70,7 +70,7 @@ export default function ModelsHomeScreen({ navigation }) {
   );
 
   const openModel = (m) => {
-    if (m.pro && !isPro && !plan.planState.allowed[m.id]) {
+    if (m.pro && !isPro) {
       plan.showWall(m);
       return;
     }

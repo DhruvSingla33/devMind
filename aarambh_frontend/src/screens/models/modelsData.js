@@ -72,10 +72,10 @@ export const PRO_FEATURES = [
 ];
 
 export const FAQS = [
-  ['Is Aarambh really free to start?', 'Yes. Two full models, plus the normal and ischaemia sections of ECG Lab, are free forever, with no card needed. Create an account only if you want to save progress across devices.'],
-  ['Can I cancel Pro anytime?', 'Yes. Cancel from your account and you keep Pro until the end of the period you paid for.'],
-  ['Which payment methods will you accept?', 'UPI (Google Pay, PhonePe, Paytm), debit and credit cards and net banking through a secure Indian payment gateway.'],
-  ['Is there a student or group discount?', 'Yes. Ask about batch pricing for your class or study group.'],
+  ['Is Aarambh really free to start?', 'Yes! You can get started with Aarambh without paying anything. Explore the available free features and upgrade if you want access to additional features.'],
+  ['Can I cancel my Pro subscription anytime?', 'No. Once you purchase a Pro subscription, it cannot be cancelled or refunded. Please review the plan details carefully before purchasing.'],
+  ['Which payment methods will you accept?', 'We support secure online payments through the payment options available at checkout. Available methods may include UPI, debit cards, credit cards and net banking.'],
+  ['Is there a student or group discount?', 'Currently, we do not offer student or group discounts. All subscriptions are available at the prices listed on our Pricing page.'],
 ];
 
 export const STEPS = [

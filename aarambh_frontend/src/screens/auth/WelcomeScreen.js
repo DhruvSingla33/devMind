@@ -568,7 +568,7 @@ function SubjectCard({ item, width, onPress }) {
 const FAQS = [
   {
     q: 'What is Aarambh?',
-    a: 'Aarambh is a NEET preparation platform that connects NEET PYQs directly with the NCERT lines from which they were asked, making NCERT-based preparation more focused and practical.',
+    a: 'Aarambh is a visual learning platform for medical students, with interactive 3D anatomy models, ECG and heart-sound labs, and case-based practice.',
   },
   {
     q: 'What does "PYQ from NCERT line to line" mean?',

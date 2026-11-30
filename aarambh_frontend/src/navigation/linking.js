@@ -18,58 +18,10 @@ const linking = {
       PublicBookDetail: 'book/:code',
       PublicChapterReader: 'book/:code/chapter/:chapterNumber',
 
-      // Public blog (works logged-out via AuthStack and logged-in via MainStack)
-      Blog: 'blog',
-      BlogPost: 'blog/:slug',
-
       // New landing page + interactive models (both stacks)
       Models: '',
       ModelViewer: 'models/:id',
 
-      // Authenticated app shell (MainStack): the 3-tab app (Home / Leaderboard
-      // / Aarambh+) plus Textbooks/Tests/More/Profile/Admin, each pushed on
-      // top of it rather than being a tab — see MainStack.js.
-      Tabs: {
-        screens: {
-          Home: 'home',
-          Leaderboard: 'leaderboard',
-          AarambhPlus: 'aarambh-plus',
-        },
-      },
-      TextbooksTab: {
-        screens: {
-          TextbookList: 'textbooks',
-          TextbookDetail: 'textbooks/:code',
-          Chapter: 'textbooks/:code/:chapterNumber',
-        },
-      },
-      TestsTab: {
-        screens: {
-          TestList: 'tests',
-          MixQuizSetup: 'tests/mix-quiz',
-          TestAttempt: 'tests/attempt',
-          TestResult: 'tests/result',
-          MyAttempts: 'tests/my-attempts',
-        },
-      },
-      MoreTab: {
-        screens: {
-          MoreHub: 'more',
-          Bookmarks: 'more/bookmarks',
-          MentorList: 'more/mentors',
-          MentorSlots: 'more/mentors/:mentorId',
-          BookingConfirmation: 'more/mentors/booked',
-          MyDoubts: 'more/doubts',
-          AskDoubt: 'more/doubts/ask',
-          DoubtDetail: 'more/doubts/:doubtId',
-          BatchList: 'more/batches',
-          BatchDetail: 'more/batches/:batchId',
-          Pulse: 'more/pulse',
-          Predictor: 'more/predictor',
-        },
-      },
-      Profile: 'profile',
-      ResetPassword: 'profile/reset-password',
       Admin: {
         screens: {
           AdminHub: 'admin',
