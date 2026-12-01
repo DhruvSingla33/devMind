@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .defect{display:none}
 .defect.on{display:inline}
 .hole{fill:var(--defect);fill-opacity:.35;stroke:var(--defect);stroke-width:2;stroke-dasharray:3 2}
-.jet{fill:none;stroke:var(--jet);stroke-width:6;stroke-linecap:round;stroke-dasharray:9 8;animation:flow var(--jd,.9s) linear infinite;opacity:0}
+.jet{fill:none;stroke:var(--jet);stroke-width:6;stroke-linecap:round;stroke-dasharray:9 8;animation:flow var(--jd,1.8s) linear infinite;opacity:0}
 .ahp{fill:var(--jet)}
 .fdot{pointer-events:none}.fdot.d{fill:var(--vwall)}.fdot.o{fill:var(--wall)}
 .fpath{fill:none;stroke:none}
@@ -236,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="row"><label for="hr">Heart rate <b id="hrv">68</b> bpm</label><input type="range" id="hr" min="45" max="130" value="68"></div>
         <div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="70"></div>
         <div class="row"><label for="mvol">Murmur level</label><input type="range" id="mvol" min="0" max="100" value="40"></div>
-        <div class="row"><label>Speed</label><div class="seg" id="speed" role="group" aria-label="Playback speed"><button data-sp="0.25" aria-pressed="false">0.25×</button><button data-sp="0.5" aria-pressed="true">0.5×</button><button data-sp="1" aria-pressed="false">1× real time</button></div></div>
+        <div class="row"><label>Speed</label><div class="seg" id="speed" role="group" aria-label="Playback speed"><button data-sp="0.25" aria-pressed="true">0.25×</button><button data-sp="0.5" aria-pressed="false">0.5×</button><button data-sp="1" aria-pressed="false">1× real time</button></div></div>
         <div class="lbl">Bedside maneuver</div>
         <div class="seg" id="seg" role="group" aria-label="Maneuver"></div>
         <p class="effect" id="effect"></p>
@@ -413,7 +413,7 @@ const VALVES={
   aortic:{h:[[358,222],[382,222]],L:12,dir:-1,av:false}
 };
 
-const S={cond:CONDS[0],site:'M',man:'none',hr:68,vol:.7,speed:.5,mvol:.4};
+const S={cond:CONDS[0],site:'M',man:'none',hr:68,vol:.7,speed:.25,mvol:.4};
 let E=null;
 
 /* ---------- helpers ---------- */
@@ -819,7 +819,6 @@ requestAnimationFrame(frame);
 #setBody #sndTop svg{width:20px;height:20px}
 #setBody #sndTop[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 @media(max-width:640px){
-  #picker{display:none}
   .wrap{padding-bottom:110px}
   #sndTop{display:flex;position:sticky;top:8px;z-index:30;margin:-4px 0 10px auto;width:max-content;align-items:center;gap:7px;
     padding:7px 14px 7px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
