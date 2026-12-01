@@ -798,9 +798,8 @@ requestAnimationFrame(frame);
 <!-- ===== Phone UI: sound toggle on top + floating condition picker ===== -->
 <style>
 #sndTop,#fabWrap,#fabSheet{display:none}
-/* Listen/Pause button and headphone hint are replaced by the Sound toggle in Settings
-   (#play stays in the DOM: the toggle drives it) */
-.ctrl > #play,.ctrl > .hint{display:none}
+/* Headphone hint hidden; Listen/Pause stays on the page and is kept in sync with the Settings sound toggle */
+.ctrl > .hint{display:none}
 #setBg{position:fixed;inset:0;z-index:50;background:rgba(5,9,11,.35);opacity:0;pointer-events:none;transition:opacity .15s}
 #setBg.open{opacity:1;pointer-events:auto}
 #setPanel{position:absolute;top:8px;right:10px;width:min(340px,calc(100vw - 20px));background:var(--surface);color:var(--ink);border:1.5px solid var(--line);
@@ -949,11 +948,11 @@ requestAnimationFrame(frame);
   const inPanel=()=>rows[0].parentNode===body;
   function place(toPanel){if(toPanel&&!inPanel())rows.forEach(r=>body.appendChild(r));
     if(!toPanel&&inPanel()){let a=anchor;rows.forEach(r=>{a.after(r);a=r;});}}
-  function setOpen(v){if(v)place(true);setBg.classList.toggle('open',v);if(!v&&!mq.matches)place(false);}
+  /* Settings stay on the page as before; the header gear borrows them into the dropdown
+     while it is open and puts them back when it closes. */
+  function setOpen(v){if(v)place(true);setBg.classList.toggle('open',v);if(!v)place(false);}
   window.aarambhSettings=function(force){setOpen(typeof force==='boolean'?force:!setBg.classList.contains('open'));};
   setBg.addEventListener('click',e=>{if(e.target===setBg||e.target.id==='setX')setOpen(false);});
-  const sync=()=>{if(mq.matches)place(true);else if(!setBg.classList.contains('open'))place(false);};
-  mq.addEventListener?mq.addEventListener('change',sync):mq.addListener(sync);sync();
 
   /* Sound lives in Settings and is ON by default. Browsers only allow audio after a tap,
      so it starts on the user's first tap anywhere on the page. */
