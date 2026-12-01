@@ -6,8 +6,13 @@ import { WebView } from 'react-native-webview';
 // condition taps come back via postMessage.
 const BASE_URL = 'https://aarambhstudy.in';
 
-export default function ModelFrame({ id, isDark, unlocked, onLockedFeature }) {
+export default function ModelFrame({ id, isDark, unlocked, onLockedFeature, settingsTick = 0 }) {
   const ref = useRef(null);
+
+  // Header gear: each tick toggles the model's own settings dropdown.
+  useEffect(() => {
+    if (settingsTick) ref.current?.injectJavaScript('window.aarambhSettings && window.aarambhSettings(); true;');
+  }, [settingsTick]);
 
   const script = `(function(){try{
     document.documentElement.setAttribute('data-theme', ${JSON.stringify(isDark ? 'dark' : 'light')});

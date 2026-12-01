@@ -749,6 +749,7 @@ function setCond(id){
   $('#rv').classList.toggle('rvh',S.cond.defects.includes('rvh'));
   for(const k in VALVES) valveEls[k].ls.forEach(l=>l.classList.toggle('calc',S.cond.valves[k]==='stenosis'));
   buildJets();updateInfo();refresh();
+  if(window.fabSync)fabSync();
 }
 function refresh(){
   E=computeE();
@@ -793,6 +794,183 @@ setCond('normal');resetClock();
 new ResizeObserver(()=>drawPCG()).observe($('#pcg'));
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawPCG());
 requestAnimationFrame(frame);
+</script>
+<!-- ===== Phone UI: sound toggle on top + floating condition picker ===== -->
+<style>
+#sndTop,#fabWrap,#fabSheet{display:none}
+/* Listen/Pause button and headphone hint are replaced by the Sound toggle in Settings
+   (#play stays in the DOM: the toggle drives it) */
+.ctrl > #play,.ctrl > .hint{display:none}
+#setBg{position:fixed;inset:0;z-index:50;background:rgba(5,9,11,.35);opacity:0;pointer-events:none;transition:opacity .15s}
+#setBg.open{opacity:1;pointer-events:auto}
+#setPanel{position:absolute;top:8px;right:10px;width:min(340px,calc(100vw - 20px));background:var(--surface);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:18px;padding:10px 14px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);transform:translateY(-8px);transform-origin:top right;transition:transform .15s}
+#setBg.open #setPanel{transform:none}
+.set-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.set-h b{font-size:16px}
+#setX{border:0;background:var(--surface2);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:14px}
+#setBody .row{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0 0}
+#setBody .row input[type=range]{width:100%}
+#setBody .seg{display:flex;flex-wrap:wrap;gap:6px}
+.set-snd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.set-snd b{display:block;font-size:15px}.set-snd small{font-size:12px;color:var(--muted)}
+#setBody #sndTop{display:flex;position:static;margin:0;align-items:center;gap:7px;padding:7px 14px 7px 11px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:none}
+#setBody #sndTop svg{width:20px;height:20px}
+#setBody #sndTop[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:640px){
+  #picker{display:none}
+  .wrap{padding-bottom:110px}
+  #sndTop{display:flex;position:sticky;top:8px;z-index:30;margin:-4px 0 10px auto;width:max-content;align-items:center;gap:7px;
+    padding:7px 14px 7px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  #sndTop svg{width:20px;height:20px}
+  #sndTop[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  #fabWrap{display:flex;position:fixed;right:14px;bottom:16px;z-index:41;align-items:center;gap:10px}
+  #fabPill{display:flex;flex-direction:column;align-items:flex-start;max-width:58vw;padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  #fabPill small{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  #fabPill b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #fabBtn{width:58px;height:58px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,#ff7a2f,#ff4f6d);
+    box-shadow:0 6px 22px rgba(255,79,109,.5);display:grid;place-items:center;transition:transform .2s}
+  #fabBtn svg{width:26px;height:26px}
+  #fabBtn[aria-expanded="true"]{transform:rotate(90deg)}
+  #fabPill,#fabBtn{transition:transform .6s ease,opacity .6s ease,width .4s,height .4s}
+  #fabWrap.mini #fabPill{opacity:0;transform:translateX(24px);pointer-events:none}
+  #fabWrap.mini #fabBtn{width:46px;height:46px;opacity:.5}
+  #fabWrap.mini #fabBtn[aria-expanded="true"]{opacity:1}
+  #fabWrap.mini #fabBtn svg{width:21px;height:21px}
+  #fabSheet{display:block;position:fixed;inset:0;z-index:40;background:rgba(5,9,11,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s}
+  #fabSheet.open{opacity:1;pointer-events:auto}
+  #fabBox{position:absolute;right:14px;bottom:90px;width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow:auto;
+    transform:translateY(14px) scale(.97);transform-origin:bottom right;transition:transform .2s}
+  #fabSheet.open #fabBox{transform:none}
+  .fab-h{font-size:12px;font-weight:700;letter-spacing:.07em;color:#c7d3d8;text-align:right;margin:0 4px 8px}
+  .fab-cat{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:10px;padding:12px 14px;border-radius:20px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:fabIn .22s both}
+  .fab-cat.cur{border-color:var(--c)}
+  .fab-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+  .fab-ic svg{width:22px;height:22px}
+  .fab-cat b{display:block;font-size:15px}.fab-cat span{font-size:12.5px;color:var(--muted)}
+  .fab-cat .arr{margin-left:auto;color:var(--muted)}
+  .fab-list{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:fabIn .22s both}
+  .fab-lh{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .fab-back{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface2);color:var(--ink);display:grid;place-items:center;font-size:20px}
+  .fab-lh b{display:block;font-size:16px}.fab-lh span{font-size:12px;color:var(--muted)}
+  .fab-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 12px;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left}
+  .fab-opt i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.6;flex:none}
+  .fab-opt.cur{background:color-mix(in srgb,var(--c) 20%,transparent);font-weight:700}
+  .fab-opt.cur i{background:var(--c);opacity:1;width:10px;height:10px}
+  .fab-opt.cur::after{content:"✓";margin-left:auto;color:var(--c);font-weight:800}
+  .fab-opt small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  @keyframes fabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+</style>
+<button id="sndTop" aria-pressed="false" aria-label="Sound"></button>
+<div id="fabSheet" aria-hidden="true"><div id="fabBox"></div></div>
+<div id="fabWrap">
+  <button id="fabPill" aria-label="Change condition"><small></small><b></b></button>
+  <button id="fabBtn" aria-expanded="false" aria-label="Choose condition"></button>
+</div>
+<script>
+(function(){
+  const $$=s=>document.querySelector(s);
+  const CAT={
+    'Normal':{c:'#46d39a',short:'Normal',ic:'<path fill="currentColor" d="M12 20c-6-4.5-8.5-8-6.6-10.8C7 6.9 10 7.2 12 9.6c2-2.4 5-2.7 6.6-.4C20.5 12 18 15.5 12 20z"/>'},
+    'Valvular':{c:'#ffb020',short:'Valvular',ic:'<path d="M5 17q7-14 14 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="8" r="2.2" fill="currentColor"/>'},
+    'Congenital and structural':{c:'#7ea2ff',short:'Congenital',ic:'<circle cx="9" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="15" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/>'}
+  };
+  const groups=[...new Set(CONDS.map(c=>c.group))];
+  const meta=g=>CAT[g]||{c:'#ff7a2f',short:g,ic:'<circle cx="12" cy="12" r="5" fill="currentColor"/>'};
+  const sheet=$$('#fabSheet'),box=$$('#fabBox'),btn=$$('#fabBtn');
+  const STETH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="12" r="2"/></svg>';
+  const CLOSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  let view=null;
+
+  function cats(){
+    box.innerHTML='<div class="fab-h">CHOOSE A GROUP</div>'+groups.map((g,i)=>{
+      const m=meta(g),n=CONDS.filter(c=>c.group===g).length,cur=S.cond&&S.cond.group===g;
+      return `<button class="fab-cat${cur?' cur':''}" style="--c:${m.c};animation-delay:${i*50}ms" data-g="${g}">
+        <span class="fab-ic"><svg viewBox="0 0 24 24">${m.ic}</svg></span>
+        <span><b>${g}</b><span>${n} condition${n>1?'s':''}${cur?' · now: '+S.cond.name:''}</span></span><span class="arr">›</span></button>`;
+    }).join('');
+  }
+  function list(g){
+    const m=meta(g),cs=CONDS.filter(c=>c.group===g);
+    box.innerHTML=`<div class="fab-list" style="--c:${m.c}"><div class="fab-lh"><button class="fab-back" data-back aria-label="Back to groups">‹</button>
+      <span><b>${g}</b><span>${cs.length} condition${cs.length>1?'s':''}</span></span></div>`+
+      cs.map(c=>`<button class="fab-opt${S.cond&&S.cond.id===c.id?' cur':''}" data-id="${c.id}"><i></i><span>${c.name}<small>${c.tag||''}</small></span></button>`).join('')+'</div>';
+  }
+  function open(){view=null;cats();sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');btn.setAttribute('aria-expanded','true');btn.innerHTML=CLOSE;}
+  function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');btn.setAttribute('aria-expanded','false');btn.innerHTML=STETH;}
+  btn.addEventListener('click',()=>sheet.classList.contains('open')?close():open());
+  $$('#fabPill').addEventListener('click',()=>{open();if(S.cond){view=S.cond.group;list(view);}});
+  sheet.addEventListener('click',e=>{
+    if(e.target===sheet||e.target===box){close();return;}
+    const g=e.target.closest('[data-g]');if(g){view=g.dataset.g;list(view);return;}
+    if(e.target.closest('[data-back]')){view=null;cats();return;}
+    const o=e.target.closest('[data-id]');if(o){setCond(o.dataset.id);close();if(window.fabFlash)fabFlash(1500);}
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
+  window.fabSync=function(){
+    if(!S.cond)return;
+    $$('#fabPill small').textContent=meta(S.cond.group).short;
+    $$('#fabPill b').textContent=S.cond.name;
+    $$('#fabPill').style.borderColor=meta(S.cond.group).c;
+  };
+
+  /* sound toggle on top: mirrors the Listen button */
+  const snd=$$('#sndTop'),play=$$('#play');
+  const ON='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const OFF='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function sndSync(){const on=play.getAttribute('aria-pressed')==='true';snd.setAttribute('aria-pressed',on);snd.innerHTML=(on?ON:OFF)+(on?'Sound on':'Sound off');}
+  snd.addEventListener('click',()=>{ if(window.__sndToggle) window.__sndToggle(); else play.click(); });
+  play.addEventListener('click',sndSync);
+  sndSync();btn.innerHTML=STETH;fabSync();
+
+  /* Resting: only a faint round button, so content isn't covered.
+     While scrolling: full pill + button; fades back ~1.2s after scrolling stops. */
+  const wrapEl=$$('#fabWrap');let idleT=null;
+  function flash(ms){
+    wrapEl.classList.remove('mini');
+    clearTimeout(idleT);
+    idleT=setTimeout(()=>{if(!sheet.classList.contains('open'))wrapEl.classList.add('mini');},ms);
+  }
+  window.fabFlash=flash;
+  flash(1000);                                   // start: name visible, fades after 1s
+  addEventListener('scroll',()=>flash(1200),{passive:true});
+
+  /* settings dropdown: opened from the Aarambh header gear via window.aarambhSettings() */
+  const rows=[...document.querySelectorAll('.ctrl > .row')];
+  const anchor=document.querySelector('.ctrl .hint');
+  const setBg=document.createElement('div');setBg.id='setBg';
+  setBg.innerHTML='<div id="setPanel" role="dialog" aria-label="Settings"><div class="set-h"><b>Settings</b><button id="setX" aria-label="Close settings">✕</button></div><div id="setBody"></div></div>';
+  document.body.appendChild(setBg);
+  const body=setBg.querySelector('#setBody'),mq=matchMedia('(max-width:640px)');
+  const inPanel=()=>rows[0].parentNode===body;
+  function place(toPanel){if(toPanel&&!inPanel())rows.forEach(r=>body.appendChild(r));
+    if(!toPanel&&inPanel()){let a=anchor;rows.forEach(r=>{a.after(r);a=r;});}}
+  function setOpen(v){if(v)place(true);setBg.classList.toggle('open',v);if(!v&&!mq.matches)place(false);}
+  window.aarambhSettings=function(force){setOpen(typeof force==='boolean'?force:!setBg.classList.contains('open'));};
+  setBg.addEventListener('click',e=>{if(e.target===setBg||e.target.id==='setX')setOpen(false);});
+  const sync=()=>{if(mq.matches)place(true);else if(!setBg.classList.contains('open'))place(false);};
+  mq.addEventListener?mq.addEventListener('change',sync):mq.addListener(sync);sync();
+
+  /* Sound lives in Settings and is ON by default. Browsers only allow audio after a tap,
+     so it starts on the user's first tap anywhere on the page. */
+  const sRow=document.createElement('div');sRow.className='set-snd';
+  sRow.innerHTML='<span><b>Sound</b><small>Starts on your first tap</small></span>';
+  sRow.appendChild(snd);body.prepend(sRow);
+  let want=true;
+  const isOn=()=>play.getAttribute('aria-pressed')==='true';
+  play.addEventListener('click',()=>{want=isOn();});
+  window.__sndToggle=()=>{ if(isOn()) play.click(); else if(want) want=false; else play.click(); };
+  const kick=e=>{if(e.target.closest&&(e.target.closest('#sndTop')||e.target.closest('#play')))return;
+    if(want&&!isOn())play.click();};
+  document.addEventListener('pointerdown',kick,true);
+  const sync2=()=>{const on=isOn()||want;snd.setAttribute('aria-pressed',on);snd.innerHTML=(on?ON:OFF)+(on?'On':'Off');sRow.querySelector('small').textContent=isOn()?'Playing':want?'Starts on your first tap':'Off';};
+  play.addEventListener('click',sync2);snd.addEventListener('click',()=>setTimeout(sync2));sync2();
+})();
 </script>
 </body>
 </html>

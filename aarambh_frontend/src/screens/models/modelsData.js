@@ -10,7 +10,7 @@ export const MODELS = [
     tips: ['Tap a number (1–7) to loop one phase', 'Drag across the Wiggers diagram to scrub', 'Try a disease, then take the quiz at the bottom'],
   },
   {
-    id: 'heart-sounds', name: 'Heart Murmur Lab', subj: 'Medicine · Cardiology', thumb: 'murmur', live: true,
+    id: 'heart-sounds', settings: true, name: 'Heart Murmur Lab', subj: 'Medicine · Cardiology', thumb: 'murmur', live: true,
     desc: 'Hear 14 valvular and congenital murmurs while watching valves, blood flow and the abnormal jets.',
     feat: ['Sound', 'Animation', 'Auscultation sites'],
     keys: 'murmur heart sounds valve aortic stenosis regurgitation mitral prolapse tricuspid pulmonary vsd asd pda coarctation tetralogy fallot hcm hypertrophic auscultation valsalva squat handgrip phonocardiogram s1 s2 click opening snap',

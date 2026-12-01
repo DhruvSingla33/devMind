@@ -14,6 +14,7 @@ export default function ModelViewerScreen({ route, navigation }) {
   const m = getModel(id);
   const { c, dark } = usePalette();
   const [focus, setFocus] = useState(false);
+  const [settingsTick, setSettingsTick] = useState(0);
 
   const goHome = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -53,13 +54,18 @@ export default function ModelViewerScreen({ route, navigation }) {
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M15 6l-6 6 6 6" />
             </Svg>
-            <Text style={{ color: c.ink, fontWeight: '700', fontFamily: FONTS.body }}>Models</Text>
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text numberOfLines={1} style={{ color: c.ink, fontSize: 18, fontWeight: '700', fontFamily: FONTS.display }}>{m.name}</Text>
             <Text style={{ color: c.muted, fontSize: 12.5 }}>{m.subj}</Text>
           </View>
           <View style={s.vbtns}>
+            {m.settings ? (
+              <IconBtn label="Settings" onPress={() => setSettingsTick((t) => t + 1)}>
+                <Path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                <Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </IconBtn>
+            ) : null}
             <IconBtn label="Full screen" onPress={() => setFocus(true)}>
               <Path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </IconBtn>
@@ -75,6 +81,7 @@ export default function ModelViewerScreen({ route, navigation }) {
             isDark={dark}
             unlocked={plan.isPro}
             onLockedFeature={plan.showFeatureWall}
+            settingsTick={settingsTick}
           />
         ) : null}
       </View>

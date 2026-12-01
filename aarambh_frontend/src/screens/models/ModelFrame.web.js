@@ -2,8 +2,18 @@ import React, { useCallback, useEffect, useRef } from 'react';
 
 // Web: the model HTML is served same-origin from /public/models, so the parent
 // can call into the frame directly (theme + the ECG Lab's aarambhLock hook).
-export default function ModelFrame({ id, title, isDark, unlocked, onLockedFeature }) {
+export default function ModelFrame({ id, title, isDark, unlocked, onLockedFeature, settingsTick = 0 }) {
   const ref = useRef(null);
+
+  // Header gear: each tick toggles the model's own settings dropdown.
+  useEffect(() => {
+    if (!settingsTick) return;
+    try {
+      ref.current?.contentWindow?.aarambhSettings?.();
+    } catch {
+      // frame not ready yet
+    }
+  }, [settingsTick]);
 
   const sync = useCallback(() => {
     try {
