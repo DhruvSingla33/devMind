@@ -3,411 +3,574 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inguinal Canal 3D</title>
+<title>Inguinal canal &amp; hernia: 3D model</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Spectral:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef2f0; --surface:#ffffff; --surface2:#e3e9e6; --ink:#14232b; --muted:#5d6d72; --line:#d3dcd8;
-  --accent:#c8323c; --accent-ink:#ffffff; --stage:#dfe6e3; --hl:#e8890c;
-  color-scheme: light;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#E9EEF2;--surface:#FFFFFF;--ink:#16212C;--muted:#566574;--line:#D1DAE2;--chip:#DFE7EE;
+  --accent:#1D6B88;--accent-ink:#FFFFFF;--hl:#D81B78;--ok:#16794A;--ok-bg:#DEF2E7;--bad:#B3261E;--bad-bg:#FBE6E3;
+  --stage1:#F4F7F9;--stage2:#D9E2E9;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1619; --surface:#152127; --surface2:#1c2b32; --ink:#e4edef; --muted:#93a6ab; --line:#26373e;
-    --accent:#ff5d63; --accent-ink:#150a0b; --stage:#121c21; --hl:#ffa733;
-    color-scheme: dark;
-  }
-}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D141B;--surface:#16202A;--ink:#E3E9EF;--muted:#98A6B4;--line:#283544;--chip:#1F2B37;
+  --accent:#5FB3D3;--accent-ink:#06202B;--hl:#FF5FA8;--ok:#74D6A1;--ok-bg:#12301F;--bad:#F3958B;--bad-bg:#3A1C1A;
+  --stage1:#1C2732;--stage2:#0E151C;color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0e1619; --surface:#152127; --surface2:#1c2b32; --ink:#e4edef; --muted:#93a6ab; --line:#26373e;
-  --accent:#ff5d63; --accent-ink:#150a0b; --stage:#121c21; --hl:#ffa733;
-  color-scheme: dark;
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
-h1,h2,h3{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.015em}
-h1{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.02}
-h2{font-size:24px;font-weight:800}
-h3{font-size:17px;font-weight:600}
-.sub{color:var(--muted);margin:8px 0 16px;max-width:64ch}
+  --bg:#0D141B;--surface:#16202A;--ink:#E3E9EF;--muted:#98A6B4;--line:#283544;--chip:#1F2B37;
+  --accent:#5FB3D3;--accent-ink:#06202B;--hl:#FF5FA8;--ok:#74D6A1;--ok-bg:#12301F;--bad:#F3958B;--bad-bg:#3A1C1A;
+  --stage1:#1C2732;--stage2:#0E151C;color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2{font-family:Spectral,Georgia,serif;line-height:1.15;margin:0}
+h1{font-size:clamp(1.35rem,5vw,1.9rem)}
+h2{font-size:1.15rem}
+p{margin:.4rem 0}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
-.modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:15px;line-height:1.2}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:920px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;min-width:0}
-.stage{position:relative;height:min(68vh,620px);min-height:380px;border-radius:14px;overflow:hidden;background:var(--stage);touch-action:none}
-.stage canvas{display:block;width:100%;height:100%}
-#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;font-weight:700;line-height:1.15;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink);white-space:nowrap;border:1px solid var(--line)}
-.lab.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.stagebar{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
-.stagebar button{pointer-events:auto;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);border-radius:10px;padding:5px 10px;font-size:13px}
-.stagebar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);pointer-events:none}
-#tapcard{position:absolute;left:8px;right:8px;bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 40px 10px 12px;font-size:14px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.15)}
-#tapcard b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
-#tapcard button{position:absolute;right:6px;top:6px;border:0;background:var(--surface2);border-radius:8px;width:28px;height:28px}
-.ctl{margin-top:12px}
-.lbl{font-size:14px;font-weight:700;margin:12px 0 6px}
-.row{display:flex;flex-wrap:wrap;gap:6px}
-.row button{border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;padding:6px 10px;font-size:14px}
-.row button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.slider{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:58vh;min-height:320px;background:radial-gradient(ellipse at 50% 40%,var(--stage1),var(--stage2));overflow:hidden;touch-action:none}
+#gl{display:block;width:100%;height:100%}
+.title{position:absolute;left:.9rem;top:.7rem;right:.9rem;pointer-events:none}
+.title p{font-size:.78rem;color:var(--muted);margin:0;background:color-mix(in srgb,var(--surface) 75%,transparent);display:inline-block;padding:.2rem .55rem;border-radius:999px}
+.views{position:absolute;right:.6rem;bottom:.6rem;display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end}
+.views button{border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);border-radius:999px;padding:.4rem .75rem;font-size:.82rem;font-weight:700}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{position:absolute;left:.8rem;bottom:.75rem;font-size:.75rem;color:var(--muted);pointer-events:none}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.lb b{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.35);transition:transform .15s}
+.lb:hover b{transform:scale(1.25)}
+.lb span{display:none;position:absolute;bottom:25px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.25rem .55rem;font-size:.78rem;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.lb span::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;width:9px;height:9px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.lb.open{z-index:3}
+.lb.open span{display:block}
+.lb.sel b{background:var(--hl);transform:scale(1.2)}
+.lb.sel span{background:var(--hl);color:#fff;border-color:var(--hl)}
+.panel{padding:1rem;max-width:640px;width:100%;margin:0 auto}
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);height:100vh}
+  .stage{height:100vh;position:relative}
+  .panel{overflow-y:auto;height:100vh;max-width:none}
+}
+.tabs{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:.55rem .3rem;font-weight:700}
+.tabs button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin-top:.8rem}
+.card.sel{border-color:var(--hl);box-shadow:inset 4px 0 0 var(--hl)}
+.small{font-size:.86rem;color:var(--muted)}
+.depth{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:.55rem}
+.depth button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:.45rem .2rem;font-size:.78rem;font-weight:700;line-height:1.2}
+.depth button small{display:block;font-weight:400;color:var(--muted);font-size:.68rem}
+.depth button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.toggles{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-top:.7rem;font-size:.9rem}
+.toggles label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.toggles input{width:1.05rem;height:1.05rem;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.pill{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.42rem .85rem;font-weight:700;font-size:.9rem}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:.6rem .95rem;font-weight:700}
+.ghost{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:.55rem .9rem;font-weight:700}
+.primary:disabled,.ghost:disabled{opacity:.45;cursor:not-allowed}
+.malt{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;margin-top:.6rem;align-items:start}
+.malt button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:1.25rem;width:2.5rem;height:2.5rem}
+.malt button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:#fff}
+.malt div{font-size:.9rem}
+.malt div b{display:block}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.25rem .6rem;margin-top:.5rem}
+.legend-grid button{display:flex;align-items:center;gap:.5rem;border:0;background:none;padding:.25rem 0;text-align:left;font-size:.86rem}
+.legend-grid i{width:18px;height:18px;border-radius:5px;flex-shrink:0;border:1px solid rgba(0,0,0,.25)}
+.legend-grid button[aria-pressed="true"]{font-weight:700;color:var(--hl)}
 input[type=range]{width:100%;accent-color:var(--accent)}
-#stageTxt{font-size:14px;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--surface2);min-height:38px}
-.info .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--surface2);margin:6px 0 10px}
-.info p{margin:0 0 12px}
-.info h3{margin:14px 0 6px}
-.info ul{margin:0;padding-left:20px}
-.info li{margin:4px 0}
-.tbl{overflow-x:auto}
-.info table{border-collapse:collapse;width:100%;font-size:14px;min-width:420px}
-.info th,.info td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
-.info th{color:var(--muted);font-weight:700}
-.pearl{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.foot{font-size:13px;color:var(--muted);margin-top:22px;max-width:70ch}
-#err{display:none;padding:20px;text-align:center}
+.result{border-radius:10px;padding:.6rem .8rem;margin-top:.6rem;font-weight:700}
+.result.ok{background:var(--ok-bg);color:var(--ok)}.result.no{background:var(--bad-bg);color:var(--bad)}.result.info{background:var(--chip)}
+.tbl{overflow-x:auto;margin-top:.4rem}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:.84rem}
+th,td{text-align:left;padding:.42rem .45rem;border-bottom:1px solid var(--line);vertical-align:top}
+.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:.6rem .8rem;margin-top:.45rem}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.qm{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted)}
+.fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:2rem;color:var(--muted)}
+ul.three{margin:.4rem 0 0;padding-left:1.1rem;font-size:.9rem}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Inguinal Canal 3D</h1>
-    <p class="sub">A right inguinal region (male) you can rotate, peel layer by layer, and fill with indirect, direct or femoral hernias. Drag to rotate, pinch or scroll to zoom, tap any structure to name it.</p>
-  </header>
-  <nav class="modes" id="modes" aria-label="Mode"></nav>
-  <div class="grid">
-    <section class="panel">
-      <div class="stage" id="stage">
-        <div id="labels"></div>
-        <div class="stagebar" id="views"></div>
-        <div class="hint" id="hint">Drag to rotate · Pinch to zoom · Tap to identify</div>
-        <div id="tapcard" role="status"><button aria-label="Close" id="tapclose">✕</button><b id="tapname"></b><span id="tapdesc"></span></div>
-        <div id="err">3D could not start on this device. Try another browser.</div>
-      </div>
-      <div class="ctl" id="herniaCtl">
-        <div class="slider"><label for="size" class="lbl" style="margin:0">Hernia size</label><input type="range" id="size" min="0" max="100" value="100"></div>
-        <div id="stageTxt"></div>
-        <div class="row" style="margin-top:8px"><button id="occlude" aria-pressed="false">Deep ring occlusion test</button></div>
-      </div>
-      <div class="lbl">Dissect</div>
-      <div class="row" id="presets"></div>
-      <div class="lbl">Layers and structures</div>
-      <div class="row" id="layers"></div>
-      <div class="legend">
-        <span><i style="background:#d9d4c7"></i>Aponeurosis</span><span><i style="background:#c4574f"></i>Muscle</span><span><i style="background:#e6d38a"></i>Transversalis fascia</span><span><i style="background:#e8b7a0"></i>Spermatic cord</span><span><i style="background:#f28aa0"></i>Hernia sac</span><span><i style="background:#e9a15a"></i>Bowel</span>
-      </div>
-    </section>
-    <section class="panel info" id="info" aria-live="polite"></section>
-  </div>
-  <p class="foot">A simplified teaching model: proportions and layers are stylised so each structure is easy to see. For learning only.</p>
+<div class="app">
+ <div class="stage" id="stage">
+  <canvas id="gl" aria-label="3D model of the right inguinal region"></canvas>
+  <div class="lbls" id="lbls"></div>
+  <div class="title"><p>Drag to turn, pinch to zoom, tap a dot to name it</p></div>
+  <div class="views" id="views"></div>
+  <div class="fail" id="fail">The 3D view couldn’t start on this device. Try a recent Chrome, Edge, Safari or Firefox.</div>
+ </div>
+ <div class="panel" id="panel"></div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (function(){
-const $=s=>document.querySelector(s);
-if(!window.THREE||!THREE.OrbitControls){$('#err').style.display='block';return;}
-const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const stage=$('#stage');
+if(!window.THREE||!THREE.OrbitControls){document.getElementById("fail").style.display="flex";return;}
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),P2=(x,y)=>new THREE.Vector2(x,y);
+
+/* ---------- state ---------- */
+const S={tab:"explore",depth:1,ghost:false,labels:true,hess:false,malt:null,sel:null,section:false,cut:.5,
+ type:"indirect",extent:2,grow:0,dro:false,coughed:false,qi:0,pick:null,score:0,view:"front"};
 
 /* ---------- renderer ---------- */
+const stage=document.getElementById("stage"),canvas=document.getElementById("gl");
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){$('#err').style.display='block';return;}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){document.getElementById("fail").style.display="flex";return;}
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-stage.insertBefore(renderer.domElement,stage.firstChild);
+renderer.localClippingEnabled=true;
+renderer.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(38,1,.1,200);
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5;controls.maxDistance=45;
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a70,.75));
-const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(-4,8,12);scene.add(dl);
-const dl2=new THREE.DirectionalLight(0xffffff,.35);dl2.position.set(5,-3,-10);scene.add(dl2);
-function setBg(){renderer.setClearColor(new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--stage').trim()||'#dfe6e3'));}
-setBg();
+const camera=new THREE.PerspectiveCamera(34,1,.1,200);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=8;controls.maxDistance=70;
+const TARGET=V(-6,-1,1.6);
+function fitDist(){const a=Math.max(.3,camera.aspect||1),t=Math.tan(17*Math.PI/180);return Math.max(13/t,10/(t*a))*1.1;}
+camera.position.set(-6,-1,40);controls.target.copy(TARGET);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6f625c,.55));
+const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(-14,18,26);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,.35);rim.position.set(16,-6,10);scene.add(rim);
+const CLIPS=[0,1,2,3,4,5].map(()=>new THREE.Plane(V(1,0,0),1e6)),clip=CLIPS[0];
 
-/* ---------- helpers ---------- */
-const groups={};
-function grp(k){const g=new THREE.Group();g.name=k;scene.add(g);groups[k]=g;return g;}
-function mat(color,opacity=1,extra={}){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:.65,metalness:0,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:opacity>.9},extra));}
-function tag(mesh,name,desc){mesh.userData={name,desc};return mesh;}
-function tube(pts,r,color,name,desc,opacity=1,seg=80){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(c,seg,r,14,false),mat(color,opacity));return tag(m,name,desc);}
-function sphere(p,r,color,name,desc,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(color));m.position.set(...p);if(scale)m.scale.set(...scale);return tag(m,name,desc);}
-function shape(pts,holes){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));(holes||[]).forEach(h=>s.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1])))));return s;}
-function sheet(pts,holes,z,depth,m){const g=new THREE.ExtrudeGeometry(shape(pts,holes),{depth,bevelEnabled:false,curveSegments:24});g.translate(0,0,z-depth/2);return new THREE.Mesh(g,m);}
-function inPoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
-function fibers(pts,holes,angle,spacing,z,color){
-  const dx=Math.cos(angle),dy=Math.sin(angle),nx=-dy,ny=dx;
-  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-  const R=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2+.2,pos=[];
-  for(let o=-R;o<=R;o+=spacing){let prev=null;
-    for(let s=-R;s<=R;s+=.07){const x=cx+nx*o+dx*s,y=cy+ny*o+dy*s;
-      const ins=inPoly(x,y,pts)&&!(holes||[]).some(h=>inPoly(x,y,h));
-      if(ins){if(prev)pos.push(prev[0],prev[1],z,x,y,z);prev=[x,y];}else prev=null;}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.55}));l.userData.fiber=true;return l;
+/* ---------- textures ---------- */
+function tex(base,line,angle,gap,w,noise){
+ const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+ g.fillStyle=base;g.fillRect(0,0,256,256);
+ if(noise){for(let i=0;i<1800;i++){g.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"0,0,0"},${Math.random()*.06})`;g.fillRect(Math.random()*256,Math.random()*256,2,2);}}
+ if(line){g.save();g.translate(128,128);g.rotate(angle*Math.PI/180);g.strokeStyle=line;g.lineWidth=w;
+  for(let i=-400;i<400;i+=gap){g.globalAlpha=.55+.45*Math.random();g.beginPath();g.moveTo(-400,i+Math.random()*2);g.lineTo(400,i+Math.random()*2);g.stroke();}g.restore();}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.22,.22);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;
 }
-const ligY=x=>2+(x+5)*(-3.5/8);
-const lig=(x0,x1)=>{const a=[];const n=Math.max(2,Math.round((x1-x0)/.25));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;a.push([x,ligY(x)]);}return a;};
-const ellipse=(cx,cy,rx,ry,n=28)=>{const a=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;a.push([cx+rx*Math.cos(t),cy+ry*Math.sin(t)]);}return a;};
+const TX={
+ skin:tex("#DFAE90",null,0,0,0,true),
+ eo:tex("#B9CDE5","#8FA9C9",-42,7,1.4,true),
+ fl:tex("#D3E6AE","#B3CC86",80,9,1,true),
+ io:tex("#B8483F","#8F322C",-12,6,2.2,true),
+ cj:tex("#F0A04B","#CF7F2A",-60,6,1.2,true),
+ tf:tex("#9ED9C4",null,0,0,0,true),
+ rect:tex("#8E2B3A","#6B1D2A",90,7,2.4,true)
+};
+function mat(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.72,metalness:0,side:THREE.DoubleSide,clippingPlanes:CLIPS,transparent:true},o));}
 
-/* ---------- colours ---------- */
-const C={skin:0xe9b99a,eo:0xd9d4c7,io:0xc4574f,ta:0xa8433e,tf:0xe6d38a,rect:0xb5453f,cord:0xe8b7a0,vas:0xf7f5ee,art:0xd1312b,vein:0x3b5fb5,nerve:0xf2c230,bone:0xefe6d2,lig:0xfafafa,peri:0xf3a6b0,sac:0xf28aa0,bowel:0xe9a15a,hes:0x3fa9d6,testis:0xf0d9cf};
+/* ---------- geometry helpers ---------- */
+const L0=P2(-12,6),L1=P2(-7,-.6),L2=P2(-2.5,-4);
+function lig2(t){const a=(1-t)*(1-t),b=2*t*(1-t),c=t*t;return P2(a*L0.x+b*L1.x+c*L2.x,a*L0.y+b*L1.y+c*L2.y);}
+function ligSeg(t0,t1,n){const r=[];for(let i=0;i<=n;i++)r.push(lig2(t0+(t1-t0)*i/n));return r;}
+function ell(cx,cy,rx,ry,n){n=n||28;const r=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;r.push(P2(cx+rx*Math.cos(a),cy+ry*Math.sin(a)));}return r;}
+function shp(pts,holes){const s=new THREE.Shape(pts);(holes||[]).forEach(h=>s.holes.push(new THREE.Path(h)));return s;}
+function slab(sh,z,d,m){const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:24});const me=new THREE.Mesh(g,m);me.position.z=z;return me;}
+function tube(pts,r,m,seg){const c=new THREE.CatmullRomCurve3(pts);return new THREE.Mesh(new THREE.TubeGeometry(c,seg||80,r,14,false),m);}
+const shift=(pts,dx,dy,dz)=>pts.map(p=>V(p.x+dx,p.y+dy,p.z+dz));
 
-/* ---------- layers ---------- */
-const SH={};
-function layer(key,pts,holes,z,depth,color,name,desc,fiberAngle,fiberColor){
-  const g=grp(key);const m=tag(sheet(pts,holes,z,depth,mat(color,1)),name,desc);g.add(m);SH[key]={mesh:m,fib:null};
-  if(fiberAngle!=null){const f=fibers(pts,holes,fiberAngle,.3,z+depth/2+.01,fiberColor);g.add(f);SH[key].fib=f;}
-  return g;
-}
-const supRing=[[1.3,.1],[1.95,-.9],[2.9,-1.3]];
-layer('skin',[[-5.8,-2.1],[5.8,-2.1],[5.8,6.2],[-5.8,6.2]],[],1.3,.06,C.skin,'Skin and superficial fascia','Camper’s (fatty) and Scarpa’s (membranous) fascia lie under the skin.');
-layer('eo',[[-5.6,2.3],...lig(-5,3),[5.6,-1.9],[5.6,6.2],[-5.6,6.2]],[supRing],.82,.08,C.eo,'External oblique aponeurosis','Forms the anterior wall of the canal. Its rolled lower border is the inguinal ligament; the superficial ring is a triangular gap in it. Gives the external spermatic fascia.',-.8,0xa9a294);
-layer('io',[[-5.6,2.3],...lig(-5,-.6),[-.4,.9],[.1,1.5],[1.2,1.35],[2.4,.6],[3.1,-.6],[3.4,-1.5],[3.6,-1.6],[3.6,6.2],[-5.6,6.2]],[],.42,.14,C.io,'Internal oblique','Covers the deep ring in front (anterior wall, lateral part), arches over the cord as the roof, and joins transversus as the conjoint tendon. Gives the cremaster muscle.',.6,0x8f3a34);
-layer('ta',[[-5.6,2.3],...lig(-5,-2.6),[-2.2,1.7],[-1.3,2.3],[.4,2.4],[1.9,1.6],[2.8,.2],[3.3,-1],[3.45,-1.55],[3.6,-1.6],[3.6,6.2],[-5.6,6.2]],[],.05,.14,C.ta,'Transversus abdominis','Its lower fibres arch over the canal (roof) and join internal oblique to form the conjoint tendon.',0,0x7a2f2b);
-const deepRing=ellipse(-1,1.3,.42,.36);
-layer('tf',[[-5.6,2.4],...lig(-5,3),[5.6,-1.9],[5.6,6.2],[-5.6,6.2]],[deepRing],-.6,.05,C.tf,'Transversalis fascia','Forms the posterior wall of the canal. The deep ring is an opening in it; it gives the internal spermatic fascia.');
+/* ---------- anatomy ---------- */
+const ST={}; // id -> {name, info, meshes:[], layer}
+const pick=[];
+function reg(id,mesh,layer){mesh.userData.id=id;mesh.userData.layer=layer;mesh.userData.baseOpacity=mesh.material.opacity;(ST[id].meshes=ST[id].meshes||[]).push(mesh);scene.add(mesh);pick.push(mesh);return mesh;}
+const INFO={
+ skin:["Skin and superficial fascia","Under the skin are Camper’s fascia (fatty) and Scarpa’s fascia (membranous). Feel for the ASIS and pubic tubercle: the deep ring lies 1.25 cm above the midpoint of the inguinal ligament, and the superficial ring sits just above and lateral to the pubic tubercle."],
+ eo:["External oblique aponeurosis","Forms the anterior wall. Its fibres run down and medially, its rolled lower edge is the inguinal ligament, and the superficial ring is a triangular gap in it. Gives the cord its external spermatic fascia."],
+ fl:["Fascia lata","Deep fascia of the thigh. The great saphenous vein passes through the saphenous opening to join the femoral vein, and a femoral hernia bulges out here."],
+ io:["Internal oblique and transversus abdominis","Arise partly from the lateral inguinal ligament and arch over the cord to form the roof. Internal oblique also covers the deep ring from the front, reinforcing the anterior wall laterally, and gives the cremaster muscle."],
+ cj:["Conjoint tendon","The fused medial ends of internal oblique and transversus, inserting on the pubic crest and pectineal line. It strengthens the posterior wall right behind the superficial ring."],
+ tf:["Transversalis fascia","The posterior wall along the whole canal. The deep ring is an opening in it, just lateral to the inferior epigastric vessels. Gives the cord its internal spermatic fascia."],
+ pt:["Parietal peritoneum","Lines the abdominal cavity. Every hernia sac is an outpouching of it; an indirect sac follows a patent processus vaginalis."],
+ rectus:["Rectus abdominis","Its lateral border is the medial side of Hesselbach’s triangle."],
+ lig:["Inguinal ligament","The rolled lower edge of the external oblique aponeurosis, from the ASIS to the pubic tubercle. With the lacunar ligament it forms the floor of the canal."],
+ lac:["Lacunar ligament","Fans backwards from the medial end of the inguinal ligament to the pectineal line. It completes the floor medially and is the medial border of the femoral ring."],
+ cord:["Spermatic cord","Runs from the deep ring, through the canal and out of the superficial ring to the testis. Contents follow the rule of threes: three arteries (testicular, cremasteric, artery to the vas), three nerves (genital branch of genitofemoral, sympathetics; the ilioinguinal travels with it), three other structures (vas, pampiniform plexus, lymphatics) and three coverings."],
+ testis:["Testis","Descends through the canal before birth, dragging the processus vaginalis with it. If the processus stays open, an indirect hernia can follow the same path."],
+ iea:["Inferior epigastric vessels","Branch from the external iliac vessels just above the inguinal ligament and run up to the rectus. They are the landmark that separates indirect hernias (lateral) from direct hernias (medial)."],
+ fa:["Femoral artery","Passes under the inguinal ligament at the mid-inguinal point, halfway between the ASIS and the pubic symphysis."],
+ fv:["Femoral vein","Lies medial to the artery. The femoral canal is just medial to the vein."],
+ fc:["Femoral canal","The medial compartment of the femoral sheath, containing fat and the lymph node of Cloquet. Its upper opening, the femoral ring, is where a femoral hernia enters."],
+ gsv:["Great saphenous vein","Joins the femoral vein through the saphenous opening, about 4 cm below and lateral to the pubic tubercle."],
+ nerve:["Ilioinguinal nerve","Pierces internal oblique, runs through the canal on the front of the cord and leaves through the superficial ring. It doesn’t pass through the deep ring. Injury in repair causes numbness of the upper inner thigh and scrotum or labium."],
+ bone:["Pelvis","The ASIS and pubic tubercle anchor the inguinal ligament. Inguinal hernias appear above and medial to the pubic tubercle; femoral hernias below and lateral to it."],
+ hess:["Hesselbach’s triangle","Bounded by the inferior epigastric vessels (lateral), the lateral border of rectus (medial) and the inguinal ligament (below). The posterior wall here is only transversalis fascia, so direct hernias push through it."],
+ sac:["Hernia sac","An outpouching of parietal peritoneum. Choose a type in the Hernias tab to see its route."]
+};
+Object.keys(INFO).forEach(k=>ST[k]={name:INFO[k][0],info:INFO[k][1],meshes:[]});
+
+const WALL=[P2(-15,11),P2(1,11),P2(1,-4.7),P2(-1.5,-4.4),...ligSeg(1,0,28),P2(-15,7.5)];
+// peritoneum
+reg("pt",slab(shp(WALL),-.35,.12,mat({color:0xEBD6DE,opacity:.55,roughness:.35})),9);
+// transversalis fascia with deep ring
+reg("tf",slab(shp(WALL,[ell(-7,1.45,.62,.52)]),.45,.3,mat({map:TX.tf,color:0xffffff,opacity:1})),3);
 // deep ring rim
-{const g=groups.tf;const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.05,10,40),mat(0xb8962f));rim.position.set(-1,1.3,-.57);rim.scale.set(1.05,.9,1);g.add(tag(rim,'Deep inguinal ring','Opening in the transversalis fascia, about 1.25 cm above the midpoint of the inguinal ligament, just lateral to the inferior epigastric vessels.'));}
-const peri=grp('peritoneum');peri.add(tag(sheet([[-5.6,-1.8],[5.6,-1.8],[5.6,6.2],[-5.6,6.2]],[],-1.1,.03,mat(C.peri,.35)),'Parietal peritoneum','Lines the inside of the abdominal wall. A hernia sac is an outpouching of it.'));
-const rect=grp('rectus');rect.add(tag(new THREE.Mesh(new THREE.BoxGeometry(2,8.1,.9),mat(C.rect)),'Rectus abdominis','Its lateral border is the medial boundary of Hesselbach’s triangle.'));rect.children[0].position.set(4.6,2.15,-.05);
+reg("tf",new THREE.Mesh(new THREE.TorusGeometry(.6,.07,8,32),mat({color:0x1F6F6A,opacity:1})),3).position.set(-7,1.45,.77);
+// rectus
+const rect=new THREE.Mesh(new THREE.BoxGeometry(4.5,15,1.2),mat({map:TX.rect,color:0xffffff,opacity:1}));rect.position.set(-1.75,3.2,1.4);
+rect.geometry.attributes.uv.array.forEach((v,i,a)=>{});reg("rectus",rect,9);
+// Hesselbach's triangle
+const hessPts=[...ligSeg(.58,.8,8),P2(-4.02,-2.6),P2(-4.02,5.6),P2(-4.8,4),P2(-5.5,2.1),P2(-5.8,1.2),P2(-6.3,-.3)];
+const hessM=new THREE.Mesh(new THREE.ShapeGeometry(shp(hessPts)),new THREE.MeshBasicMaterial({color:0xD81B78,transparent:true,opacity:.35,side:THREE.DoubleSide,clippingPlanes:CLIPS,depthWrite:false}));
+hessM.position.z=.76;reg("hess",hessM,9);
+// internal oblique & transversus
+const IO=[P2(-15,11),P2(-4.05,11),P2(-4.05,.2),P2(-4.6,.62),P2(-5.2,.78),P2(-5.7,.6),P2(-6.1,.25),P2(-6.45,-.1),...ligSeg(.55,0,18),P2(-15,7.5)];
+reg("io",slab(shp(IO),1.3,.68,mat({map:TX.io,color:0xffffff,opacity:1})),2);
+reg("cj",slab(shp([P2(-4.05,.2),P2(-4.6,-.55),P2(-3.5,-2.3),P2(-2.45,-3.9),P2(-.4,-4.35),P2(-.4,-.6)]),2.02,.18,mat({map:TX.cj,color:0xffffff,opacity:1})),2);
+// external oblique aponeurosis with superficial ring
+const RING=[P2(-4.5,-1.4),P2(-3.3,-3.0),P2(-2.2,-3.6)];
+reg("eo",slab(shp(WALL,[RING]),2.28,.36,mat({map:TX.eo,color:0xffffff,opacity:1})),1);
+// fascia lata with saphenous opening
+const FL=[...ligSeg(0,1,28),P2(-2.2,-4.5),P2(-2.6,-13),P2(-15,-13),P2(-15,5.5)];
+reg("fl",slab(shp(FL,[ell(-5.4,-5.8,.65,1.0)]),2.0,.2,mat({map:TX.fl,color:0xffffff,opacity:1})),1);
+// skin
+const skinMat=mat({map:TX.skin,color:0xffffff,opacity:1,roughness:.6});
+reg("skin",slab(shp([P2(-16,-14),P2(2,-14),P2(2,12),P2(-16,12)]),3.4,.2,skinMat),0);
+const scro=new THREE.Mesh(new THREE.SphereGeometry(1.9,32,24),skinMat.clone());scro.scale.set(1,1.45,1);scro.position.set(-2.35,-9.4,4.2);reg("skin",scro,0);
+const crease=tube(ligSeg(.03,.97,20).map((p,i)=>V(p.x,p.y-.25,3.63)),.05,mat({color:0xA9765C,opacity:1}),40);reg("skin",crease,0);
+const marks=[[-12,6],[-2.5,-4],[-7,1.45]];marks.forEach(([x,y],i)=>{const m=new THREE.Mesh(i===2?new THREE.TorusGeometry(.6,.05,6,32):new THREE.SphereGeometry(.22,12,10),mat({color:i===2?0x16212C:0x6B3F2D,opacity:1}));m.position.set(x,y,3.66);reg("skin",m,0);});
 
-/* ---------- bones & ligaments ---------- */
-const bones=grp('bones');
-bones.add(sphere([-5,2,.25],.2,C.bone,'Anterior superior iliac spine (ASIS)','Lateral attachment of the inguinal ligament.'));
-bones.add(sphere([3,-1.55,.5],.17,C.bone,'Pubic tubercle','Medial attachment of the inguinal ligament. Inguinal hernias emerge above and medial to it; femoral hernias below and lateral.'));
-bones.add(tube([[-1.8,-1.2,-1.4],[1.2,-1.5,-.6],[3,-1.75,.2],[4.8,-1.95,.3]],.22,C.bone,'Superior pubic ramus','Pectineal (Cooper’s) ligament lies on its upper border: posterior boundary of the femoral ring.'));
-bones.add(tube([[-5,2,.15],[-5.6,3.6,-.8],[-5.2,5,-2]],.24,C.bone,'Iliac crest','',1,30));
-bones.add(tube(lig(-5,3).map(p=>[p[0],p[1],.84-.04*Math.sin(Math.PI*(p[0]+5)/8)]),.08,C.lig,'Inguinal ligament','Rolled lower border of the external oblique aponeurosis from ASIS to pubic tubercle. Forms the floor of the canal.'));
-{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([3,-1.5,.6, 2.25,-1.18,.55, 2.7,-1.72,-.2],3));g.computeVertexNormals();bones.add(tag(new THREE.Mesh(g,mat(C.lig,.9)),'Lacunar ligament','Medial part of the floor of the canal and the medial boundary of the femoral ring. A tight femoral hernia neck here strangulates easily.'));}
-
-/* ---------- cord ---------- */
-const cordPts=[[-1,1.3,-.6],[-.2,.95,-.15],[.8,.45,.35],[1.6,-.2,.6],[2.05,-.75,.82],[2.5,-1.6,1.0],[2.85,-2.8,1.15],[3,-4.2,1.2]];
-const cordG=grp('cord');
-cordG.add(tube([[-1.6,1.9,-1.4],...cordPts],.22,C.cord,'Spermatic cord','Contents: vas deferens, testicular artery, pampiniform plexus, artery of the vas, cremasteric artery, genital branch of genitofemoral nerve, sympathetic fibres, lymphatics. Coverings: external spermatic fascia, cremaster, internal spermatic fascia.',.5));
-cordG.add(tube([[-1.9,2.1,-1.6],...cordPts.map(p=>[p[0]+.07,p[1]-.05,p[2]+.03])],.06,C.vas,'Vas deferens','Hooks around the lateral side of the inferior epigastric artery at the deep ring.'));
-cordG.add(tube([[-1.4,2.4,-1.5],...cordPts.map(p=>[p[0]-.08,p[1]+.06,p[2]-.02])],.045,C.art,'Testicular artery','Branch of the abdominal aorta, running in the cord.'));
-cordG.add(sphere([3,-4.75,1.2],.55,C.testis,'Testis','Hernia sac of a complete indirect hernia can reach the scrotum next to it.',[1,1.4,.9]));
-const nerves=grp('nerves');
-nerves.add(tube([[-4.5,2.4,.25],[-2.5,1.4,.3],[.4,.62,.6],[1.6,-.1,.75],[2.2,-.85,.9],[2.6,-1.9,1.1]],.05,C.nerve,'Ilioinguinal nerve','Runs through the canal in front of the cord (not inside it) and exits the superficial ring. At risk during hernia repair.'));
-
-/* ---------- vessels ---------- */
-const ves=grp('vessels');
-ves.add(tube([[-.25,-.2,-1.0],[-.45,.8,-.78],[.3,2.4,-.72],[2,4.1,-.72],[3.5,5.1,-.7]],.09,C.art,'Inferior epigastric artery','From the external iliac artery. Runs medial to the deep ring: indirect hernias lie lateral to it, direct hernias medial.'));
-ves.add(tube([[-.1,-.25,-1.05],[-.3,.75,-.82],[.45,2.35,-.76],[2.15,4.0,-.76],[3.6,5.0,-.74]],.075,C.vein,'Inferior epigastric vein','Accompanies the artery.'));
-const fem=grp('femoral');
-fem.add(tube([[-.6,2.6,-1.7],[-.25,.2,-1.05],[-.2,-1.2,-.5],[-.1,-4.8,-.1]],.17,C.art,'Femoral artery','At the mid‑inguinal point. Order from lateral to medial: Nerve, Artery, Vein, Empty space (femoral canal), Lymphatics (NAVEL).'));
-fem.add(tube([[.2,2.4,-1.8],[.55,.2,-1.1],[.6,-1.2,-.55],[.65,-4.8,-.15]],.2,C.vein,'Femoral vein','Lateral boundary of the femoral ring.'));
-fem.add(tube([[-1.6,2.4,-1.6],[-1.05,.0,-.9],[-1.0,-1.2,-.4],[-1.1,-4.2,-.1]],.07,C.nerve,'Femoral nerve','Lateral to the artery, outside the femoral sheath.'));
-{const r=new THREE.Mesh(new THREE.TorusGeometry(.27,.04,8,32),mat(0x2b8a5a));r.position.set(1.3,-.7,-.6);r.rotation.x=Math.PI/2.6;fem.add(tag(r,'Femoral ring','Entrance of the femoral canal. Anterior: inguinal ligament. Posterior: pectineal ligament. Medial: lacunar ligament. Lateral: femoral vein.'));
-fem.add(sphere([1.3,-1.05,-.5],.11,0x5bbf7a,'Lymph node of Cloquet','Lymphatic contents of the femoral canal.'));}
-const hes=grp('hessel');
-{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.3,.15,-.52, 3.45,-1.55,-.52, 3.55,4.95,-.52],3));g.computeVertexNormals();hes.add(tag(new THREE.Mesh(g,mat(C.hes,.4)),'Hesselbach’s triangle','Medial: lateral border of rectus. Lateral: inferior epigastric vessels. Inferior: inguinal ligament. Direct hernias push through here.'));}
-
-/* ---------- finger (occlusion) ---------- */
-const finger=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.6,20),mat(0xe9b99a,.95));
-finger.rotation.x=Math.PI/2;finger.position.set(-1,1.3,2.25);
-const tip=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),mat(0xe9b99a,.95));tip.position.set(-1,1.3,1.45);
-const fingerG=new THREE.Group();fingerG.add(finger,tip);fingerG.visible=false;scene.add(fingerG);
-tag(finger,'Examiner’s finger','Pressing over the deep ring (just above the midpoint of the inguinal ligament).');tag(tip,'Examiner’s finger','Pressing over the deep ring.');
+// bones
+const boneM=()=>mat({color:0xCDBFA5,opacity:1,roughness:.55});
+reg("bone",tube([V(-16,9.5,.2),V(-14,8,.8),V(-12,6,1.3)],.5,boneM(),20),9);
+reg("bone",new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),boneM()),9).position.set(-12,6,1.3);
+reg("bone",tube([V(-8.5,-3.4,-1.2),V(-5.5,-3.9,.2),V(-2.5,-4.3,1.2)],.55,boneM(),20),9);
+reg("bone",tube([V(-2.5,-4.3,1.2),V(-1.2,-4.6,1.35),V(.4,-4.8,1.4)],.5,boneM(),16),9);
+reg("bone",new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),boneM()),9).position.set(-2.5,-4.2,1.5);
+// inguinal ligament
+const LIG3=t=>{const p=lig2(t);return V(p.x,p.y,1.45+.6*t*t);};
+const ligPts=[];for(let i=0;i<=20;i++)ligPts.push(LIG3(i/20));
+reg("lig",tube(ligPts,.24,mat({color:0xFFFFFF,opacity:1,roughness:.3}),60),9);
+reg("lac",slab(shp([P2(-2.5,-4.05),P2(-3.6,-4.1),P2(-2.6,-4.4)]),1.4,.6,mat({color:0xA9744F,opacity:1})),9);
+// vessels
+const red=()=>mat({color:0xB8352E,opacity:1,roughness:.45}),blue=()=>mat({color:0x3B5FA8,opacity:1,roughness:.45});
+reg("fa",tube([V(-9.5,4.5,-.4),V(-7.6,1.4,0),V(-6.4,-.6,.5),V(-6.4,-2,1.0),V(-6.7,-7,1.3),V(-7.1,-12.5,1.3)],.34,red()),9);
+reg("fv",tube([V(-8.6,4.3,-.5),V(-6.6,1.2,-.1),V(-5.55,-.9,.5),V(-5.5,-2.4,1.0),V(-5.7,-7,1.25),V(-6,-12.5,1.25)],.42,blue()),9);
+const ieaPts=[V(-6.35,-.4,.32),V(-6.0,.6,.36),V(-5.6,2,.4),V(-4.8,4,.45),V(-3.6,6.5,.55),V(-2.6,8.5,.6)];
+reg("iea",tube(ieaPts,.15,red(),60),9);reg("iea",tube(shift(ieaPts,.28,-.05,-.02),.15,blue(),60),9);
+reg("gsv",tube([V(-5.55,-5.6,1.2),V(-5.4,-5.9,2.1),V(-5.5,-7,2.9),V(-5.9,-12.5,3.1)],.24,mat({color:0x6FA0E6,opacity:1,roughness:.45})),9);
+const fc=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,2.3,18,1,true),mat({color:0xF7E26B,opacity:.9}));fc.position.set(-4.75,-3.2,.95);fc.rotation.x=.25;reg("fc",fc,9);
+// cord and contents
+const cordPts=[V(-7,1.45,.75),V(-6.9,1.35,1.0),V(-6,.35,1.12),V(-5,-.85,1.35),V(-4.1,-1.95,1.8),V(-3.25,-2.75,2.42),V(-2.85,-3.9,2.95),V(-2.6,-5.5,3.0),V(-2.5,-7.2,3.25),V(-2.42,-8.3,4.1)];
+const cordMesh=reg("cord",tube(cordPts,.4,mat({color:0xF5B98A,opacity:.62,roughness:.5,depthWrite:false})),9);
+reg("cord",tube(shift(cordPts,-.12,.08,0),.11,mat({color:0xFAF3E2,opacity:1,roughness:.4})),9);
+reg("cord",tube(shift(cordPts,.14,.12,.05),.06,red()),9);
+reg("cord",tube(shift(cordPts,.1,-.14,-.05),.13,mat({color:0x4E6FB5,opacity:1})),9);
+const testis=new THREE.Mesh(new THREE.SphereGeometry(1.05,28,20),mat({color:0xF4C1CF,opacity:1,roughness:.35}));testis.scale.set(.85,1.25,.85);testis.position.set(-2.38,-9.55,4.3);reg("testis",testis,9);
+// ilioinguinal nerve
+reg("nerve",tube([V(-13,5.5,2.05),V(-9,2.4,2.1),V(-6.3,.6,2.12),V(-4.2,-1.7,2.18),V(-3.35,-2.75,2.6),V(-3.0,-4.3,3.05)],.09,mat({color:0xFFD21F,opacity:1,roughness:.4,emissive:0x332800,emissiveIntensity:.3}),60),2);
 
 /* ---------- hernias ---------- */
-const HER={
- indirect:{pts:[[-1.6,1.9,-1.5],[-1,1.3,-.6],...cordPts.slice(1)],r:.32,name:'Indirect inguinal hernia sac',desc:'Enters the deep ring lateral to the inferior epigastric vessels and follows the cord inside its coverings.'},
- direct:{pts:[[1.3,.45,-1.7],[1.45,.05,-.6],[1.65,-.3,.2],[1.85,-.6,.85],[1.95,-.8,1.1]],r:.5,name:'Direct inguinal hernia sac',desc:'Pushes straight through Hesselbach’s triangle, medial to the inferior epigastric vessels. Wide neck.'},
- femoral:{pts:[[1.25,-.2,-1.7],[1.28,-.65,-.65],[1.32,-1.4,-.3],[1.42,-2.0,.35],[1.55,-1.95,.9],[1.75,-1.45,1.15]],r:.3,name:'Femoral hernia sac',desc:'Passes through the femoral ring, below the inguinal ligament and lateral to the pubic tubercle, then turns upward.'}
+const sacMat=mat({color:0xA66BE8,opacity:.85,roughness:.25,emissive:0x2A0F4A,emissiveIntensity:.45});
+const SAC={
+ indirect:{pts:[V(-7,1.5,-.25),V(-7,1.45,.5),V(-6.92,1.35,1.02),V(-6,.33,1.28),V(-5,-.88,1.52),V(-4.1,-1.98,1.98),V(-3.22,-2.78,2.55),V(-2.82,-3.92,3.0),V(-2.6,-5.5,3.1),V(-2.48,-7.3,3.4),V(-2.38,-8.5,4.35)],r:.5,tip:.6},
+ direct:{pts:[V(-4.9,-1.15,-.25),V(-4.85,-1.3,.7),V(-4.72,-1.55,1.6),V(-4.6,-1.8,2.35)],r:.85,tip:1.15},
+ femoral:{pts:[V(-4.65,-1.6,-.25),V(-4.72,-2.3,.65),V(-4.78,-3.6,1.05),V(-5.0,-5.2,1.7),V(-5.25,-5.7,2.55),V(-5.5,-5.1,3.05)],r:.38,tip:.75}
 };
-Object.values(HER).forEach(h=>h.curve=new THREE.CatmullRomCurve3(h.pts.map(p=>V(...p))));
-const herG=grp('hernia');
-function buildSac(type,p,colorSac){
-  const h=HER[type];if(p<.02)return;
-  const n=Math.max(3,Math.round(50*p)),pts=[];for(let i=0;i<=n;i++)pts.push(h.curve.getPointAt(p*i/n));
-  const c=new THREE.CatmullRomCurve3(pts);
-  const s=new THREE.Mesh(new THREE.TubeGeometry(c,n*2,h.r,18,false),mat(colorSac||C.sac,.55));tag(s,h.name,h.desc);herG.add(s);
-  const end=sphere(pts[pts.length-1].toArray(),h.r*1.1,colorSac||C.sac,h.name,h.desc);end.material.opacity=.55;end.material.depthWrite=false;herG.add(end);
-  const pb=p-.04;if(pb>.03){const m=Math.max(3,Math.round(50*pb)),bp=[];for(let i=0;i<=m;i++)bp.push(h.curve.getPointAt(pb*i/m));
-    const bc=new THREE.CatmullRomCurve3(bp);herG.add(tag(new THREE.Mesh(new THREE.TubeGeometry(bc,m*2,h.r*.55,14,false),mat(C.bowel)),'Bowel loop','Small bowel inside the sac.'));
-    herG.add(sphere(bp[bp.length-1].toArray(),h.r*.58,C.bowel,'Bowel loop','Small bowel inside the sac.'));}
+const EXT=[["Bubonocele","stays in the canal",.55],["Funicular","passes the superficial ring, stops above the testis",.8],["Complete","reaches the scrotum",1]];
+const sacGroup=new THREE.Group();scene.add(sacGroup);
+function buildSac(kind,f){
+ const d=SAC[kind];if(f<=.02)return;
+ const curve=new THREE.CatmullRomCurve3(d.pts);
+ const n=Math.max(2,Math.round(40*f));const pts=[];for(let i=0;i<=n;i++)pts.push(curve.getPoint(f*i/n));
+ const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),Math.max(4,n*2),d.r,18,false),sacMat);m.userData.id="sac";sacGroup.add(m);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),sacMat);const end=curve.getPoint(f);tip.position.copy(end);
+ const s=d.r+(d.tip-d.r)*Math.min(1,f*1.3)*(kind==="indirect"&&f<.99?.6:1);tip.scale.setScalar(s*(1+pulse*.25));tip.userData.id="sac";sacGroup.add(tip);
+}
+let pulse=0;
+function sacTargets(){
+ const t=S.tab==="hernia"?S.type:(S.tab==="quiz"&&S.pick!=null?S.type:"normal");
+ const o={indirect:0,direct:0,femoral:0};
+ if(t==="indirect"||t==="pantaloon")o.indirect=S.dro?0:(t==="pantaloon"?1:EXT[S.extent][2]);
+ if(t==="direct"||t==="pantaloon")o.direct=(S.dro&&!S.coughed)?0:1;
+ if(t==="femoral")o.femoral=1;
+ return o;
+}
+const sacF={indirect:0,direct:0,femoral:0};
+function updateSacs(dt){
+ const tg=sacTargets();let changed=pulse>0;
+ for(const k in sacF){const d=tg[k]-sacF[k];if(Math.abs(d)>.001){sacF[k]+=Math.sign(d)*Math.min(Math.abs(d),dt*(RM?10:.6));changed=true;}}
+ if(changed||!sacGroup.children.length&&(sacF.indirect||sacF.direct||sacF.femoral)){
+  sacGroup.children.forEach(c=>c.geometry.dispose());sacGroup.clear();
+  for(const k in sacF)buildSac(k,sacF[k]);
+ }
+}
+
+/* ---------- finger for deep ring occlusion ---------- */
+const finger=new THREE.Group();
+const fm=mat({color:0xD49A78,opacity:1,roughness:.5});
+const fcyl=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,6,20),fm);fcyl.position.y=3;finger.add(fcyl);
+const ftip=new THREE.Mesh(new THREE.SphereGeometry(.48,20,14),fm);finger.add(ftip);
+const nail=new THREE.Mesh(new THREE.SphereGeometry(.42,16,10),mat({color:0xF3D5C4,opacity:1}));nail.scale.set(1,.9,.35);nail.position.set(0,.55,.38);finger.add(nail);
+finger.position.set(-7,1.45,4.2);finger.rotation.set(.75,0,.55);finger.visible=false;scene.add(finger);let fingerT=0;
+
+/* ---------- layers ---------- */
+const LAYERS=[{n:"Skin",s:"and fascia"},{n:"External oblique",s:"aponeurosis"},{n:"Internal oblique",s:"and transversus"},{n:"Transversalis",s:"fascia"}];
+const SECHIDE=new Set(["fa","fv","gsv","fc","bone","testis","fl","hess","pt"]);
+function layerTarget(L,m){
+ if(S.section&&m&&SECHIDE.has(m.userData.id))return 0;
+ if(L>=9)return 1;
+ if(S.section)return L===0?0:(L>=1?1:0);
+ if(L===0&&S.dro)return .3;
+ if(L>=S.depth)return 1;
+ return (S.ghost&&L>0)?.07:0;
+}
+function updateLayers(dt){
+ pick.forEach(m=>{
+  const L=m.userData.layer;let tgt=layerTarget(L,m)*m.userData.baseOpacity;
+  if(m.userData.id==="hess")tgt=(S.hess||(S.tab==="hernia"&&(S.type==="direct"||S.type==="pantaloon"))||(S.tab==="quiz"&&S.pick!=null&&S.qhess))?.35:0;
+  const cur=m.material.opacity;const nv=Math.abs(tgt-cur)<.003?tgt:cur+(tgt-cur)*Math.min(1,dt*(RM?30:6));
+  m.material.opacity=nv;m.visible=nv>.015;
+  const solid=nv>=.995&&m.userData.id!=="hess";
+  if(m.material.transparent===solid){m.material.transparent=!solid;m.material.needsUpdate=true;}
+  m.material.depthWrite=nv>.9&&m.userData.id!=="hess";
+ });
+}
+/* ---------- highlight ---------- */
+const MALT=[
+ {k:"M",id:"roof",w:"Roof",t:"Muscles: arching fibres of internal oblique and transversus abdominis",ids:["io","cj"],depth:2},
+ {k:"A",id:"ant",w:"Anterior wall",t:"Aponeurosis of external oblique, plus internal oblique laterally",ids:["eo"],depth:1},
+ {k:"L",id:"floor",w:"Floor",t:"Ligaments: inguinal ligament, with the lacunar ligament medially",ids:["lig","lac"],depth:2},
+ {k:"T",id:"post",w:"Posterior wall",t:"Transversalis fascia, with the conjoint tendon medially",ids:["tf","cj"],depth:3}
+];
+let tclock=0;
+function updateHighlight(){
+ const ids=new Set();if(S.sel)ids.add(S.sel);if(S.malt)MALT.find(m=>m.id===S.malt).ids.forEach(i=>ids.add(i));
+ const k=.35+.25*Math.sin(tclock*4);
+ pick.forEach(m=>{if(!m.material.emissive)return;const on=ids.has(m.userData.id);m.material.emissive.setHex(on?0xD81B78:0x000000);m.material.emissiveIntensity=on?k:0;});
+}
+
+/* ---------- section plane ---------- */
+const DR=V(-7,1.45,.75),SR=V(-3.25,-2.75,2.42),CANALDIR=SR.clone().sub(DR).normalize();
+const UDIR=V(-CANALDIR.y,CANALDIR.x,0).normalize();
+function secCenter(){return DR.clone().lerp(SR,S.cut).add(UDIR.clone().multiplyScalar(.3));}
+function setPl(pl,n,pt){pl.normal.copy(n);pl.constant=-n.dot(pt);}
+function updateClip(){
+ if(!S.section){CLIPS.forEach(pl=>pl.set(V(1,0,0),1e6));return;}
+ const p=DR.clone().lerp(SR,S.cut);
+ setPl(CLIPS[0],CANALDIR,p);
+ setPl(CLIPS[1],CANALDIR.clone().negate(),p.clone().add(CANALDIR.clone().multiplyScalar(1.2)));
+ setPl(CLIPS[2],UDIR.clone().negate(),p.clone().add(UDIR.clone().multiplyScalar(2.4)));
+ setPl(CLIPS[3],UDIR,p.clone().sub(UDIR.clone().multiplyScalar(2.0)));
+ setPl(CLIPS[4],V(0,0,-1),V(0,0,3.1));
+ setPl(CLIPS[5],V(0,0,1),V(0,0,.2));
+}
+/* ---------- camera tweens ---------- */
+let tween=null;
+function flyTo(pos,tgt){tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,k:0};}
+function viewPreset(v){
+ S.view=v;
+ if(v==="front")flyTo(V(-6,-1,fitDist()),TARGET.clone());
+ if(v==="angled"){const d=fitDist()/38;flyTo(V(-5-21*d,-1.5+9*d,1.5+28*d),V(-5,-1.5,1.5));}
+ if(v==="side"){const d=fitDist();flyTo(V(-5-d*.9,-1,4+d*.35),V(-5,-1.5,1.5));}
+ if(v==="section"){const p=secCenter();flyTo(p.clone().sub(CANALDIR.clone().multiplyScalar(8.5)).add(V(-.6,.6,1.2)),p);}
 }
 
 /* ---------- labels ---------- */
-const LABELS=[
- ['ASIS',[-5,2.45,.4],'bones'],['Pubic tubercle',[3.1,-1.95,.7],'bones'],['Inguinal ligament',[-2.2,.65,1.0],'bones'],
- ['Superficial ring',[2.35,-.3,.95],'eo'],['Deep ring',[-1.5,1.85,-.45],'tf'],['Inferior epigastric vessels',[.7,2.75,-.6],'vessels'],
- ['Spermatic cord',[.6,.25,.7],'cord'],['Testis',[3.75,-4.6,1.4],'cord'],['Ilioinguinal nerve',[-3.3,1.95,.35],'nerves'],
- ['External oblique',[-3.4,5.3,.95],'eo'],['Internal oblique',[-2.3,4.3,.55],'io'],['Transversus abdominis',[-1.2,3.35,.15],'ta'],
- ['Transversalis fascia',[-3.6,1.6,-.5],'tf'],['Conjoint tendon',[3.0,-.45,.55],'io'],['Rectus abdominis',[4.6,4.2,.5],'rectus'],
- ['Hesselbach’s triangle',[2.35,1.05,-.45],'hessel'],['Femoral artery',[-.6,-3.6,-.1],'femoral'],['Femoral vein',[1.15,-3.9,-.1],'femoral'],
- ['Femoral nerve',[-1.7,-2.9,-.1],'femoral'],['Femoral ring',[.65,-.95,-.4],'femoral'],['Peritoneum',[-3.5,5.6,-1.05],'peritoneum']
+const LBL=[
+ {id:"bone",t:"ASIS",p:V(-12,6.6,1.5),d:[0,1,2,3]},
+ {id:"bone",t:"Pubic tubercle",p:V(-2.5,-4.2,2),d:[0,1,2,3]},
+ {id:"skin",t:"Deep ring marking",p:V(-7,2.05,3.7),d:[0]},
+ {id:"skin",t:"Scrotum",p:V(-2.4,-6.8,5.2),d:[0]},
+ {id:"eo",t:"External oblique aponeurosis",p:V(-9.5,7,2.55),d:[1]},
+ {id:"eo",t:"Superficial ring",p:V(-3.4,-2.2,2.6),d:[1]},
+ {id:"fl",t:"Saphenous opening",p:V(-5.4,-4.9,2.2),d:[1]},
+ {id:"lig",t:"Inguinal ligament",p:V(-9.6,3.1,1.8),d:[1,2,3]},
+ {id:"io",t:"Internal oblique and transversus",p:V(-9.5,7,2),d:[2]},
+ {id:"cj",t:"Conjoint tendon",p:V(-1.6,-2.6,2.2),d:[2]},
+ {id:"nerve",t:"Ilioinguinal nerve",p:V(-10,3.2,2.2),d:[2]},
+ {id:"tf",t:"Transversalis fascia",p:V(-10.5,7,.75),d:[3]},
+ {id:"tf",t:"Deep ring",p:V(-7.6,2,.8),d:[3]},
+ {id:"iea",t:"Inferior epigastric vessels",p:V(-4.9,4.2,.5),d:[3]},
+ {id:"rectus",t:"Rectus abdominis",p:V(-1.5,7,2),d:[2,3]},
+ {id:"cord",t:"Spermatic cord",p:V(-2.6,-5.6,3.6),d:[1,2,3]},
+ {id:"testis",t:"Testis",p:V(-2.38,-8.4,5.2),d:[1,2,3]},
+ {id:"fa",t:"Femoral artery",p:V(-6.8,-8,1.65),d:[2,3]},
+ {id:"fv",t:"Femoral vein",p:V(-5.7,-10,1.7),d:[2,3]},
+ {id:"fc",t:"Femoral canal",p:V(-4.75,-2.1,1.4),d:[3]},
+ {id:"hess",t:"Hesselbach’s triangle",p:V(-4.7,.6,.8),d:[3],when:()=>S.hess||S.tab==="hernia"&&(S.type==="direct"||S.type==="pantaloon")},
+ {id:"sac",t:"Hernia sac",p:null,d:[0,1,2,3],when:()=>sacGroup.children.length>0},
+ {id:"io",t:"Roof: internal oblique and transversus",sec:[0,1.6,1.65]},
+ {id:"eo",t:"Anterior wall: external oblique",sec:[0,.3,2.46]},
+ {id:"lig",t:"Floor: inguinal ligament",sec:[0,-1.35,1.75]},
+ {id:"tf",t:"Posterior wall: transversalis fascia",sec:[0,.4,.6]},
+ {id:"cord",t:"Spermatic cord",sec:[0,0,0]}
 ];
-const labEls=LABELS.map(l=>{const d=document.createElement('div');d.className='lab';d.textContent=l[0];$('#labels').appendChild(d);return {el:d,p:V(...l[1]),g:l[2]};});
-const herLabs=['Indirect','Direct','Femoral'].map(t=>{const d=document.createElement('div');d.className='lab k';d.textContent=t;$('#labels').appendChild(d);return {el:d,p:V(0,0,0),on:false};});
-
-/* ---------- state ---------- */
-const LAYERS=[['skin','Skin'],['eo','External oblique'],['io','Internal oblique'],['ta','Transversus'],['tf','Transversalis fascia'],['rectus','Rectus'],['peritoneum','Peritoneum'],['cord','Spermatic cord'],['nerves','Nerves'],['vessels','Epigastric vessels'],['femoral','Femoral region'],['hessel','Hesselbach’s triangle'],['bones','Bones and ligaments']];
-const S={mode:'anatomy',size:1,occ:false,xray:false,labels:true,vis:{}};
-const MODES={
- anatomy:{name:'Canal anatomy',vis:{skin:0,eo:1,io:1,ta:1,tf:1,rectus:1,peritoneum:0,cord:1,nerves:1,vessels:1,femoral:0,hessel:0,bones:1},xray:false,view:'oblique'},
- indirect:{name:'Indirect hernia',vis:{skin:0,eo:1,io:1,ta:1,tf:1,rectus:1,peritoneum:0,cord:1,nerves:0,vessels:1,femoral:0,hessel:0,bones:1},xray:true,view:'front'},
- direct:{name:'Direct hernia',vis:{skin:0,eo:1,io:1,ta:1,tf:1,rectus:1,peritoneum:0,cord:1,nerves:0,vessels:1,femoral:0,hessel:1,bones:1},xray:true,view:'front'},
- femoral:{name:'Femoral hernia',vis:{skin:0,eo:1,io:1,ta:1,tf:1,rectus:1,peritoneum:0,cord:1,nerves:0,vessels:1,femoral:1,hessel:0,bones:1},xray:true,view:'front'},
- compare:{name:'Compare all three',vis:{skin:0,eo:0,io:0,ta:0,tf:1,rectus:1,peritoneum:0,cord:1,nerves:0,vessels:1,femoral:1,hessel:1,bones:1},xray:true,view:'front'},
- lap:{name:'Laparoscopic view',vis:{skin:0,eo:1,io:1,ta:1,tf:1,rectus:1,peritoneum:0,cord:1,nerves:0,vessels:1,femoral:1,hessel:1,bones:1},xray:true,view:'inside'}
-};
-const OPA={normal:{skin:.55,eo:.97,io:.97,ta:.97,tf:.9},xray:{skin:.2,eo:.28,io:.25,ta:.22,tf:.4}};
-
-function applyLayers(){
-  for(const [k] of LAYERS){if(groups[k])groups[k].visible=!!S.vis[k];}
-  const o=S.xray?OPA.xray:OPA.normal;
-  for(const k in SH){const m=SH[k].mesh.material;m.opacity=o[k];m.depthWrite=o[k]>.9;m.needsUpdate=true;if(SH[k].fib)SH[k].fib.material.opacity=S.xray?.25:.55;}
-  document.querySelectorAll('#layers button').forEach(b=>{const k=b.dataset.k;if(k==='xray')b.setAttribute('aria-pressed',S.xray);else if(k==='labels')b.setAttribute('aria-pressed',S.labels);else b.setAttribute('aria-pressed',!!S.vis[k]);});
-}
-function rebuildHernia(){
-  while(herG.children.length){const c=herG.children.pop();c.geometry.dispose();c.material.dispose();}
-  herLabs.forEach(l=>l.on=false);
-  const m=S.mode;
-  if(m==='compare'||m==='lap'){
-    [['indirect',0xf28aa0],['direct',0x9b7fe0],['femoral',0x4fc08d]].forEach(([t,c],i)=>{const p=m==='lap'?.12:1;buildSac(t,p,c);const pe=HER[t].curve.getPointAt(m==='lap'?.03:1);herLabs[i].p.copy(pe);herLabs[i].on=true;});
-  } else if(HER[m]){
-    let p=S.size;if(S.occ&&m==='indirect')p=Math.min(p,.06);
-    buildSac(m,p);
-  }
-  fingerG.visible=S.occ&&(m==='indirect'||m==='direct');
-  updateStageText();
-}
-function updateStageText(){
-  const m=S.mode,p=S.size;let t='';
-  if(m==='indirect'){
-    if(S.occ)t='<b>Controlled.</b> Pressure over the deep ring stops the sac from coming down: the hernia is indirect.';
-    else t=p<.12?'Peritoneum bulges into the deep ring (patent processus vaginalis).':p<.48?'<b>Bubonocele:</b> the sac lies within the inguinal canal.':p<.62?'<b>Funicular:</b> the sac reaches the superficial ring, stopping above the testis.':'<b>Complete (scrotal) hernia:</b> the sac descends into the scrotum beside the testis.';
-  } else if(m==='direct'){
-    t=S.occ?'<b>Not controlled.</b> The bulge still appears medially despite pressure on the deep ring: the hernia is direct.':(p<.4?'The posterior wall starts to bulge through Hesselbach’s triangle.':'A broad‑necked bulge pushes straight forward toward the superficial ring. It rarely enters the scrotum.');
-  } else if(m==='femoral'){
-    t=p<.35?'The sac enters the femoral ring, medial to the femoral vein.':p<.75?'It descends in the femoral canal below the inguinal ligament.':'It emerges at the saphenous opening and turns upward: a lump below and lateral to the pubic tubercle.';
-  } else if(m==='compare') t='Pink: indirect (lateral to epigastric vessels). Purple: direct (medial, through Hesselbach’s triangle). Green: femoral (below the inguinal ligament).';
-  else if(m==='lap') t='Seen from inside, as in TAPP or TEP repair: the three potential hernia openings with small bulges marked.';
-  $('#stageTxt').innerHTML=t;
-  $('#herniaCtl').style.display=(m==='anatomy')?'none':'';
-  $('#size').disabled=(m==='compare'||m==='lap');
-  $('#occlude').style.display=(m==='indirect'||m==='direct')?'':'none';
+const lblBox=document.getElementById("lbls");
+LBL.forEach((l,i)=>{const el=document.createElement("div");el.className="lb";el.innerHTML=`<b></b><span></span>`;el.querySelector("span").textContent=l.t;el.setAttribute("role","button");el.setAttribute("aria-label",l.t);el.dataset.i=i;el.addEventListener("click",e=>{e.stopPropagation();if(S.openLbl===i){S.openLbl=null;}else{S.openLbl=i;select(l.id);}});lblBox.appendChild(el);l.el=el;});
+const tmp=V(0,0,0);
+function updateLabels(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ LBL.forEach((l,i)=>{
+  let show;
+  if(l.sec){show=S.section;if(show){const p=DR.clone().lerp(SR,S.cut);const fl=lig2(.47+.43*S.cut);
+   if(l.id==="lig")tmp.set(fl.x,fl.y,1.45+.6*Math.pow(.47+.43*S.cut,2));else if(l.id==="cord")tmp.copy(p);else tmp.set(p.x+l.sec[0],p.y+l.sec[1],l.sec[2]);tmp.add(CANALDIR.clone().multiplyScalar(.7));}}
+  else{show=S.labels&&l.d.includes(S.depth)&&(!l.when||l.when())&&!S.section;if(l.p)tmp.copy(l.p);}
+  if(l.sec){}else if(l.id==="sac"&&show){const last=sacGroup.children[sacGroup.children.length-1];if(last)tmp.copy(last.position).add(V(0,.9,0));else show=false;}
+  if(show){tmp.project(camera);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1)show=false;}
+  l.el.style.display=show?"flex":"none";
+  if(show){l.el.style.left=((tmp.x+1)/2*w)+"px";l.el.style.top=((1-tmp.y)/2*h)+"px";l.el.classList.toggle("sel",S.openLbl===i);l.el.classList.toggle("open",S.openLbl===i);}
+ });
 }
 
-/* ---------- camera views ---------- */
-const VIEWS={front:{dir:[0,.04,1],t:[.4,.2,0]},oblique:{dir:[-.55,.3,.78],t:[.4,.2,0]},side:{dir:[-1,.08,.12],t:[.4,.2,0]},inside:{dir:[.05,.08,-1],t:[.6,.6,0]}};
-let tween=null;
-function fitDist(){const a=camera.aspect,t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));return Math.max(14,6.6/(t*Math.min(1,a)),5.8/t);}
-function goView(k,instant){
-  const v=VIEWS[k],d=V(...v.dir).normalize().multiplyScalar(fitDist()),tg=V(...v.t),to=tg.clone().add(d);
-  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
-  if(instant){camera.position.copy(to);controls.target.copy(tg);controls.update();return;}
-  tween={p0:camera.position.clone(),p1:to,t0:controls.target.clone(),t1:tg,s:performance.now()};
-}
-
-/* ---------- UI ---------- */
-Object.entries(MODES).forEach(([k,m])=>{const b=document.createElement('button');b.className='chip';b.textContent=m.name;b.dataset.m=k;b.addEventListener('click',()=>setMode(k));$('#modes').appendChild(b);});
-[['front','Front'],['oblique','Oblique'],['side','Side'],['inside','Inside']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.addEventListener('click',()=>goView(k));$('#views').appendChild(b);});
-[...LAYERS,['xray','See‑through'],['labels','Labels']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.addEventListener('click',()=>{
-  if(k==='xray')S.xray=!S.xray;else if(k==='labels')S.labels=!S.labels;else S.vis[k]=!S.vis[k];applyLayers();});$('#layers').appendChild(b);});
-const PRESETS=[['Surface',{skin:1,eo:1,io:1,ta:1,tf:1}],['Open the canal',{skin:0,eo:0,io:1,ta:1,tf:1}],['Posterior wall',{skin:0,eo:0,io:0,ta:0,tf:1}],['Deep to fascia',{skin:0,eo:0,io:0,ta:0,tf:0}]];
-PRESETS.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.addEventListener('click',()=>{Object.assign(S.vis,v);applyLayers();});$('#presets').appendChild(b);});
-$('#size').addEventListener('input',e=>{S.size=e.target.value/100;rebuildHernia();});
-$('#occlude').addEventListener('click',()=>{S.occ=!S.occ;$('#occlude').setAttribute('aria-pressed',S.occ);rebuildHernia();});
-$('#tapclose').addEventListener('click',()=>{$('#tapcard').style.display='none';});
-
-function setMode(k){
-  S.mode=k;const m=MODES[k];S.vis=Object.assign({},m.vis);S.xray=m.xray;S.occ=false;$('#occlude').setAttribute('aria-pressed','false');
-  if(k!=='compare'&&k!=='lap'){S.size=1;$('#size').value=100;}
-  document.querySelectorAll('#modes .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));
-  applyLayers();rebuildHernia();goView(m.view);$('#tapcard').style.display='none';renderInfo();
-}
-
-/* ---------- info ---------- */
-const INFO={
- anatomy:`<h2>The inguinal canal</h2><span class="tag">About 4 cm, oblique</span><p>An oblique passage through the lower abdominal wall, running from the deep ring (laterally) to the superficial ring (medially), just above the medial half of the inguinal ligament. In males it carries the spermatic cord; in females, the round ligament of the uterus.</p>
-<h3>Walls (MALT)</h3><div class="tbl"><table><tr><th></th><th>Lateral part</th><th>Medial part</th></tr>
-<tr><td><b>Roof</b> (Muscles)</td><td>Internal oblique</td><td>Transversus abdominis</td></tr>
-<tr><td><b>Anterior</b> (Aponeuroses)</td><td>External oblique aponeurosis + internal oblique</td><td>External oblique aponeurosis</td></tr>
-<tr><td><b>Floor</b> (Ligaments)</td><td>Inguinal ligament</td><td>Lacunar ligament</td></tr>
-<tr><td><b>Posterior</b> (Tendon, fascia)</td><td>Transversalis fascia</td><td>Conjoint tendon + transversalis fascia</td></tr></table></div>
-<h3>Rings</h3><ul><li><b>Deep ring:</b> opening in transversalis fascia, about 1.25 cm above the midpoint of the inguinal ligament, lateral to the inferior epigastric vessels.</li><li><b>Superficial ring:</b> triangular gap in the external oblique aponeurosis, just above and lateral to the pubic tubercle.</li></ul>
-<h3>Spermatic cord</h3><ul><li><b>Coverings:</b> external spermatic fascia (external oblique), cremaster (internal oblique), internal spermatic fascia (transversalis fascia).</li><li><b>Contents (rule of 3s):</b> 3 arteries (testicular, artery of the vas, cremasteric), 3 nerves (genital branch of genitofemoral, sympathetics, ilioinguinal outside the cord), 3 other (vas deferens, pampiniform plexus, lymphatics).</li></ul>
-<div class="pearl"><strong>Try it: </strong>use Dissect → Open the canal to remove the external oblique, then Posterior wall to see the deep ring and Hesselbach’s triangle.</div>`,
- indirect:`<h2>Indirect inguinal hernia</h2><span class="tag">Lateral to inferior epigastric vessels</span><p>The sac leaves the abdomen through the deep ring and travels along the canal inside the spermatic cord coverings, often reaching the scrotum. It follows a patent processus vaginalis, so it is congenital in origin.</p>
-<h3>Key points</h3><ul><li>Most common hernia in both men and women, and in children.</li><li>More common on the right (the right testis descends later).</li><li>Neck at the deep ring, lateral to the inferior epigastric vessels.</li><li>Covered by all three coverings of the cord.</li><li>Types by extent: bubonocele (in the canal), funicular (to the superficial ring), complete (into the scrotum). Drag the size slider to see each.</li><li>Higher risk of obstruction than a direct hernia because the neck is narrow.</li></ul>
-<h3>Examination</h3><ul><li>Lump above and medial to the pubic tubercle.</li><li><b>Deep ring occlusion test:</b> reduce the hernia, press over the deep ring and ask the patient to cough. An indirect hernia stays controlled. Try the button.</li><li>Can descend into the scrotum; you cannot get above the swelling.</li></ul>
-<div class="pearl"><strong>Treatment: </strong>children: herniotomy (sac ligation only). Adults: mesh repair, open Lichtenstein or laparoscopic TEP/TAPP.</div>`,
- direct:`<h2>Direct inguinal hernia</h2><span class="tag">Medial to inferior epigastric vessels</span><p>An acquired weakness of the posterior wall lets the sac push straight forward through Hesselbach’s triangle. It does not travel down the canal.</p>
-<h3>Hesselbach’s triangle</h3><ul><li><b>Medial:</b> lateral border of rectus abdominis.</li><li><b>Lateral:</b> inferior epigastric vessels.</li><li><b>Inferior:</b> inguinal ligament.</li></ul>
-<h3>Key points</h3><ul><li>Older men; risk factors include chronic cough, constipation, prostatism and heavy lifting.</li><li>Broad neck, so strangulation is rare.</li><li>Covered by transversalis fascia only, not the full cord coverings.</li><li>Rarely enters the scrotum.</li><li>Often bilateral.</li></ul>
-<h3>Examination</h3><ul><li>Bulge appears straight forward on coughing and reduces easily on lying down.</li><li>Not controlled by pressure over the deep ring. Try the occlusion test.</li></ul>
-<div class="pearl"><strong>Remember: </strong>you can only be certain whether a hernia is direct or indirect at operation, by its relation to the inferior epigastric vessels.</div>`,
- femoral:`<h2>Femoral hernia</h2><span class="tag">Below the inguinal ligament</span><p>The sac passes through the femoral ring into the femoral canal, the medial compartment of the femoral sheath, then emerges at the saphenous opening and turns up over the inguinal ligament.</p>
-<h3>Femoral ring boundaries</h3><ul><li><b>Anterior:</b> inguinal ligament.</li><li><b>Posterior:</b> pectineal (Cooper’s) ligament.</li><li><b>Medial:</b> lacunar ligament.</li><li><b>Lateral:</b> femoral vein.</li></ul>
-<h3>Key points</h3><ul><li>More common in women (wider pelvis), but indirect inguinal hernia is still the most common hernia in women.</li><li>Lump below and lateral to the pubic tubercle.</li><li>Narrow, rigid neck: the highest risk of strangulation of any groin hernia. Richter hernia can occur.</li><li>Often irreducible and easily missed in obese patients presenting with bowel obstruction.</li></ul>
-<div class="pearl"><strong>Management: </strong>repair all femoral hernias, urgently if symptomatic. Approaches: low (Lockwood), high (McEvedy), or trans‑inguinal (Lotheissen), or laparoscopic.</div>`,
- compare:`<h2>Comparing groin hernias</h2><span class="tag">Exam favourite</span><div class="tbl"><table>
-<tr><th></th><th>Indirect</th><th>Direct</th><th>Femoral</th></tr>
-<tr><td>Exit point</td><td>Deep ring</td><td>Hesselbach’s triangle</td><td>Femoral ring</td></tr>
-<tr><td>Relation to inferior epigastric vessels</td><td>Lateral</td><td>Medial</td><td>Below the inguinal ligament</td></tr>
-<tr><td>Relation to pubic tubercle</td><td>Above and medial</td><td>Above and medial</td><td>Below and lateral</td></tr>
-<tr><td>Typical patient</td><td>Any age, young males</td><td>Older men</td><td>Middle‑aged and older women</td></tr>
-<tr><td>Into scrotum</td><td>Often</td><td>Rarely</td><td>No</td></tr>
-<tr><td>Deep ring occlusion</td><td>Controlled</td><td>Not controlled</td><td>Not applicable</td></tr>
-<tr><td>Neck</td><td>Narrow</td><td>Wide</td><td>Narrow, rigid</td></tr>
-<tr><td>Strangulation risk</td><td>Moderate</td><td>Low</td><td>Highest</td></tr></table></div>
-<div class="pearl"><strong>Pantaloon hernia: </strong>direct and indirect sacs on both sides of the inferior epigastric vessels at the same time.</div>`,
- lap:`<h2>Laparoscopic view</h2><span class="tag">TAPP / TEP</span><p>Seen from inside the abdomen, the inferior epigastric vessels divide the groin into lateral and medial zones. The model shows the three potential openings with small bulges.</p>
-<h3>Landmarks from inside</h3><ul><li><b>Indirect space:</b> deep ring, lateral to the inferior epigastric vessels.</li><li><b>Direct space:</b> Hesselbach’s triangle, medial to them.</li><li><b>Femoral space:</b> below the iliopubic tract, medial to the femoral vein.</li><li>The whole region is the myopectineal orifice of Fruchaud, which a mesh must cover.</li></ul>
-<h3>Danger areas</h3><ul><li><b>Triangle of doom:</b> between vas deferens (medial) and testicular vessels (lateral): external iliac vessels lie underneath.</li><li><b>Triangle of pain:</b> lateral to the testicular vessels, below the iliopubic tract: lateral femoral cutaneous nerve and femoral branch of genitofemoral nerve. Avoid tacks here.</li><li><b>Corona mortis:</b> an anastomosis between obturator and inferior epigastric (or external iliac) vessels crossing the pectineal ligament.</li></ul>
-<div class="pearl"><strong>Note: </strong>from inside, the image is mirrored compared with the front view. Rotate slowly to orientate yourself.</div>`
-};
-function renderInfo(){$('#info').innerHTML=INFO[S.mode];}
-
-/* ---------- tap to identify ---------- */
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
-renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-renderer.domElement.addEventListener('pointerup',e=>{
-  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
-  const r=renderer.domElement.getBoundingClientRect();ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
-  ray.setFromCamera(ptr,camera);
-  const objs=[];scene.traverse(o=>{if(o.isMesh&&o.userData.name&&o.visible){let p=o.parent,vis=true;while(p){if(!p.visible)vis=false;p=p.parent;}if(vis)objs.push(o);}});
-  const hits=ray.intersectObjects(objs,false).filter(h=>h.object.material.opacity>.3||S.xray);
-  if(!hits.length){$('#tapcard').style.display='none';return;}
-  let h=hits[0];if(S.xray){const solid=hits.find(x=>x.object.material.opacity>.5);if(solid)h=solid;}
-  $('#tapname').textContent=h.object.userData.name;$('#tapdesc').textContent=h.object.userData.desc||'';$('#tapcard').style.display='block';
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
+canvas.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];});
+canvas.addEventListener("pointerup",e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(mouse,camera);
+ const objs=[...pick.filter(m=>m.visible&&m.material.opacity>.3),...sacGroup.children];
+ const hits=ray.intersectObjects(objs,false).filter(h=>!S.section||CLIPS.every(pl=>pl.distanceToPoint(h.point)>=-.01));
+ if(hits.length){const id=hits[0].object.userData.id;const k=LBL.findIndex(l=>l.id===id&&l.el.style.display!=="none");S.openLbl=k>=0?k:null;select(id);}else{S.sel=null;S.openLbl=null;renderPanel();}
 });
+function select(id){S.sel=id;if(S.tab!=="explore"&&S.tab!=="hernia")S.tab="explore";renderPanel();
+ const c=document.getElementById("selcard");if(c&&matchMedia("(max-width:899px)").matches)c.scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});}
 
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-new ResizeObserver(()=>{resize();}).observe(stage);
-const tmp=V(0,0,0);
-function placeLabels(){
-  const w=stage.clientWidth,h=stage.clientHeight;
-  labEls.forEach(l=>{const g=groups[l.g];const on=S.labels&&g&&g.visible;if(!on){l.el.style.display='none';return;}
-    tmp.copy(l.p).project(camera);if(tmp.z>1){l.el.style.display='none';return;}
-    l.el.style.display='';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';});
-  herLabs.forEach(l=>{if(!l.on){l.el.style.display='none';return;}tmp.copy(l.p).project(camera);l.el.style.display='';l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h-18)+'px';});
-}
+new ResizeObserver(resize).observe(stage);resize();camera.position.set(-6,-1,fitDist());
+let last=performance.now(),cough=0;
 function loop(now){
-  if(tween){const k=Math.min(1,(now-tween.s)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(k>=1)tween=null;}
-  controls.update();renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-last)/1000);last=now;tclock+=dt;
+ if(tween){tween.k=Math.min(1,tween.k+dt*(RM?10:1.6));const e=tween.k<.5?2*tween.k*tween.k:1-Math.pow(-2*tween.k+2,2)/2;
+  camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(tween.k>=1)tween=null;}
+ controls.update();
+ if(cough>0){cough-=dt;pulse=Math.max(0,Math.sin((.6-cough)*20))*(cough>0?1:0);camera.position.x+=(Math.random()-.5)*.08*cough;}else pulse=0;
+ updateLayers(dt);updateSacs(dt);updateHighlight();updateClip();
+ finger.visible=S.dro;if(S.dro){fingerT=Math.min(1,fingerT+dt*(RM?10:2));finger.position.set(-7-1.6*(1-fingerT),1.45+2.2*(1-fingerT),3.95+2.5*(1-fingerT));}else fingerT=0;
+ renderer.render(scene,camera);updateLabels();
+ requestAnimationFrame(loop);
 }
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg);
-resize();setMode('anatomy');goView('oblique',true);requestAnimationFrame(loop);
-setTimeout(()=>{$('#hint').style.opacity='0';$('#hint').style.transition='opacity 1s';},6000);
+requestAnimationFrame(loop);
+
+/* ---------- panel ---------- */
+const DEPTHTXT=[
+ "Skin with Camper’s and Scarpa’s fascia. The rings marked on the skin are the deep ring (1.25 cm above the midpoint of the inguinal ligament) and the pubic tubercle.",
+ "External oblique aponeurosis forms the anterior wall. Its lower rolled edge is the inguinal ligament; the superficial ring is the triangular gap where the cord comes out. Below the ligament is the fascia lata of the thigh.",
+ "Internal oblique and transversus arch over the cord (the roof) and fuse into the conjoint tendon medially. Internal oblique covers the deep ring from the front. The ilioinguinal nerve lies on the cord.",
+ "Transversalis fascia is the posterior wall. Look for the deep ring lateral to the inferior epigastric vessels, and Hesselbach’s triangle medial to them."
+];
+const TYPES=[["normal","Normal"],["indirect","Indirect"],["direct","Direct"],["femoral","Femoral"],["pantaloon","Pantaloon"]];
+const HINFO={normal:"No hernia. Pick a type to watch its sac grow along its route.",
+ indirect:"Enters the deep ring lateral to the inferior epigastric vessels and travels inside the cord coverings along the canal. Usually from a patent processus vaginalis, so it can occur at any age.",
+ direct:"Pushes straight forward through Hesselbach’s triangle, medial to the inferior epigastric vessels. Broad neck, older men, rarely enters the scrotum.",
+ femoral:"Enters the femoral ring medial to the femoral vein, runs down the femoral canal and bulges at the saphenous opening, below and lateral to the pubic tubercle. Commoner in women; narrow neck, high strangulation risk.",
+ pantaloon:"Indirect and direct sacs at once, straddling the inferior epigastric vessels."};
+const TABLE=[["Passes through","Deep ring and canal","Hesselbach’s triangle","Femoral canal"],["Inferior epigastric vessels","Lateral to them","Medial to them","Below the ligament"],["Pubic tubercle","Above and medial","Above and medial","Below and lateral"],["Reaches scrotum","Often","Rarely","No"],["Neck","Narrow","Wide","Narrow, rigid"],["Deep ring occlusion","Controls it","Doesn’t control it","Not applicable"],["Typical patient","Any age","Older men","Older women"],["Strangulation","Moderate","Low","High"]];
+const QUIZ=[
+ {q:"A 65-year-old man has a broad-necked bulge above and medial to the pubic tubercle, not controlled by deep ring occlusion. Which hernia?",o:["Indirect inguinal","Direct inguinal","Femoral","Spigelian"],a:1,e:"Direct hernias come through Hesselbach’s triangle, medial to the deep ring, so pressing the ring can’t hold them.",show:{depth:3,type:"direct",view:"angled"}},
+ {q:"Which hernia starts lateral to the inferior epigastric vessels?",o:["Direct inguinal","Indirect inguinal","Femoral","Obturator"],a:1,e:"The deep ring is lateral to the inferior epigastric vessels.",show:{depth:3,type:"indirect",extent:2,view:"front"}},
+ {q:"A 70-year-old woman has a tender irreducible lump below and lateral to the pubic tubercle. Most likely?",o:["Femoral hernia","Direct inguinal hernia","Indirect inguinal hernia","Saphena varix"],a:0,e:"Femoral hernias emerge at the saphenous opening, below and lateral to the pubic tubercle, and strangulate most often.",show:{depth:2,type:"femoral",view:"angled"}},
+ {q:"What forms the floor of the inguinal canal?",o:["Conjoint tendon","Inguinal ligament with the lacunar ligament medially","Transversalis fascia","External oblique aponeurosis"],a:1,e:"MALT: Muscles (roof), Aponeuroses (anterior), Ligaments (floor), Tendon and Transversalis fascia (posterior).",show:{depth:2,malt:"floor",type:"normal",section:true}},
+ {q:"Where is the surface marking of the deep ring?",o:["Just above the pubic tubercle","1.25 cm above the midpoint of the inguinal ligament","At the mid-inguinal point","2.5 cm below the ASIS"],a:1,e:"Midpoint of the ligament is halfway between ASIS and pubic tubercle; the mid-inguinal point (ASIS to symphysis) marks the femoral artery.",show:{depth:0,type:"normal",view:"front"}},
+ {q:"Which layer forms the posterior wall along the whole canal?",o:["Transversalis fascia","Internal oblique","External oblique","Peritoneum"],a:0,e:"The conjoint tendon only adds strength medially.",show:{depth:3,malt:"post",type:"normal",section:true}},
+ {q:"Commonest groin hernia in women?",o:["Femoral","Indirect inguinal","Direct inguinal","Obturator"],a:1,e:"Indirect inguinal hernias are still commonest in women, though femoral hernias are much commoner in women than in men.",show:{depth:3,type:"indirect",extent:0}},
+ {q:"Which nerve runs on the cord in the canal and is at risk in open repair?",o:["Femoral branch of genitofemoral","Ilioinguinal","Iliohypogastric","Obturator"],a:1,e:"It enters through internal oblique, not the deep ring, and exits through the superficial ring.",show:{depth:2,sel:"nerve",type:"normal"}},
+ {q:"The cremaster comes from which layer?",o:["External oblique","Internal oblique","Transversalis fascia","Scarpa’s fascia"],a:1,e:"External oblique → external spermatic fascia; internal oblique → cremaster; transversalis fascia → internal spermatic fascia.",show:{depth:2,sel:"io",type:"normal"}},
+ {q:"What is the lateral boundary of Hesselbach’s triangle?",o:["Lateral border of rectus","Inferior epigastric vessels","Inguinal ligament","Conjoint tendon"],a:1,e:"Medial: rectus. Lateral: inferior epigastric vessels. Inferior: inguinal ligament.",show:{depth:3,hess:true,type:"normal",view:"front"}},
+ {q:"Which groin hernia is most likely to strangulate?",o:["Direct inguinal","Femoral","Indirect inguinal","Pantaloon"],a:1,e:"The femoral ring is narrow and rigid, bounded by the lacunar ligament medially, so femoral hernias strangulate most often. Repair them promptly.",show:{depth:3,type:"femoral",view:"angled"}},
+ {q:"What is the embryological basis of an indirect inguinal hernia?",o:["Weak transversalis fascia","Patent processus vaginalis","Wide femoral ring","Divarication of the recti"],a:1,e:"The processus vaginalis normally closes after the testis descends. If it stays open, abdominal contents can follow the testis’s path through the deep ring.",show:{depth:3,type:"indirect",extent:2,view:"front"}},
+ {q:"During open repair, where does an indirect sac usually lie in relation to the cord structures?",o:["Posterolateral","Anteromedial","Posteromedial","Completely outside the cord"],a:1,e:"The indirect sac sits anteromedial to the cord structures, inside the internal spermatic fascia.",show:{depth:2,type:"indirect",extent:1,view:"angled"}},
+ {q:"A 3-month-old boy has a reducible inguinal hernia. What is the right plan?",o:["Wait until age 5","Truss","Early herniotomy","Mesh repair"],a:2,e:"Infant hernias are indirect and carry a high risk of incarceration, so herniotomy (high ligation of the sac) is done soon after diagnosis. No mesh is needed.",show:{depth:3,type:"indirect",extent:2}},
+ {q:"What is the commonest open repair for an adult inguinal hernia?",o:["Herniotomy alone","Lichtenstein tension-free mesh repair","McVay repair","Truss"],a:1,e:"Lichtenstein repair places a mesh over the posterior wall without tension; recurrence is low. Laparoscopic TEP or TAPP are alternatives, especially for bilateral or recurrent hernias.",show:{depth:3,malt:"post",type:"normal",section:true}},
+ {q:"What is a pantaloon hernia?",o:["Bilateral direct hernias","Direct and indirect sacs straddling the inferior epigastric vessels","A femoral plus an inguinal hernia","A hernia containing bladder"],a:1,e:"The two sacs hang either side of the inferior epigastric vessels like the legs of a pair of trousers.",show:{depth:3,type:"pantaloon",view:"front"}},
+ {q:"What is a sliding hernia?",o:["A viscus such as sigmoid colon, caecum or bladder forms part of the sac wall","A hernia that slides back when lying down","A hernia through the obturator canal","A hernia containing Meckel’s diverticulum"],a:0,e:"Because a viscus forms part of the sac wall, it can be injured if the surgeon opens or excises the sac carelessly.",show:{depth:3,type:"indirect",extent:2}},
+ {q:"What does a Richter’s hernia contain?",o:["Only part of the bowel wall’s circumference","The appendix","Two loops in a W shape","Meckel’s diverticulum"],a:0,e:"Only the antimesenteric part of the wall is trapped, so it can strangulate without causing obstruction. It’s commonest in femoral hernias.",show:{depth:3,type:"femoral"}},
+ {q:"Match the eponym: a Littre’s hernia contains…",o:["Meckel’s diverticulum","The appendix","The bladder","An ovary"],a:0,e:"Littre’s: Meckel’s diverticulum. Amyand’s: appendix in an inguinal hernia. De Garengeot’s: appendix in a femoral hernia.",show:{depth:3,type:"indirect",extent:2}},
+ {q:"What is Maydl’s hernia?",o:["A W-shaped loop with the strangulated middle loop inside the abdomen","A hernia through the linea semilunaris","A hernia containing an ovary","Herniation through the lumbar triangle"],a:0,e:"The strangulated loop lies inside the abdomen, so the sac contents can look healthy. Always check the intra-abdominal loop.",show:{depth:3,type:"indirect",extent:2}},
+ {q:"In Zieman’s test, an impulse on the middle finger suggests which hernia?",o:["Indirect inguinal","Direct inguinal","Femoral","No hernia"],a:1,e:"Index finger on the deep ring (indirect), middle finger on the superficial ring (direct), ring finger on the saphenous opening (femoral).",show:{depth:0,type:"direct",view:"front"}},
+ {q:"A scrotal swelling transilluminates and you can get above it. What is it?",o:["Complete indirect hernia","Hydrocele","Direct hernia","Varicocele"],a:1,e:"You can’t get above an inguinoscrotal hernia, because it comes down from the abdomen. A swelling you can get above that transilluminates is a hydrocele.",show:{depth:1,type:"normal",view:"front"}},
+ {q:"Which feature points to strangulation rather than simple irreducibility?",o:["No cough impulse","A tense, tender, red lump with fever and tachycardia","A lump present for years","A lump that reduces on lying down"],a:1,e:"Strangulation means the blood supply is cut off: pain, tenderness, redness and systemic signs. It’s a surgical emergency.",show:{depth:2,type:"indirect",extent:2}},
+ {q:"What is the commonest hernia overall in both men and women?",o:["Indirect inguinal","Femoral","Umbilical","Incisional"],a:0,e:"Indirect inguinal hernias are the commonest in both sexes.",show:{depth:3,type:"indirect",extent:2}},
+ {q:"In laparoscopic repair, what lies in the ‘triangle of doom’?",o:["External iliac vessels, between the vas medially and gonadal vessels laterally","The inferior epigastric vessels","The femoral nerve","The bladder"],a:0,e:"Tacks are never placed there. The neighbouring ‘triangle of pain’, lateral to the gonadal vessels below the iliopubic tract, holds nerves such as the lateral femoral cutaneous nerve.",show:{depth:3,type:"normal",view:"angled"}},
+ {q:"Which approach to femoral hernia goes below the inguinal ligament?",o:["Lockwood (low)","Lotheissen (high, through the inguinal canal)","McEvedy (high)","Lichtenstein"],a:0,e:"Lockwood’s low approach suits elective cases. High approaches (McEvedy, Lotheissen) give better access if bowel may need resection.",show:{depth:2,type:"femoral",view:"angled"}},
+ {q:"Which nerve causes meralgia paraesthetica if trapped by a tack during laparoscopic repair?",o:["Lateral femoral cutaneous nerve","Ilioinguinal nerve","Obturator nerve","Pudendal nerve"],a:0,e:"It runs in the ‘triangle of pain’ below the iliopubic tract; injury causes burning and numbness of the outer thigh.",show:{depth:3,type:"normal",view:"angled"}},
+ {q:"Which hernia is controlled by pressure over the deep ring?",o:["Direct","Indirect","Femoral","Spigelian"],a:1,e:"An indirect hernia comes out through the deep ring, so occluding it holds the hernia back when the patient coughs.",show:{depth:3,type:"indirect",extent:2,view:"front"}}
+];
+const LEGEND=[["skin","#E0A989","Skin"],["eo","#B9CDE5","External oblique aponeurosis"],["io","#B8483F","Internal oblique and transversus"],["cj","#F0A04B","Conjoint tendon"],["tf","#9ED9C4","Transversalis fascia"],["rectus","#8E2B3A","Rectus abdominis"],["lig","#FFFFFF","Inguinal ligament"],["lac","#A9744F","Lacunar ligament"],["fl","#D3E6AE","Fascia lata"],["cord","#F5B98A","Spermatic cord"],["testis","#F4C1CF","Testis"],["nerve","#FFD21F","Ilioinguinal nerve"],["fa","#B8352E","Arteries"],["fv","#3B5FA8","Veins"],["gsv","#6FA0E6","Great saphenous vein"],["fc","#F7E26B","Femoral canal"],["bone","#CDBFA5","Bone"],["hess","#D81B78","Hesselbach’s triangle"],["sac","#A66BE8","Hernia sac"]];
+const panel=document.getElementById("panel"),views=document.getElementById("views");
+function depthHTML(){return `<div class="depth" role="group" aria-label="Dissection depth">${LAYERS.map((l,i)=>`<button data-a="depth" data-v="${i}" aria-pressed="${S.depth===i}">${l.n}<small>${l.s}</small></button>`).join("")}</div>`;}
+function selHTML(){if(!S.sel)return `<div class="card" id="selcard"><h2>Tap a structure</h2><p class="small">Tap any part of the model or a label to learn what it is and why it matters.</p></div>`;
+ const s=ST[S.sel];return `<div class="card sel" id="selcard"><h2>${s.name}</h2><p>${s.info}</p></div>`;}
+function exploreHTML(){
+ return `<div class="card"><h2>Dissect</h2><p class="small">Remove one layer at a time, from skin down to transversalis fascia.</p>${depthHTML()}
+  <p>${DEPTHTXT[S.depth]}</p>
+  <div class="toggles"><label><input type="checkbox" data-a="ghost" ${S.ghost?"checked":""}> Keep removed layers faintly</label><label><input type="checkbox" data-a="labels" ${S.labels?"checked":""}> Label dots</label><label><input type="checkbox" data-a="hess" ${S.hess?"checked":""}> Hesselbach’s triangle</label></div></div>
+ ${selHTML()}
+ <div class="card"><h2>Colour key</h2><p class="small">Each structure has its own colour. Tap one to find it in the model.</p><div class="legend-grid">${LEGEND.map(([id,c,n])=>`<button data-a="legend" data-v="${id}" aria-pressed="${S.sel===id}"><i style="background:${c}"></i>${n}</button>`).join("")}</div></div>
+ <div class="card"><h2>Cut across the canal</h2><p class="small">Slice a block out at right angles to the canal and look along it, so all four walls show around the cord. In this view the back of the body is on the left and the front on the right.</p>
+  <div class="row"><button class="${S.section?"primary":"ghost"}" data-a="section">${S.section?"Close the cut":"Make the cut"}</button></div>
+  ${S.section?`<label class="small" for="cut" style="display:block;margin-top:.6rem">Move the cut from the deep ring to the superficial ring</label><input id="cut" type="range" min="0.05" max="0.95" step="0.01" value="${S.cut}" data-a="cut">`:""}</div>
+ <div class="card"><h2>Walls of the canal: MALT</h2><p class="small">Two of each, round the canal. Tap a letter to light it up in the model.</p>
+  <div class="malt">${MALT.map(m=>`<button data-a="malt" data-v="${m.id}" aria-pressed="${S.malt===m.id}" aria-label="${m.w}">${m.k}</button><div><b>${m.w}</b>${m.t}</div>`).join("")}</div></div>`;
+}
+function herniaHTML(){
+ const t=S.type,col={indirect:1,direct:2,femoral:3}[t]||0;let res="";
+ if(S.dro){if(t==="femoral")res=`<div class="result info">Doesn’t apply: a femoral hernia lies below the inguinal ligament.</div>`;
+  else if(t==="normal")res=`<div class="result info">No hernia to test. Pick a type first.</div>`;
+  else if(!S.coughed)res=`<div class="result info">Hernia reduced, finger on the deep ring. Now ask the patient to cough.</div>`;
+  else if(t==="indirect")res=`<div class="result ok">Nothing appears. The deep ring controls it: indirect hernia.</div>`;
+  else if(t==="direct")res=`<div class="result no">A bulge appears medial to your finger: direct hernia.</div>`;
+  else res=`<div class="result no">The indirect part stays controlled but a direct bulge appears medially: pantaloon hernia.</div>`;}
+ return `<div class="card"><h2>Choose a hernia</h2><div class="row">${TYPES.map(([k,n])=>`<button class="pill" data-a="type" data-v="${k}" aria-pressed="${S.type===k}">${n}</button>`).join("")}</div>
+  ${t==="indirect"?`<div class="row">${EXT.map((x,i)=>`<button class="pill" data-a="extent" data-v="${i}" aria-pressed="${S.extent===i}">${x[0]}</button>`).join("")}</div><p class="small">${EXT[S.extent][0]}: ${EXT[S.extent][1]}.</p>`:""}
+  <p>${HINFO[t]}</p>
+  <div class="row"><button class="ghost" data-a="replay" ${t==="normal"?"disabled":""}>Replay</button><button class="ghost" data-a="cough" ${t==="normal"?"disabled":""}>Ask to cough</button></div>
+  <p class="small" style="margin-top:.5rem">Dissection depth</p>${depthHTML()}</div>
+ ${S.sel?selHTML():""}
+ <div class="card"><h2>Deep ring occlusion test</h2><p class="small">Reduce the hernia, press 1.25 cm above the midpoint of the inguinal ligament, then ask the patient to cough.</p>
+  <div class="row"><button class="primary" data-a="dro" ${S.dro?"disabled":""}>Reduce and press the deep ring</button><button class="ghost" data-a="dcough" ${!S.dro||S.coughed?"disabled":""}>Ask to cough</button>${S.dro?`<button class="ghost" data-a="release">Release</button>`:""}</div>${res}</div>
+ <div class="card"><h2>Side by side</h2><div class="tbl"><table><thead><tr><th></th><th class="${col===1?"on":""}">Indirect</th><th class="${col===2?"on":""}">Direct</th><th class="${col===3?"on":""}">Femoral</th></tr></thead><tbody>${TABLE.map(r=>`<tr><th>${r[0]}</th>${[1,2,3].map(i=>`<td class="${col===i?"on":""}">${r[i]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function quizHTML(){
+ if(S.qi>=QUIZ.length)return `<div class="card"><h2>Done</h2><p>You scored <b>${S.score} of ${QUIZ.length}</b>.</p><button class="primary" data-a="restart">Start again</button></div>`;
+ const Q=QUIZ[S.qi],done=S.pick!=null;
+ return `<div class="card"><div class="qm"><span>Question ${S.qi+1} of ${QUIZ.length}</span><span>Score ${S.score}</span></div><p style="font-weight:700;margin:.4rem 0">${Q.q}</p>
+  ${Q.o.map((o,i)=>`<button class="opt ${done&&i===Q.a?"right":""} ${done&&i===S.pick&&i!==Q.a?"wrong":""}" data-a="answer" data-v="${i}" ${done?"disabled":""}>${o}</button>`).join("")}
+  ${done?`<div class="result ${S.pick===Q.a?"ok":"no"}">${S.pick===Q.a?"Correct.":"Not quite."} <span style="font-weight:400">${Q.e} The model now shows it.</span></div><div class="row"><button class="primary" data-a="next">${S.qi===QUIZ.length-1?"See score":"Next question"}</button></div>`:""}</div>`;
+}
+function renderPanel(){
+ panel.innerHTML=`<h1 style="margin:.1rem 0 .7rem">Inguinal canal in 3D</h1><div class="tabs" role="group" aria-label="Mode">${[["explore","Explore"],["hernia","Hernias"],["quiz","Quiz"]].map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-pressed="${S.tab===k}">${n}</button>`).join("")}</div>`+
+  (S.tab==="explore"?exploreHTML():S.tab==="hernia"?herniaHTML():quizHTML());
+ views.innerHTML=[["front","Front"],["angled","Angled"],["side","Side"]].map(([k,n])=>`<button data-a="view" data-v="${k}" aria-pressed="${S.view===k&&!S.section}">${n}</button>`).join("")+`<button data-a="section" aria-pressed="${S.section}">${S.section?"Close cut":"Cut"}</button>`;
+}
+function reset(){S.dro=false;S.coughed=false;}
+function replay(){for(const k in sacF)sacF[k]=0;}
+function applyShow(sh){S.depth=sh.depth;S.type=sh.type||"normal";S.extent=sh.extent!=null?sh.extent:2;S.hess=!!sh.hess;S.qhess=!!sh.hess;S.malt=sh.malt||null;S.sel=sh.sel||null;reset();replay();
+ if(sh.section){S.section=true;S.cut=.5;viewPreset("section");}else{S.section=false;if(sh.view)viewPreset(sh.view);}}
+function onAct(el,ev){
+ const a=el.dataset.a,v=el.dataset.v;
+ switch(a){
+  case "tab":S.tab=v;reset();if(v==="hernia"){S.depth=Math.max(S.depth,3);replay();}if(v!=="quiz")S.qhess=false;break;
+  case "depth":S.depth=+v;break;
+  case "legend":{S.sel=v;const k=LBL.findIndex(l=>l.id===v&&l.el.style.display!=="none");S.openLbl=k>=0?k:null;if(v==="hess")S.hess=true;break;}
+  case "ghost":S.ghost=el.checked;break;
+  case "labels":S.labels=el.checked;break;
+  case "hess":S.hess=el.checked;break;
+  case "malt":S.malt=S.malt===v?null:v;if(S.malt){S.depth=Math.max(S.depth,MALT.find(m=>m.id===v).depth);if(!S.section){S.section=true;viewPreset("section");}}break;
+  case "section":S.section=!S.section;if(S.section){S.depth=1;viewPreset("section");}else viewPreset("angled");break;
+  case "cut":S.cut=+el.value;return;
+  case "view":S.section=false;viewPreset(v);break;
+  case "type":S.type=v;reset();replay();break;
+  case "extent":S.extent=+v;break;
+  case "replay":reset();replay();break;
+  case "cough":cough=.6;break;
+  case "dro":S.dro=true;S.coughed=false;S.depth=0;S.ghost=true;S.section=false;viewPreset("angled");break;
+  case "dcough":S.coughed=true;cough=.6;break;
+  case "release":reset();break;
+  case "answer":if(S.pick!=null)break;S.pick=+v;if(S.pick===QUIZ[S.qi].a)S.score++;applyShow(QUIZ[S.qi].show);break;
+  case "next":S.qi++;S.pick=null;S.qhess=false;S.malt=null;S.sel=null;break;
+  case "restart":S.qi=0;S.pick=null;S.score=0;break;
+ }
+ renderPanel();
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.tagName==="INPUT")return;onAct(el,e);});
+document.addEventListener("change",e=>{const el=e.target.closest("input[data-a]");if(el&&el.type==="checkbox")onAct(el,e);});
+document.addEventListener("input",e=>{const el=e.target.closest("input[data-a='cut']");if(el){S.cut=+el.value;const p=secCenter();const off=camera.position.clone().sub(controls.target);controls.target.copy(p);camera.position.copy(p.clone().add(off));}});
+renderPanel();
+window.__S=S;
 })();
 </script>
 </body>

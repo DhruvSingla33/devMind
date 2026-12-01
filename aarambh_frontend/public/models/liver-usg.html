@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liver ultrasound simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E3E8EB;--surface:#FFFFFF;--ink:#13202A;--muted:#55656F;--line:#C9D3D9;--chip:#D9E1E5;
+  --accent:#16876A;--accent-ink:#FFFFFF;--warn:#C0392B;--ok:#167A4C;--ok-bg:#DDF2E6;--bad-bg:#FBE5E2;
+  --console:#171C21;--console2:#232A31;--cline:#353F48;--cink:#DCE4E9;--cmuted:#8996A1;--cacc:#5BE0B3;--hi:#FFD23F;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1418;--surface:#172027;--ink:#E2E9EE;--muted:#93A2AD;--line:#29353F;--chip:#212C35;--accent:#4CC79E;--accent-ink:#04221A;--ok:#74D6A1;--ok-bg:#12301F;--bad-bg:#3A1C1A;--warn:#F08A7E;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0E1418;--surface:#172027;--ink:#E2E9EE;--muted:#93A2AD;--line:#29353F;--chip:#212C35;--accent:#4CC79E;--accent-ink:#04221A;--ok:#74D6A1;--ok-bg:#12301F;--bad-bg:#3A1C1A;--warn:#F08A7E;color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1{font-size:clamp(1.35rem,4.8vw,1.85rem);font-weight:700;margin:0}
+h2{font-size:1.06rem;font-weight:700;margin:0 0 .3rem}
+p{margin:.35rem 0}
+.wrap{max-width:1240px;margin:0 auto;padding:.9rem .8rem 2.5rem}
+header p{color:var(--muted);margin:.2rem 0 .8rem;max-width:46rem}
+.grid{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+/* console */
+.console{background:var(--console);border-radius:20px;padding:.55rem;color:var(--cink);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.status{display:flex;justify-content:space-between;align-items:center;gap:.4rem;white-space:nowrap;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:.86rem;padding:.1rem .35rem .45rem;color:var(--cmuted)}
+.status b{color:var(--cink);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:.3rem;color:var(--cacc);font-weight:700}
+.live i{width:8px;height:8px;border-radius:50%;background:#FF4D4D}
+@media (prefers-reduced-motion:no-preference){.live i{animation:blink 1s steps(2,start) infinite}}
+.live.frozen{color:#FFC857}.live.frozen i{background:#FFC857;animation:none}
+@keyframes blink{to{visibility:hidden}}
+.breath{display:inline-flex;align-items:center;gap:.3rem}
+.breath span{display:inline-block;width:34px;height:7px;border-radius:4px;background:var(--console2);overflow:hidden;position:relative}
+.breath span i{position:absolute;left:0;top:0;bottom:0;background:var(--cacc);border-radius:4px}
+.screen{position:relative;background:#000;border-radius:12px;overflow:hidden}
+#us{display:block;width:100%;height:auto}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:none;padding:.15rem .2rem;font:600 .62rem Barlow,sans-serif;color:#FFE9A8;white-space:nowrap;text-shadow:0 0 3px #000,0 0 2px #000,0 1px 2px #000;letter-spacing:.01em;border-radius:4px}
+.lb:hover{color:#fff}
+.lb.on{background:var(--hi);color:#1A1400;text-shadow:none;z-index:2}
+.tip{position:absolute;z-index:5;inset:auto .6rem .6rem .6rem;background:rgba(20,26,31,.96);border:1px solid var(--cline);border-radius:14px;padding:.75rem .85rem .8rem;color:var(--cink);box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:64%;overflow:auto;transform-origin:bottom center}
+@media (prefers-reduced-motion:no-preference){.tip{animation:pop .22s cubic-bezier(.2,1.3,.4,1)}}
+@keyframes pop{from{transform:translateY(10px) scale(.96);opacity:0}}
+.tip h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:.45rem}
+.tip h3 i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.tip .x{position:absolute;right:.45rem;top:.4rem;border:0;background:none;color:var(--cmuted);font-size:1.3rem;line-height:1;padding:.2rem .4rem}
+.tip dl{margin:.4rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.25rem .6rem;font-size:.9rem}
+.tip dt{color:var(--cacc);font-weight:600}
+.tip dd{margin:0}
+.tip .dz{background:rgba(255,210,63,.12);border-left:3px solid var(--hi);padding:.35rem .55rem;border-radius:6px;margin-top:.5rem;font-size:.9rem}
+@media (min-width:700px){.tip{inset:auto auto .7rem .7rem;width:min(360px,60%)}}
+.onscreen{display:flex;flex-wrap:wrap;gap:.3rem;padding:.45rem .3rem 0;align-items:center;font-size:.8rem;color:var(--cmuted)}
+.oc{border:1px solid var(--cline);background:var(--console2);color:var(--cink);border-radius:999px;padding:.18rem .55rem;font-size:.78rem;font-weight:600;display:inline-flex;align-items:center;gap:.3rem}
+.oc i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.oc[aria-pressed="true"]{background:var(--hi);color:#1A1400;border-color:var(--hi)}
+.presets{display:flex;gap:.35rem;flex-wrap:wrap;padding:.5rem .3rem .1rem}
+.cbtn{background:var(--console2);border:1px solid var(--cline);color:var(--cink);border-radius:9px;padding:.38rem .62rem;font-size:.84rem;font-weight:600}
+.cbtn[aria-pressed="true"]{background:var(--cacc);color:#062018;border-color:var(--cacc)}
+.knobs{display:grid;grid-template-columns:auto 1fr auto;gap:.15rem .6rem;align-items:center;padding:.4rem .35rem .1rem;font-size:.84rem;color:var(--cmuted)}
+.knobs label{font-weight:600;color:var(--cink)}
+.knobs output{font-family:"Barlow Condensed",sans-serif;color:var(--cink);min-width:3.6rem;text-align:right}
+.knobs input{width:100%;accent-color:var(--cacc)}
+.ctoggles{display:flex;flex-wrap:wrap;gap:.35rem;padding:.45rem .3rem .15rem}
+/* tour */
+.tour{background:linear-gradient(135deg,#0F6B55,#16876A);color:#fff;border-radius:14px;padding:.8rem .95rem;margin-top:.7rem}
+.tour h2{color:#fff}
+.tour p{color:#E8FFF6}
+.tour .step{font-family:"Barlow Condensed",sans-serif;font-weight:600;opacity:.85}
+.tour .row button{border:0;border-radius:9px;padding:.5rem .9rem;font-weight:700}
+.tour .nx{background:#fff;color:#0F6B55}.tour .bk{background:rgba(255,255,255,.18);color:#fff}
+.dots{display:flex;gap:4px;margin-top:.5rem}.dots i{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}.dots i.on{background:#fff}
+/* panel */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem .95rem;margin-top:.75rem}
+.card:first-child{margin-top:0}
+.small{font-size:.88rem;color:var(--muted)}
+.dgroup{margin-top:.55rem}
+.dgroup h3{font-size:.86rem;color:var(--muted);font-weight:600;margin:.2rem 0 .35rem}
+.dlist{display:flex;flex-wrap:wrap;gap:.35rem}
+.dz{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .8rem;font-weight:600;font-size:.9rem}
+.dz[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feat{margin:.4rem 0 0;padding-left:1.15rem}.feat li{margin-bottom:.3rem}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:.6rem 1rem;font-weight:700}
+.ghost{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:.55rem .9rem;font-weight:700}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:.6rem .8rem;margin-top:.4rem;font-weight:600}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.wrong{border-color:var(--warn);background:var(--bad-bg)}
+.result{border-radius:10px;padding:.55rem .75rem;margin-top:.5rem;font-weight:700}
+.result.ok{background:var(--ok-bg);color:var(--ok)}.result.no{background:var(--bad-bg);color:var(--warn)}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.55rem}
+.dz.locked{opacity:.7;border-style:dashed}
+.pro-tag{font-size:.72rem;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:.05rem .4rem;margin-left:.25rem}
+.free-tag{font-size:.72rem;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:999px;padding:.05rem .4rem;margin-left:.25rem}
+.pro-banner{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:.8rem .95rem;margin-top:.75rem;background:linear-gradient(120deg,#F2A900,#E0564B);color:#fff}
+.pro-banner b{display:block;font-size:1.05rem}.pro-banner span{font-size:.86rem}
+.pro-on{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:.6rem .9rem;font-weight:700;margin-top:.75rem}
+.pw-bg{position:fixed;inset:0;z-index:50;background:rgba(5,10,14,.6);display:flex;align-items:flex-end;justify-content:center}
+.pw{background:var(--surface);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:1.1rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+@media (min-width:700px){.pw-bg{align-items:center}.pw{border-radius:20px}}
+.pw ul{padding-left:1.1rem;margin:.5rem 0}.pw li{margin-bottom:.25rem}
+.pw-note{background:var(--chip);border-radius:10px;padding:.5rem .7rem;font-size:.88rem}
+.pw-row{display:flex;gap:.4rem;margin-top:.35rem}
+#procode{flex:1;min-width:0;font:inherit;font-size:16px;padding:.6rem .75rem;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-transform:uppercase}
+.pw-msg{color:var(--warn);font-weight:700}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}
+.map figure{margin:0;background:var(--chip);border-radius:12px;padding:.35rem}
+.map svg{display:block;width:100%;height:auto}
+.map figcaption{font-size:.78rem;color:var(--muted);text-align:center;margin-top:.15rem}
+.how{display:grid;grid-template-columns:auto 1fr;gap:.35rem .6rem;font-size:.9rem;margin-top:.3rem}
+.how b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Liver ultrasound simulator</h1>
+ <p>A live scan of the right upper abdomen. Tap any label to learn what it is, switch on the colour map to see each organ, or take the guided tour.</p>
+</header>
+<div class="grid">
+ <section class="left">
+  <div class="console">
+   <div class="status"><span class="live" id="live"><i></i><span>LIVE</span></span><span><b>3.5</b> MHz</span><span>D <b id="sD">16</b></span><span>G <b id="sG">55</b></span><span class="breath" title="Breathing">Breath <span><i id="bfill"></i></span></span><span id="sV">Transverse</span></div>
+   <div class="screen" id="screen"><canvas id="us" aria-label="Live ultrasound image"></canvas><div class="lbls" id="lbls"></div><div id="tipwrap"></div></div>
+   <div class="onscreen" id="onscreen"></div>
+   <div class="presets" id="presets"></div>
+   <div class="knobs">
+    <label for="sweep">Sweep</label><input id="sweep" type="range" min="-20" max="55" step="1"><output id="sweepo"></output>
+    <label for="slide">Slide</label><input id="slide" type="range" min="-7" max="1" step="0.1"><output id="slideo"></output>
+    <label for="depth">Depth</label><input id="depth" type="range" min="10" max="20" step="1"><output id="deptho"></output>
+    <label for="gain">Gain</label><input id="gain" type="range" min="25" max="85" step="1"><output id="gaino"></output>
+   </div>
+   <div class="ctoggles">
+    <button class="cbtn" data-t="trans">Transverse</button>
+    <button class="cbtn" data-t="long">Longitudinal</button>
+    <button class="cbtn" data-t="cmap">Colour map</button>
+    <button class="cbtn" data-t="doppler">Colour Doppler</button>
+    <button class="cbtn" data-t="labels">Labels</button>
+    <button class="cbtn" data-t="breath">Breathing</button>
+    <button class="cbtn" data-t="freeze">Freeze</button>
+   </div>
+  </div>
+  <div id="tourbox"></div>
+  <div class="card">
+   <h2>Where is the probe?</h2>
+   <div class="map"><figure><svg id="front" viewBox="0 0 160 170" aria-label="Front view of the body with the probe"></svg><figcaption>Front view: probe position</figcaption></figure>
+   <figure><svg id="side" viewBox="0 0 160 170" aria-label="Side view showing beam angle"></svg><figcaption>Side view: beam direction</figcaption></figure></div>
+  </div>
+ </section>
+ <section id="panel"></section>
+</div>
+</div>
+<script>
+(function(){
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const v3=(x,y,z)=>({x,y,z});
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const norm=a=>{const l=Math.hypot(a.x,a.y,a.z)||1;return v3(a.x/l,a.y/l,a.z/l);};
+const cross=(a,b)=>v3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+function segD2(p,a,b){const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2];let t=((p.x-a[0])*bx+(p.y-a[1])*by+(p.z-a[2])*bz)/(bx*bx+by*by+bz*bz);t=t<0?0:t>1?1:t;const dx=p.x-a[0]-t*bx,dy=p.y-a[1]-t*by,dz=p.z-a[2]-t*bz;return dx*dx+dy*dy+dz*dz;}
+const ell=(p,c,r)=>{const a=(p.x-c[0])/r[0],b=(p.y-c[1])/r[1],d=(p.z-c[2])/r[2];return a*a+b*b+d*d;};
+/* ============ anatomy (cm). x: patient left +, y: cranial +, z: depth from skin ============ */
+const LIVR={c:[-5,3,8],r:[7,7.5,6]},LIVL={c:[2,4,5.5],r:[5,4.5,3]};
+const GB={c:[-3.2,-2.5,5.2],r:[1.6,3.6,1.5]};
+const KID={c:[-7,-4,11],r:[2.8,5.5,2.4]};
+const IVC={a:[0.3,-7,9],b:[0.3,8,8.8],r:1.05},AO={a:[2.3,-10,10.4],b:[2.3,7,10.4],r:.9};
+const SPINE={c:[1.4,0,13.4],r:1.9};
+// vessels: [name, a, b, radius, kind, flow speed]
+const VES=[
+ ["pv","Portal vein",[1,-1.5,6.8],[-1,1.8,7.3],.68,"pv",.55],
+ ["pv","Right portal vein",[-1,1.8,7.3],[-5,2.6,7.8],.55,"pv",.5],
+ ["pv","Right anterior portal branch",[-5,2.6,7.8],[-6.2,4.6,5.4],.36,"pv",.4],
+ ["pv","Right posterior portal branch",[-5,2.6,7.8],[-8.2,1.5,9.8],.38,"pv",.4],
+ ["pv","Left portal vein",[-1,1.8,7.3],[2.2,3.6,5],.42,"pv",.4],
+ ["rhv","Right hepatic vein",[-9.5,6.2,7],[0.3,7,8.1],.46,"hv",.4],
+ ["mhv","Middle hepatic vein",[-4.5,4,4.8],[0.2,7,8],.42,"hv",.38],
+ ["lhv","Left hepatic vein",[3.5,5.2,6],[0.5,7,8],.38,"hv",.35]
+];
+const DUCTS=[[-1.2,1.0,6.4],[-5,1.8,6.9],[-6.1,3.8,4.6],[-8,0.8,8.9],[1.9,2.9,4.2]];
+const DUCTSEG=[[0,1],[1,2],[1,3],[0,4]];
+const CBD={a:[-1.2,1.0,6.4],b:[0.4,-4.5,6.6]};
+function stonesOf(){const c=GB.c;return [[c[0]-.35,c[1]-.5,c[2]+.95,.42],[c[0]+.4,c[1]+.05,c[2]+1.0,.38],[c[0]-.05,c[1]+.55,c[2]+1.02,.34]];}
+
+
+/* ============ diseases ============ */
+const DIS=[
+ {id:"normal",g:"Normal",n:"Normal liver",f:["Homogeneous, fine echotexture, slightly brighter than the right kidney cortex","Smooth capsule and sharp, bright diaphragm","Portal veins have bright walls; hepatic veins don’t","Portal flow is towards the liver (hepatopetal) on Doppler"],m:{}},
+ {id:"fatty",g:"Diffuse",n:"Fatty liver (grade 2)",f:["Bright liver: much brighter than the kidney cortex","Beam attenuates, so the deep liver and diaphragm look faint","Portal vein walls are blurred out","Common with obesity, diabetes, alcohol"],m:{fat:1}},
+ {id:"cirrhosis",g:"Diffuse",n:"Cirrhosis with portal hypertension",f:["Nodular liver surface, best seen against ascites","Coarse, heterogeneous echotexture","Shrunken right lobe, enlarged left and caudate lobes","Ascites around the liver","Portal flow reversed away from the liver (hepatofugal): blue on Doppler"],m:{cirr:1,asc:.7,pvRev:1}},
+ {id:"ascites",g:"Diffuse",n:"Ascites",f:["Black (anechoic) fluid around the liver","Fluid in Morison’s pouch between liver and right kidney: the first place to look","Liver floats away from the abdominal wall"],m:{asc:1}},
+ {id:"obstructive",g:"Diffuse",n:"Obstructive jaundice",f:["Dilated intrahepatic bile ducts running beside portal branches (double-barrel or ‘too many tubes’)","Ducts show no colour flow on Doppler; vessels do","Dilated common bile duct (over 6 mm)","Look downstream for a stone or a mass at the pancreatic head"],m:{ducts:1}},
+ {id:"cyst",g:"Focal",n:"Simple hepatic cyst",f:["Round, black (anechoic) lesion","Thin, smooth, imperceptible wall","Bright posterior acoustic enhancement behind it","No internal echoes or flow"],m:{les:[{t:"cyst",c:[-5.5,2.4,7],r:1.6}]}},
+ {id:"haemangioma",g:"Focal",n:"Haemangioma",f:["Well-defined, uniformly bright (hyperechoic) round lesion","Usually under 3 cm, often near a hepatic vein","Mild posterior enhancement possible","The commonest benign liver tumour"],m:{les:[{t:"hem",c:[-6.2,1.6,9.3],r:1.2}]}},
+ {id:"abscess",g:"Focal",n:"Amoebic liver abscess",f:["Round hypoechoic lesion with fine low-level internal echoes","Ill-defined, thick wall","Posterior enhancement (fluid inside)","Usually single, in the right lobe near the capsule"],m:{les:[{t:"abs",c:[-6.3,2.6,6.6],r:2.3}]}},
+ {id:"hydatid",g:"Focal",n:"Hydatid cyst",f:["Cyst with a thick double-layered wall","Daughter cysts inside (‘cyst within a cyst’, honeycomb)","Detached membranes float as a ‘water-lily’ sign in complicated cysts","Don’t aspirate blindly: anaphylaxis risk"],m:{les:[{t:"hyd",c:[-5.8,2.4,7.6],r:2.6}]}},
+ {id:"hcc",g:"Focal",n:"Hepatocellular carcinoma",f:["Mass in a cirrhotic liver","Mixed (heterogeneous) echotexture, ‘mosaic’ pattern","Thin dark halo (capsule) around it","Look for portal vein invasion (tumour thrombus)"],m:{cirr:1,asc:.3,les:[{t:"hcc",c:[-6,2,8.3],r:2.2}]}},
+ {id:"mets",g:"Focal",n:"Liver metastases",f:["Multiple lesions of different sizes","Target or ‘bull’s-eye’ look: bright centre with a dark rim","Common primaries: colon, breast, lung, stomach, pancreas"],m:{les:[{t:"met",c:[-6,1.6,6.8],r:1.1},{t:"met",c:[-3.4,3.8,8.6],r:.9},{t:"met",c:[-7.6,3.6,10],r:1.3},{t:"met",c:[-2.2,1.2,5.3],r:.8},{t:"met",c:[-5,4.8,5.4],r:1.0}]}},
+ {id:"stones",g:"Gallbladder",n:"Gallstones",f:["Bright echoes in the dependent part of the gallbladder","Clean black acoustic shadow behind each stone","Stones roll when the patient changes position","Gallbladder wall is normal (under 3 mm)"],m:{stones:1}},
+ {id:"chole",g:"Gallbladder",n:"Acute cholecystitis",f:["Gallstones with shadowing","Thickened, layered gallbladder wall (over 3 mm)","Pericholecystic fluid","Sonographic Murphy’s sign: tender when you press with the probe"],m:{stones:1,gbwall:1,pcf:1}}
+];
+const DMAP=Object.fromEntries(DIS.map(d=>[d.id,d]));
+
+
+const S={dis:"normal",view:"trans",sweep:22,slide:-3.5,depth:16,gain:55,breath:true,doppler:false,labels:true,cmap:true,freeze:false,t:0,frame:0,mode:"learn",quiz:null,sel:null,tour:-1};
+/* ============ tissue classification ============ */
+let M={},LES=[];
+function setDisease(id){S.dis=id;M=DMAP[id].m;LES=(M.les||[]).map(l=>Object.assign({},l));}
+setDisease("normal");
+function noise3(x,y,z){return Math.sin(x*3.1+Math.sin(y*1.7)*1.3)*Math.sin(y*2.7+z*1.3)*Math.sin(z*2.3+x*1.1);}
+function inLiver(p){
+ const rs=M.cirr?.88:1,ls=M.cirr?1.12:1;
+ const eR=ell(p,LIVR.c,[LIVR.r[0]*rs,LIVR.r[1]*rs,LIVR.r[2]*rs]),eL=ell(p,LIVL.c,[LIVL.r[0]*ls,LIVL.r[1]*ls,LIVL.r[2]*ls]);
+ const lim=M.cirr?1+.06*Math.sin(p.x*3.3+p.z*1.1)*Math.sin(p.y*3.1)+.03*Math.sin(p.z*4.7):1;
+ return {in:eR<lim||eL<lim,eR,eL};
+}
+// returns [id, reflectivity, attenuation/cm, kind, extra]
+// kind: 0 tissue, 1 fluid, 2 shadowing (bone/stone), 3 gas, 4 lung
+function classify(p,P){
+ // abdominal wall (does not move with breathing)
+ if(P.z<.13)return ["skin",1.1,.2,0];
+ if(P.z<1.0)return ["fat",.32+.35*(Math.abs(Math.sin(P.x*5.1+P.z*17+Math.sin(P.x*1.7)*2))>.95?1:0),.12,0];
+ if(P.z<1.75)return ["muscle",.28+.3*(Math.abs(Math.sin(P.z*24+P.x*.6))>.92?1:0),.12,0];
+ if(P.z<1.9)return ["peritoneum",.95,.12,0];
+ // spine
+ if(ell(p,SPINE.c,[SPINE.r,8,SPINE.r])<1)return ["spine",1.6,0,2];
+ // great vessels
+ if(segD2(p,AO.a,AO.b)<AO.r*AO.r)return ["aorta",.02,.01,1,{v:"ao",dist:Math.sqrt(segD2(p,AO.a,AO.b))/AO.r}];
+ if(segD2(p,IVC.a,IVC.b)<IVC.r*IVC.r)return ["ivc",.03,.01,1,{v:"ivc",dist:Math.sqrt(segD2(p,IVC.a,IVC.b))/IVC.r}];
+ // kidney
+ const ek=ell(p,KID.c,KID.r);
+ if(ek<1){if(ell(p,KID.c,[KID.r[0]*.45,KID.r[1]*.55,KID.r[2]*.45])<1)return ["kidsinus",.95,.13,0];return ["kidney",.36,.11,0];}
+ // gallbladder
+ const eg=ell(p,GB.c,GB.r);
+ if(M.stones){for(const s of stonesOf()){const dx=p.x-s[0],dy=p.y-s[1],dz=p.z-s[2];if(dx*dx+dy*dy+dz*dz<s[3]*s[3])return ["stone",1.7,0,2];}}
+ const wallT=M.gbwall?.5:.13;
+ const egIn=ell(p,GB.c,[GB.r[0]-wallT,GB.r[1]-wallT,GB.r[2]-wallT]);
+ if(egIn<1)return ["gb",.02,.008,1];
+ if(eg<1){if(M.gbwall){const k=Math.sqrt(eg);return ["gbwall",((k*14)%1)<.5?.25:.85,.12,0];}return ["gbwall",.95,.12,0];}
+ if(M.pcf&&eg<1.35&&eg>=1&&p.z>GB.c[2]-.4)return ["fluid",.02,.008,1];
+ // liver
+ const L=inLiver(p);
+ if(L.in){
+  // lesions
+  for(const l of LES){const dx=p.x-l.c[0],dy=p.y-l.c[1],dz=p.z-l.c[2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)/l.r;
+   if(d<1){
+    if(l.t==="cyst")return d>.94?["lesion",.9,.08,0,l]:["lesion",.015,.006,1,l];
+    if(l.t==="hem")return ["lesion",1.15+.15*Math.sin(dx*9)*Math.sin(dz*9),.09,0,l];
+    if(l.t==="abs")return d>.84?["lesion",.55+.25*Math.sin(dx*6+dz*5),.1,0,l]:["lesion",.14+.08*Math.sin(dx*7+dy*5+dz*6),.02,1,l];
+    if(l.t==="hyd"){if(d>.9)return ["lesion",(d>.95?1.1:.35),.08,0,l];
+     const dc=[[.35,.25,.2,.34],[-.4,.1,.3,.3],[.05,-.42,.15,.28],[-.1,.38,-.35,.27],[.42,-.25,-.2,.25],[-.35,-.35,-.25,.24]];
+     for(const q of dc){const ex=dx/l.r-q[0],ey=dy/l.r-q[1],ez=dz/l.r-q[2],dd=Math.sqrt(ex*ex+ey*ey+ez*ez)/q[3];if(dd<1)return dd>.86?["lesion",.95,.05,0,l]:["lesion",.02,.006,1,l];}
+     return ["lesion",.28+.12*Math.sin(dx*8)*Math.sin(dz*8),.03,0,l];}
+    if(l.t==="hcc"){if(d>.9)return ["lesion",.12,.11,0,l];const mos=noise3(dx*2.2,dy*2.2,dz*2.2);return ["lesion",mos>.1?.95:mos<-.25?.28:.6,.12,0,l];}
+    if(l.t==="met"){if(d>.68)return ["lesion",.14,.1,0,l];return ["lesion",d<.38?1.15:.75,.11,0,l];}
+   }}
+  // vessels
+  for(const v of VES){const d2=segD2(p,v[2],v[3]);const r=v[4]*(v[0]==="pv"&&M.cirr?1.25:1);
+   if(d2<r*r){return [v[0],.02,.01,1,{v:v[5],ves:v,dist:Math.sqrt(d2)/r}];}
+   if(v[5]==="pv"&&d2<(r+.14)*(r+.14))return ["pvwall",M.fat?.75:1.05,.12,0];}
+  if(M.ducts){for(const [i,j] of DUCTSEG){if(segD2(p,DUCTS[i],DUCTS[j])<.13)return ["duct",.02,.01,1];}}
+  if(M.ducts&&segD2(p,CBD.a,CBD.b)<.42*.42)return ["cbd",.02,.01,1];
+  let refl=M.fat?1.0:.56;
+  if(M.cirr)refl*=.78+.45*(noise3(p.x*1.6,p.y*1.6,p.z*1.6)*.5+.5);
+  const capsule=Math.min(Math.abs(Math.sqrt(L.eR)-1),Math.abs(Math.sqrt(L.eL)-1))<.012;
+  return [capsule?"capsule":"liver",capsule?1.0:refl,M.fat?.36:.11,0];
+ }
+ if(M.ducts&&segD2(p,CBD.a,CBD.b)<.42*.42)return ["cbd",.02,.01,1];
+ // ascites
+ if(M.asc){const k=1+.14*M.asc;const eRx=ell(p,LIVR.c,[LIVR.r[0]*k,LIVR.r[1]*k,LIVR.r[2]*k]),eLx=ell(p,LIVL.c,[LIVL.r[0]*k,LIVL.r[1]*k,LIVL.r[2]*k]);
+  if(eRx<1||eLx<1||(ek<1.35&&p.y>KID.c[1]-1&&ell(p,LIVR.c,[LIVR.r[0]*1.25,LIVR.r[1]*1.25,LIVR.r[2]*1.25])<1))return ["ascites",.015,.006,1];}
+ // diaphragm and lung (above the liver dome)
+ const sr=Math.sqrt(L.eR);
+ if(p.y>LIVR.c[1]+1.5&&L.eL>=1&&p.x<0.5){if(sr<1.07)return ["diaphragm",1.15,.25,0];if(p.y>LIVR.c[1]+2.5&&p.z>3)return ["lung",.32,0,4];}
+ // bowel gas inferiorly
+ if(p.y<-3.6&&p.z<6.5&&p.x>-6.5)return ["bowel",1.5,0,3];
+ return ["soft",.3+.25*(Math.abs(Math.sin(p.x*3.3+p.z*7.1+Math.sin(p.y*2)))>.93?1:0),.11,0];
+}
+
+
+/* ============ structure groups ============ */
+const G=[
+ ["wall","Abdominal wall",[205,170,140]],["liver","Liver",[226,132,70]],["pv","Portal vein",[235,70,70]],["hv","Hepatic veins",[80,125,255]],
+ ["ivc","IVC",[60,100,235]],["aorta","Aorta",[255,40,40]],["gb","Gallbladder",[60,200,95]],["stone","Gallstone",[255,232,90]],
+ ["kidney","Right kidney",[175,95,220]],["spine","Spine",[235,235,235]],["diaphragm","Diaphragm",[255,140,200]],["lung","Lung (air)",[140,200,255]],
+ ["bowel","Bowel gas",[190,190,120]],["fluid","Free fluid",[40,210,230]],["duct","Bile duct",[120,230,120]],["lesion","Lesion",[255,140,0]],["soft","Soft tissue",[150,150,150]]];
+const GI=Object.fromEntries(G.map((g,i)=>[g[0],i]));
+const ID2G={skin:"wall",fat:"wall",muscle:"wall",peritoneum:"wall",liver:"liver",capsule:"liver",pv:"pv",pvwall:"pv",rhv:"hv",mhv:"hv",lhv:"hv",ivc:"ivc",aorta:"aorta",gb:"gb",gbwall:"gb",stone:"stone",kidney:"kidney",kidsinus:"kidney",spine:"spine",diaphragm:"diaphragm",lung:"lung",bowel:"bowel",ascites:"fluid",fluid:"fluid",duct:"duct",cbd:"duct",lesion:"lesion",soft:"soft"};
+const INFO={
+ wall:{w:"Skin, fat and muscle right under the probe.",n:"Bright skin line, dark fat, striped muscle and a bright peritoneal line.",f:"Always at the top of the image."},
+ liver:{w:"The biggest solid organ, under the right ribs. It filters blood, makes bile and stores energy.",n:"Fine, even grey grain, a little brighter than the kidney. Smooth outline.",f:"Fills most of the screen in the Portal vein view."},
+ pv:{w:"Carries blood from the gut and spleen into the liver.",n:"Black tube with bright walls. Flow goes into the liver (red on Doppler). Main trunk under 13 mm.",f:"Portal vein view: the long black tube in the middle."},
+ hv:{w:"Three veins (right, middle, left) draining the liver into the IVC.",n:"Black tubes without bright walls, fanning into the IVC just below the heart.",f:"Hepatic veins view: angle the beam up under the ribs."},
+ ivc:{w:"The large vein carrying blood from the lower body to the heart.",n:"Big black tube behind the liver; it narrows when the patient sniffs.",f:"Aorta and IVC view, on the patient’s right of the aorta."},
+ aorta:{w:"The main artery leaving the heart.",n:"Round, black, pulsating, in front of the spine; under 3 cm wide.",f:"Aorta and IVC view."},
+ gb:{w:"A small bag under the liver that stores bile.",n:"Black, pear-shaped, with a thin wall under 3 mm after fasting.",f:"Gallbladder view."},
+ stone:{w:"A gallstone inside the gallbladder.",n:"Bright with a clean black shadow behind; rolls when the patient moves.",f:"Bottom (dependent) part of the gallbladder."},
+ kidney:{w:"The right kidney, behind the liver.",n:"Grey cortex slightly darker than the liver, bright centre (sinus fat).",f:"Morison’s pouch view. Comparing liver with kidney brightness is how you judge fatty liver."},
+ spine:{w:"A vertebral body.",n:"Bright curved surface with a black shadow: sound can’t pass through bone.",f:"Deep in the midline."},
+ diaphragm:{w:"The dome-shaped breathing muscle between chest and abdomen.",n:"Bright curved line above the liver that moves with breathing.",f:"Hepatic veins view, at the bottom of the image."},
+ lung:{w:"Air-filled lung above the diaphragm.",n:"Air reflects all the sound, so you only see echoes bouncing back and forth (reverberation).",f:"Beyond the diaphragm."},
+ bowel:{w:"Gas inside the intestine.",n:"Bright line with a dirty grey shadow; it hides what’s behind.",f:"Below the liver when you angle the beam down."},
+ fluid:{w:"Fluid where it shouldn’t be.",n:"Normally absent. Fluid is black (anechoic).",f:"Check Morison’s pouch first: it’s the lowest space when lying flat."},
+ duct:{w:"Bile ducts carrying bile from the liver to the gut.",n:"Inside the liver they’re too small to see. The common bile duct is under 6 mm.",f:"Next to portal vein branches."},
+ lesion:{w:"A focal abnormality inside the liver.",n:"There shouldn’t be any.",f:"Sweep slowly through the liver."},
+ soft:{w:"Fat and connective tissue between organs.",n:"Mid-grey with some brighter strands.",f:""}
+};
+const DN={
+ fatty:{liver:"Much brighter than normal, and the image fades deeper down: fat droplets scatter and soak up sound.",kidney:"Looks dark next to the bright liver. A big liver-to-kidney contrast is the key sign of fatty liver.",pv:"Its bright walls are washed out by the bright liver.",diaphragm:"Faint, because the fatty liver has absorbed much of the sound."},
+ cirrhosis:{liver:"Coarse, patchy texture with a bumpy surface. The right lobe is shrunken from scarring.",pv:"Wider than normal and flowing the wrong way (blue on Doppler) because of portal hypertension.",fluid:"Ascites from portal hypertension and low albumin."},
+ ascites:{fluid:"Free fluid in the abdomen. In Morison’s pouch, between liver and kidney, it’s the earliest place to spot it."},
+ obstructive:{duct:"Dilated bile ducts beside the portal branches (‘double-barrel’). They stay black on Doppler, unlike vessels.",liver:"Normal texture but full of extra tubes."},
+ cyst:{lesion:"Simple cyst: black, thin smooth wall, bright band behind it (posterior enhancement). Benign."},
+ haemangioma:{lesion:"Haemangioma: bright, sharply defined. The commonest benign liver tumour."},
+ abscess:{lesion:"Amoebic abscess: dark with fine internal echoes and a thick wall. Expect fever and a tender liver. Treat with metronidazole."},
+ hydatid:{lesion:"Hydatid cyst: small daughter cysts inside a thick-walled cyst (Echinococcus). Never needle it blindly: risk of anaphylaxis."},
+ hcc:{lesion:"Hepatocellular carcinoma: mixed ‘mosaic’ mass with a dark halo in a cirrhotic liver. Next: AFP and contrast CT or MRI.",liver:"Cirrhotic background: coarse and nodular."},
+ mets:{lesion:"Metastasis: target lesion with a bright centre and dark rim. Several lesions mean spread from a primary cancer elsewhere."},
+ stones:{stone:"Gallstone: bright with a clean shadow.",gb:"Contains stones; the wall is thin and normal."},
+ chole:{gb:"Thick, layered wall over 3 mm, with stones and fluid around it: acute cholecystitis.",stone:"Gallstones are the usual cause of cholecystitis.",fluid:"Pericholecystic fluid from inflammation."}
+};
+const LESN={cyst:"Simple cyst",hem:"Haemangioma",abs:"Amoebic abscess",hyd:"Hydatid cyst",hcc:"Hepatocellular carcinoma",met:"Metastasis"};
+
+/* ============ beam ============ */
+const NA=150,NS=300,HALF=32*Math.PI/180,R0=2.2;
+const gray=new Float32Array(NA*NS),col=new Uint8Array(NA*NS*3),cflag=new Uint8Array(NA*NS),gid=new Uint8Array(NA*NS);
+function frameAxes(){
+ const th=S.sweep*Math.PI/180;let d,L;
+ if(S.view==="trans"){d=norm(v3(0,Math.sin(th),Math.cos(th)));const x=v3(1,0,0);L=norm(v3(x.x-d.x*dot(d,x),x.y-d.y*dot(d,x),x.z-d.z*dot(d,x)));}
+ else{const ml=-10*Math.PI/180;d=norm(v3(Math.sin(ml)*Math.cos(th),Math.sin(th),Math.cos(ml)*Math.cos(th)));const y=v3(0,-1,0);L=norm(v3(y.x-d.x*dot(d,y),y.y-d.y*dot(d,y),y.z-d.z*dot(d,y)));}
+ return {d,L,N:cross(d,L),O:v3(S.slide,-1,0)};
+}
+function hash3(a,b,c){const h=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return h-Math.floor(h);}
+function breathShift(){if(!S.breath)return 0;return .75*Math.sin(S.t*2*Math.PI/4.6);}
+const ANCH=G.map(()=>({n:0,a:0,k:0}));
+function render(){
+ const A=frameAxes(),dr=S.depth/NS,sh=breathShift(),gainK=Math.pow(10,(S.gain-55)/35);
+ const pulse=Math.pow(Math.max(0,Math.sin(S.t*2*Math.PI*1.2)),3),hvPh=Math.sin(S.t*2*Math.PI*1.2),fr=S.frame;
+ ANCH.forEach(o=>{o.n=0;o.a=0;o.k=0;});
+ for(let a=0;a<NA;a++){
+  const ph=-HALF+2*HALF*a/(NA-1),c=Math.cos(ph),s=Math.sin(ph);
+  const dir=v3(A.d.x*c+A.L.x*s,A.d.y*c+A.L.y*s,A.d.z*c+A.L.z*s);
+  let I=1,prev="",lungRev=0,gasDepth=-1;
+  for(let k=0;k<NS;k++){
+   const r=(k+.5)*dr;const P=v3(A.O.x+dir.x*r,A.O.y+dir.y*r,A.O.z+dir.z*r),p=v3(P.x,P.y+sh,P.z);
+   const C=classify(p,P),id=C[0],gi=GI[ID2G[id]||"soft"];
+   gid[a*NS+k]=gi;const an=ANCH[gi];an.n++;an.a+=a;an.k+=k;
+   const sp=Math.sqrt(-2*Math.log(hash3(Math.floor(p.x*9),Math.floor(p.y*9),Math.floor(p.z*12))+1e-6))/1.25*(.88+.24*hash3(a,k,fr));
+   let e;
+   if(C[3]===4){e=.5*Math.exp(-lungRev*.06)*(.6+.8*hash3(a*.3|0,k,fr%3))*sp;lungRev++;I=Math.max(I*.94,.02);}
+   else if(C[3]===3){if(gasDepth<0)gasDepth=k;const kk=k-gasDepth;e=(kk<3?1.6:.22*(1+Math.sin(kk*1.4)*.5)*Math.exp(-kk*.02))*sp;I=.15;}
+   else e=C[1]*sp*I;
+   if(id!==prev&&prev!==""){const bnd=(C[3]===1||prev==="gb"||prev==="ascites"||prev==="lesion")?.35:(/hv$/.test(id)||/hv$/.test(prev))?.05:.12;e+=bnd*I;}
+   if(C[3]===2){if(prev!==id)e=1.7*I;I*=.04;}
+   e*=gainK*.62*Math.exp(.105*r)*(1-.15*Math.max(0,1-r/3));
+   if(C[3]!==2&&C[3]!==3&&C[3]!==4)I*=Math.exp(-C[2]*dr);
+   gray[a*NS+k]=e;cflag[a*NS+k]=0;
+   if(S.doppler&&C[4]&&C[4].v&&Math.abs(ph)<.26&&r>3&&r<13.5){
+    const X=C[4];let vel;
+    if(X.v==="ao")vel=1.5*pulse+.1;else if(X.v==="ivc")vel=-.35*(.6+.4*hvPh);
+    else{const ve=X.ves;const fd=norm(v3(ve[3][0]-ve[2][0],ve[3][1]-ve[2][1],ve[3][2]-ve[2][2]));const geo=.35+.65*Math.abs(dot(fd,dir));vel=X.v==="hv"?-ve[6]*geo*(.75+.45*hvPh)*1.4:ve[6]*geo*1.5*(M.pvRev?-1:1);}
+    const prof=Math.max(0,1-X.dist*X.dist);let vv=vel*prof*1.6;if(vv>1)vv-=2;if(vv<-1)vv+=2;
+    if(Math.abs(vv)>.06){cflag[a*NS+k]=1;const m=Math.min(1,Math.abs(vv)),o=(a*NS+k)*3;
+     if(vv>0){col[o]=150+105*m;col[o+1]=40+190*m*m;col[o+2]=20;}else{col[o]=20;col[o+1]=60+170*m*m;col[o+2]=170+85*m;}}}
+   prev=id;}}
+ // label anchors: sample of the group nearest its centroid
+ ANCH.forEach((o,gi)=>{if(!o.n)return;const ca=o.a/o.n,ck=o.k/o.n;let best=1e9,ba=0,bk=0;
+  for(let a=0;a<NA;a+=2)for(let k=0;k<NS;k+=3){if(gid[a*NS+k]!==gi)continue;const d=(a-ca)*(a-ca)*4+(k-ck)*(k-ck);if(d<best){best=d;ba=a;bk=k;}}o.ba=ba;o.bk=bk;});
+}
+/* ============ scan conversion ============ */
+const cv=document.getElementById("us"),ctx=cv.getContext("2d");
+const OW=440,OH=400,off=document.createElement("canvas");off.width=OW;off.height=OH;const octx=off.getContext("2d"),img=octx.createImageData(OW,OH);
+let LUT=null,lutDepth=-1,SC=1;
+function buildLUT(){const tot=S.depth+R0;SC=(OH-6)/tot;LUT=new Float32Array(OW*OH*2);
+ for(let y=0;y<OH;y++)for(let x=0;x<OW;x++){const X=(x-OW/2)/SC,Y=y/SC+R0;const rr=Math.hypot(X,Y)-R0,ph=Math.atan2(X,Y);const i=(y*OW+x)*2;
+  if(rr<0||rr>S.depth||Math.abs(ph)>HALF){LUT[i]=-1;continue;}LUT[i]=(ph+HALF)/(2*HALF)*(NA-1);LUT[i+1]=rr/S.depth*NS-.5;}lutDepth=S.depth;}
+function scanConvert(){if(lutDepth!==S.depth)buildLUT();const D=img.data;const sel=S.sel!=null?GI[S.sel]:-1;const pul=.35+.2*Math.sin(S.t*6);
+ for(let p=0,q=0;p<OW*OH;p++,q+=2){const o=p*4;const af=LUT[q];if(af<0){D[o]=D[o+1]=D[o+2]=0;D[o+3]=255;continue;}
+  const a0=af|0,a1=Math.min(NA-1,a0+1),t=af-a0,k=Math.max(0,Math.min(NS-1,Math.round(LUT[q+1])));const i0=a0*NS+k,i1=a1*NS+k;
+  if(cflag[i0]||cflag[i1]){const j=(cflag[i0]?i0:i1)*3;D[o]=col[j];D[o+1]=col[j+1];D[o+2]=col[j+2];D[o+3]=255;continue;}
+  let v=gray[i0]*(1-t)+gray[i1]*t;v=255*Math.pow(Math.max(0,Math.min(1,v)),.72);let r=v,g=v,b=v;
+  const gi=gid[t<.5?i0:i1];
+  if(S.cmap&&gi!==GI.soft){const c=G[gi][2];const al=gi===GI.wall?.18:.42;r=r*(1-al)+c[0]*al*(.45+v/400);g=g*(1-al)+c[1]*al*(.45+v/400);b=b*(1-al)+c[2]*al*(.45+v/400);}
+  if(gi===sel){r=r*(1-pul)+255*pul;g=g*(1-pul)+210*pul;b=b*(1-pul)+63*pul*.4;}
+  D[o]=r;D[o+1]=g;D[o+2]=b;D[o+3]=255;}
+ octx.putImageData(img,0,0);}
+const polarToPx=(r,ph)=>[OW/2+(r+R0)*Math.sin(ph)*SC,((r+R0)*Math.cos(ph)-R0)*SC];
+const sampleToPx=(a,k)=>{const ph=-HALF+2*HALF*a/(NA-1),r=(k+.5)*S.depth/NS;return polarToPx(r,ph);};
+
+/* ============ labels (HTML) ============ */
+const lblBox=document.getElementById("lbls"),LB={};
+const quizHidden=()=>S.mode==="quiz"&&S.quiz&&S.quiz.pick==null;
+function gName(k){if(k==="lesion"){if(quizHidden())return "Lesion";const l=LES[0];return l?LESN[l.t]:"Lesion";}return G[GI[k]][1];}
+function updateLabels(){
+ const vis=[];
+ G.forEach(([k],gi)=>{const o=ANCH[gi];const min=k==="stone"||k==="duct"?6:k==="lesion"?20:60;if(o.n<min||k==="soft")return;if(k==="wall"&&!S.labels)return;vis.push([k,o]);});
+ // on-screen chips
+ const os=document.getElementById("onscreen");
+ const sig=vis.map(v=>v[0]).join(",")+"|"+S.sel+"|"+quizHidden();
+ if(os.dataset.sig!==sig){os.dataset.sig=sig;os.innerHTML=`<span>On screen:</span>`+vis.filter(v=>v[0]!=="wall").map(([k])=>`<button class="oc" data-g="${k}" style="--c:rgb(${G[GI[k]][2]})" aria-pressed="${S.sel===k}"><i></i>${gName(k)}</button>`).join("");}
+ const used=[];
+ Object.keys(LB).forEach(k=>LB[k].dataset.keep="0");
+ if(S.labels)for(const [k,o] of vis){let [x,y]=sampleToPx(o.ba,o.bk);
+  if(k==="wall"){[x,y]=sampleToPx(NA*.18,NS*.05);}
+  for(const u of used)if(Math.abs(u[0]-x)<70&&Math.abs(u[1]-y)<16)y+=18;used.push([x,y]);
+  let el=LB[k];if(!el){el=document.createElement("button");el.className="lb";el.dataset.g=k;lblBox.appendChild(el);LB[k]=el;}
+  el.dataset.keep="1";el.style.setProperty("--c",`rgb(${G[GI[k]][2]})`);const nm=gName(k);if(el.textContent!==nm)el.textContent=nm;
+  el.style.left=(x/OW*100)+"%";el.style.top=(y/OH*100)+"%";el.classList.toggle("on",S.sel===k);}
+ Object.keys(LB).forEach(k=>{LB[k].style.display=LB[k].dataset.keep==="1"?"":"none";});
+}
+/* ============ info bubble ============ */
+const tipwrap=document.getElementById("tipwrap");
+function openTip(k,depth){
+ S.sel=k;const g=G[GI[k]];const I=INFO[k]||{};let dz=(DN[S.dis]||{})[k];
+ if(k==="lesion"&&!quizHidden()){const l=LES[0];if(l)I.w="A "+LESN[l.t].toLowerCase()+" inside the liver.";}
+ if(quizHidden()&&(k==="lesion"||dz))dz="Hidden until you answer the quiz.";
+ tipwrap.innerHTML=`<div class="tip" role="dialog" aria-label="${gName(k)}" style="--c:rgb(${g[2]})"><button class="x" data-close aria-label="Close">×</button>
+  <h3><i></i>${gName(k)}</h3>${depth!=null?`<p style="color:var(--cmuted);font-size:.82rem;margin:.1rem 0 0">Depth ${depth.toFixed(1)} cm</p>`:""}
+  <dl><dt>What</dt><dd>${I.w||""}</dd><dt>Normal</dt><dd>${I.n||""}</dd>${I.f?`<dt>Find it</dt><dd>${I.f}</dd>`:""}</dl>
+  ${dz?`<div class="dz"><b>In this patient:</b> ${dz}</div>`:""}</div>`;
+ updateLabels();
+}
+function closeTip(){S.sel=null;tipwrap.innerHTML="";updateLabels();}
+document.getElementById("screen").addEventListener("click",e=>{
+ const b=e.target.closest("[data-g]");if(b){e.stopPropagation();S.sel===b.dataset.g?closeTip():openTip(b.dataset.g);return;}
+ if(e.target.closest("[data-close]")){closeTip();return;}
+ if(e.target.closest(".tip"))return;
+ const r=cv.getBoundingClientRect();if(e.clientY>r.bottom)return;const sc=r.width/OW,x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc;
+ const X=(x-OW/2)/SC,Y=y/SC+R0,rr=Math.hypot(X,Y)-R0,ph=Math.atan2(X,Y);
+ if(rr<0||rr>S.depth||Math.abs(ph)>HALF){closeTip();return;}
+ const a=Math.round((ph+HALF)/(2*HALF)*(NA-1)),k=Math.round(rr/S.depth*NS-.5);const gi=gid[a*NS+Math.max(0,Math.min(NS-1,k))];
+ openTip(G[gi][0],rr);});
+document.getElementById("onscreen").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)S.sel===b.dataset.g?closeTip():openTip(b.dataset.g);});
+
+/* ============ draw ============ */
+function draw(){
+ const w=cv.clientWidth||600,h=Math.round(w*OH/OW),dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}cv.style.height=h+"px";
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(off,0,0,w,h);const sc=w/OW;
+ ctx.fillStyle="rgba(255,255,255,.65)";ctx.font=`500 ${Math.round(11*sc)}px "Barlow Condensed",sans-serif`;ctx.textAlign="left";ctx.textBaseline="middle";
+ for(let c=2;c<=S.depth;c+=2){const [x,y]=polarToPx(c,HALF);ctx.fillRect(x*sc+3,y*sc,4*sc,1.2);ctx.fillText(c,x*sc+9*sc,y*sc);}
+ const [fx,fy]=polarToPx(Math.min(9,S.depth*.55),HALF);ctx.fillStyle="#5BE0B3";ctx.beginPath();ctx.moveTo(fx*sc+2,fy*sc);ctx.lineTo(fx*sc+8*sc,fy*sc-4*sc);ctx.lineTo(fx*sc+8*sc,fy*sc+4*sc);ctx.fill();
+ ctx.beginPath();ctx.arc(14*sc,14*sc,4*sc,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${Math.round(10*sc)}px Barlow,sans-serif`;ctx.textAlign="left";ctx.fillText(S.view==="trans"?"Patient’s right":"Head",22*sc,14*sc);ctx.textAlign="right";ctx.fillText(S.view==="trans"?"Patient’s left":"Feet",w-8*sc,14*sc);
+ if(S.doppler){ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<=20;i++){const ph=-.26+.52*i/20;const [x,y]=polarToPx(3,ph);i?ctx.lineTo(x*sc,y*sc):ctx.moveTo(x*sc,y*sc);}for(let i=20;i>=0;i--){const ph=-.26+.52*i/20;const [x,y]=polarToPx(13.5,ph);ctx.lineTo(x*sc,y*sc);}ctx.closePath();ctx.stroke();
+  const gx=w-20*sc,gy=h*.12;const gr=ctx.createLinearGradient(0,gy,0,gy+70*sc);gr.addColorStop(0,"#FFE600");gr.addColorStop(.45,"#C81414");gr.addColorStop(.5,"#000");gr.addColorStop(.55,"#1414C8");gr.addColorStop(1,"#00E6FF");ctx.fillStyle=gr;ctx.fillRect(gx,gy,8*sc,70*sc);
+  ctx.fillStyle="#fff";ctx.font=`600 ${Math.round(9*sc)}px Barlow,sans-serif`;ctx.textAlign="right";ctx.fillText("towards",gx-3,gy+8*sc);ctx.fillText("away",gx-3,gy+64*sc);}
+ const bs=breathShift();document.getElementById("bfill").style.width=(50+bs/0.75*50)+"%";
+}
+
+/* ============ probe map (SVG) ============ */
+function probeMap(){
+ const fx=80+S.slide*5.2,fy=96;
+ const probe=S.view==="trans"?`<rect x="${fx-14}" y="${fy-3.5}" width="28" height="7" rx="3" fill="#16876A"/><circle cx="${fx-14}" cy="${fy}" r="2.6" fill="#FF8A3D"/>`:`<rect x="${fx-3.5}" y="${fy-14}" width="7" height="28" rx="3" fill="#16876A"/><circle cx="${fx}" cy="${fy-14}" r="2.6" fill="#FF8A3D"/>`;
+ document.getElementById("front").innerHTML=`
+  <path d="M48 12 Q80 2 112 12 L120 60 Q124 110 116 160 L44 160 Q36 110 40 60Z" fill="#F3E2D4" stroke="#B9A08C"/>
+  <path d="M44 74 Q62 92 80 80 Q98 92 116 74" fill="none" stroke="#B9A08C" stroke-dasharray="3 2"/>
+  <path d="M44 50 Q58 40 80 46 Q92 50 100 58 Q96 76 84 84 Q66 92 48 86 Q40 70 44 50Z" fill="#E2844680" stroke="#C06A30"/>
+  <ellipse cx="62" cy="88" rx="5" ry="8" fill="#3CC85F99" stroke="#2A8A44"/>
+  <ellipse cx="56" cy="104" rx="9" ry="15" fill="none" stroke="#AF5FDC" stroke-dasharray="3 2"/>
+  <rect x="78" y="30" width="5" height="120" fill="#3C64EB88"/><rect x="85" y="30" width="5" height="120" fill="#FF282888"/>
+  <text x="18" y="22" font-size="8" fill="#55656F">R</text><text x="138" y="22" font-size="8" fill="#55656F">L</text>${probe}`;
+ const th=S.sweep*Math.PI/180,px=26,py=92,len=100;const a1=-th-.55,a2=-th+.55;
+ document.getElementById("side").innerHTML=`
+  <path d="M22 10 L22 160 M138 10 L138 160" stroke="#B9A08C"/>
+  <path d="M24 60 Q60 16 120 30 L120 60 Q80 46 24 70Z" fill="#8CC8FF55" stroke="#7FA9D9"/>
+  <path d="M24 70 Q80 46 120 60 Q124 96 104 118 Q64 128 26 116Z" fill="#E2844680" stroke="#C06A30"/>
+  <ellipse cx="44" cy="118" rx="12" ry="6" fill="#3CC85F99" stroke="#2A8A44"/>
+  <ellipse cx="112" cy="128" rx="14" ry="22" fill="#AF5FDC55" stroke="#AF5FDC"/>
+  <path d="M60 140 Q80 148 100 150" fill="none" stroke="#BEBE78" stroke-width="5" stroke-linecap="round"/>
+  <path d="M${px},${py} L${px+len*Math.cos(a1)},${py+len*Math.sin(a1)} A${len},${len} 0 0 1 ${px+len*Math.cos(a2)},${py+len*Math.sin(a2)} Z" fill="#FFD23F55" stroke="#E0A800"/>
+  <rect x="${px-8}" y="${py-6}" width="10" height="12" rx="2" fill="#16876A" transform="rotate(${-S.sweep} ${px} ${py})"/>
+  <text x="70" y="10" font-size="8" fill="#55656F" text-anchor="middle">Head</text><text x="8" y="92" font-size="7" fill="#55656F" transform="rotate(-90 8 92)">Front</text>`;
+}
+
+/* ============ tour ============ */
+const PRE=[["Hepatic veins",{view:"trans",sweep:45,slide:-3}],["Portal vein",{view:"trans",sweep:22,slide:-3.5}],["Gallbladder",{view:"trans",sweep:-14,slide:-3.3}],["Morison’s pouch",{view:"long",sweep:-6,slide:-6}],["Aorta and IVC",{view:"trans",sweep:12,slide:0}]];
+const TOUR=[
+ {t:"An ultrasound image is a slice",x:"Imagine slicing the body with a knife from the probe downwards. The top of the fan is the skin, the bottom is deep inside towards the back. The left of the screen is the patient’s right.",p:1,sel:"wall",cm:true},
+ {t:"This is the liver",x:"The large grey area is the liver. Its fine, even, salt-and-pepper grain is normal liver texture. Watch it slide up and down as the patient breathes.",p:1,sel:"liver",cm:true},
+ {t:"Portal vein",x:"The black tube with bright walls is the portal vein, bringing gut blood into the liver. Bright walls are how you know it’s portal, not hepatic.",p:1,sel:"pv"},
+ {t:"Hepatic veins",x:"Angle the probe up under the ribs. Three dark veins without bright walls fan into the IVC: right, middle and left hepatic veins.",p:0,sel:"hv",breath:false},
+ {t:"Diaphragm",x:"The bright curve at the bottom is the diaphragm. Beyond it is air-filled lung, which only gives echoes bouncing back and forth.",p:0,sel:"diaphragm"},
+ {t:"IVC and aorta",x:"In the midline you see the IVC (vein, patient’s right) and the aorta (artery, pulsating) in front of the bright spine with its black shadow.",p:4,sel:"aorta",breath:true},
+ {t:"Gallbladder",x:"Angle down below the liver: the black pear-shaped sac is the gallbladder. Fluid is black and makes the tissue behind it brighter.",p:2,sel:"gb"},
+ {t:"Right kidney and Morison’s pouch",x:"Turn the probe lengthways. The kidney lies behind the liver. Normal liver is a little brighter than kidney. The thin gap between them, Morison’s pouch, is where fluid collects first.",p:3,sel:"kidney"},
+ {t:"Colour Doppler shows blood flow",x:"Red means flow towards the probe, blue means away. Portal blood flows into the liver, so it shows red. Hepatic veins drain away and show blue.",p:1,sel:"pv",dop:true},
+ {t:"Now try a disease",x:"Pick a patient from the list, or take the mystery patient quiz. Tap labels whenever you’re unsure what you’re seeing.",p:1,sel:null,dop:false,cm:true}
+];
+function goTour(i){S.tour=i;if(i<0){document.getElementById("tourbox").innerHTML="";return;}const st=TOUR[i];
+ setDisease("normal");Object.assign(S,PRE[st.p][1]);if(st.breath!=null)S.breath=st.breath;if(st.dop!=null)S.doppler=st.dop;if(st.cm!=null)S.cmap=st.cm;
+ sync();panel();render();scanConvert();if(st.sel)openTip(st.sel);else closeTip();
+ document.getElementById("tourbox").innerHTML=`<div class="tour"><div class="step">Guided tour: step ${i+1} of ${TOUR.length}</div><h2>${st.t}</h2><p>${st.x}</p><div class="dots">${TOUR.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>
+  <div class="row">${i>0?`<button class="bk" data-tour="${i-1}">Back</button>`:""}${i<TOUR.length-1?`<button class="nx" data-tour="${i+1}">Next</button>`:`<button class="nx" data-tour="-1">Finish</button>`}<button class="bk" data-tour="-1">Close tour</button></div></div>`;}
+document.getElementById("tourbox").addEventListener("click",e=>{const b=e.target.closest("[data-tour]");if(b)goTour(+b.dataset.tour);});
+function showConsole(){const c=document.querySelector(".console").getBoundingClientRect();if(c.top<0||c.top>innerHeight*.4)window.scrollTo({top:scrollY+c.top-10,behavior:RM?"auto":"smooth"});}
+
+/* ============ panel ============ */
+function groups(){const gs={};DIS.forEach(d=>(gs[d.g]=gs[d.g]||[]).push(d));return gs;}
+/* ---------- free vs Pro ---------- */
+const FREE_DIS=new Set(["normal","stones","chole"]);
+const PRO_URL=""; // add your payment link here
+const PRO_CODE_HASHES=["a384f7fe2dd011bcf00eef99a95fd10fb4223cf18f0e744a4347ed44edaecc92"];
+let PRO=false;try{PRO=localStorage.getItem("lusg-pro")==="1";}catch(e){}
+const locked=id=>!PRO&&!FREE_DIS.has(id);
+async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+let UPG=null;window.aarambhLock=function(pro,upg){if(pro)PRO=true;UPG=upg||null;try{panel();}catch(e){}}; // Aarambh app: Pro plan unlocks all patients
+function openPaywall(msg){if(UPG){UPG("Liver USG: all patients");return;}let el=document.getElementById("pwbg");if(!el){el=document.createElement("div");el.id="pwbg";document.body.appendChild(el);}
+ el.innerHTML=`<div class="pw-bg" data-pw="bg"><div class="pw" role="dialog" aria-modal="true" aria-label="Unlock Pro"><h2>⭐ Unlock all liver patients</h2>
+  <p>Free includes the normal liver, gallstones and acute cholecystitis. Pro opens every other patient and the mystery patient quiz.</p>
+  <ul><li>Fatty liver, cirrhosis, ascites, obstructive jaundice</li><li>Cyst, haemangioma, abscess, hydatid cyst, HCC, metastases</li><li>Mystery patient quiz with scoring</li></ul>
+  ${PRO_URL?`<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:.6rem 0" href="${PRO_URL}" target="_blank" rel="noopener">Get Pro</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
+  <label for="procode" style="font-weight:700;font-size:.9rem">Have a Pro code?</label>
+  <div class="pw-row"><input id="procode" autocomplete="off" placeholder="Enter code"><button class="ghost" data-pw="redeem">Unlock</button></div>
+  ${msg?`<p class="pw-msg">${msg}</p>`:""}
+  <div class="row" style="justify-content:flex-end"><button class="ghost" data-pw="close">Maybe later</button></div></div></div>`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const a=b.dataset.pw;
+ if(a==="bg"&&e.target!==b)return;
+ if(a==="close"||a==="bg"){document.getElementById("pwbg").innerHTML="";return;}
+ if(a==="redeem"){const v=(document.getElementById("procode").value||"").trim().toUpperCase();sha256(v).then(h=>{if(PRO_CODE_HASHES.includes(h)){PRO=true;try{localStorage.setItem("lusg-pro","1");}catch(e){}document.getElementById("pwbg").innerHTML="";panel();}else openPaywall("That code didn’t work. Check it and try again.");}).catch(()=>openPaywall("Couldn’t check the code on this device."));}});
+const BEST={normal:[{view:"trans",sweep:22,slide:-3.5},"liver",0],fatty:[{view:"long",sweep:-6,slide:-6},"liver",0],cirrhosis:[{view:"trans",sweep:22,slide:-3.5},"pv",1],ascites:[{view:"long",sweep:-6,slide:-6},"fluid",0],obstructive:[{view:"trans",sweep:22,slide:-3.5},"duct",1],cyst:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],haemangioma:[{view:"trans",sweep:15,slide:-5},"lesion",0],abscess:[{view:"trans",sweep:29,slide:-5},"lesion",0],hydatid:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],hcc:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],mets:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],stones:[{view:"trans",sweep:-14,slide:-3.3},"stone",0],chole:[{view:"trans",sweep:-14,slide:-3.3},"gb",0]};
+function showBest(id){const b=BEST[id];if(!b){closeTip();return;}Object.assign(S,b[0]);S.doppler=!!b[2];S.freeze=false;sync();render();scanConvert();openTip(b[1]);showConsole();}
+function hintFor(id){return {normal:"Take the guided tour, or jump to Hepatic veins and Morison’s pouch.",fatty:"Go to Morison’s pouch and compare liver with kidney. Notice the faint diaphragm.",cirrhosis:"Portal vein view with Colour Doppler: flow is blue, going the wrong way.",ascites:"Morison’s pouch: the black stripe between liver and kidney is free fluid.",obstructive:"Portal vein view with Doppler: vessels fill with colour, the dilated ducts beside them stay black.",cyst:"Look behind the cyst: the bright band is posterior acoustic enhancement.",haemangioma:"Sweep slowly between 15° and 35° to find the bright lesion.",abscess:"Compare with a simple cyst: this one has internal echoes and a thick wall.",hydatid:"Look for the small cysts packed inside the big one.",hcc:"Notice the coarse cirrhotic liver around the mass and its dark halo.",mets:"Sweep the whole liver: several lesions sit at different levels.",stones:"Gallbladder view: black shadows behind bright stones.",chole:"Gallbladder view: thick layered wall with fluid around it."}[id]||"";}
+function panel(){
+ const P=document.getElementById("panel");const d=DMAP[S.dis];let top="";
+ if(S.mode==="quiz"){const q=S.quiz;
+  top=`<div class="card"><h2>Mystery patient ${q.n}</h2><p class="small">Scan freely: use the views, sweep, Doppler and colour map. Then choose the diagnosis.</p>
+   ${q.opts.map(o=>`<button class="opt ${q.pick!=null&&o===q.ans?"right":""} ${q.pick===o&&o!==q.ans?"wrong":""}" data-ans="${o}" ${q.pick!=null?"disabled":""}>${DMAP[o].n}</button>`).join("")}
+   ${q.pick!=null?`<div class="result ${q.pick===q.ans?"ok":"no"}">${q.pick===q.ans?"Correct.":"Not quite: it’s "+DMAP[q.ans].n+"."}</div><ul class="feat">${DMAP[q.ans].f.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+   <div class="row"><button class="primary" data-act="nextq">${q.pick!=null?"Next patient":"Skip"}</button><button class="ghost" data-act="learn">Back to learning</button></div><p class="small">Score ${S.score||0} of ${S.answered||0}</p></div>`;}
+ else top=`<div class="card"><h2>New here?</h2><p class="small">The tour walks you through every structure in 10 short steps.</p><div class="row"><button class="primary" data-act="tour">Start the guided tour</button><button class="ghost" data-act="quiz">${PRO?"":"🔒 "}Mystery patient quiz</button></div></div>
+  ${PRO?`<div class="pro-on">⭐ Pro unlocked: all 13 patients and the quiz</div>`:`<button class="pro-banner" data-act="pro"><b>⭐ Unlock Pro</b><span>Normal liver and gallbladder are free. Pro opens 10 more patients and the quiz.</span></button>`}
+  <div class="card"><h2>Choose a patient</h2>${Object.entries(groups()).map(([g,list])=>`<div class="dgroup"><h3>${g}</h3><div class="dlist">${list.map(x=>`<button class="dz ${locked(x.id)?"locked":""}" data-d="${x.id}" aria-pressed="${S.dis===x.id}">${locked(x.id)?"🔒 ":""}${x.n}${!PRO&&FREE_DIS.has(x.id)?`<span class="free-tag">Free</span>`:""}</button>`).join("")}</div></div>`).join("")}</div>
+  <div class="card"><h2>${d.n}: what to look for</h2><ul class="feat">${d.f.map(x=>`<li>${x}</li>`).join("")}</ul><p class="small"><b>Where to look:</b> ${hintFor(S.dis)}</p></div>`;
+ P.innerHTML=top+`<div class="card"><h2>Reading the screen</h2><div class="how">
+  <b>Black</b><span>Fluid: blood, bile, cysts, ascites. Sound passes straight through.</span>
+  <b>Grey</b><span>Solid organs like liver and kidney. The grain is their texture.</span>
+  <b>White</b><span>Strong reflectors: bone, stones, gas, fibrous walls, diaphragm.</span>
+  <b>Shadow</b><span>A black stripe behind something white: sound couldn’t get through (stone, bone).</span>
+  <b>Bright band</b><span>Brighter tissue behind fluid: posterior enhancement (cysts, gallbladder).</span></div></div>`;
+}
+document.getElementById("panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.d){if(locked(b.dataset.d)){openPaywall();return;}setDisease(b.dataset.d);showBest(b.dataset.d);panel();return;}
+ if(b.dataset.act==="pro"){openPaywall();return;}
+ if(b.dataset.act==="tour"){goTour(0);showConsole();return;}
+ if(b.dataset.act==="quiz"){if(!PRO){openPaywall();return;}goTour(-1);S.mode="quiz";S.score=S.score||0;S.answered=S.answered||0;newQuiz();return;}
+ if(b.dataset.act==="learn"){S.mode="learn";setDisease("normal");closeTip();panel();return;}
+ if(b.dataset.act==="nextq"){newQuiz();return;}
+ if(b.dataset.ans&&S.quiz.pick==null){S.quiz.pick=b.dataset.ans;S.answered++;if(S.quiz.pick===S.quiz.ans)S.score++;panel();updateLabels();}});
+function newQuiz(){const ids=DIS.map(d=>d.id);const ans=ids[Math.floor(Math.random()*ids.length)];const opts=new Set([ans]);while(opts.size<4)opts.add(ids[Math.floor(Math.random()*ids.length)]);
+ S.quiz={ans,opts:[...opts].sort(()=>Math.random()-.5),pick:null,n:(S.quiz?S.quiz.n+1:1)};setDisease(ans);closeTip();Object.assign(S,PRE[1][1]);sync();panel();}
+
+/* ============ controls ============ */
+const $=id=>document.getElementById(id);
+document.getElementById("presets").innerHTML=PRE.map(([n],i)=>`<button class="cbtn" data-p="${i}">${n}</button>`).join("");
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;Object.assign(S,PRE[+b.dataset.p][1]);sync();});
+function sync(){$("sweep").value=S.sweep;$("sweepo").textContent=(S.sweep>0?"+":"")+S.sweep+"° "+(S.sweep>8?"up":S.sweep<-4?"down":"");$("slide").value=S.slide;$("slideo").textContent=S.slide<=-.05?`${(-S.slide).toFixed(1)} cm R`:S.slide>=.05?`${S.slide.toFixed(1)} cm L`:"midline";
+ $("depth").value=S.depth;$("deptho").textContent=S.depth+" cm";$("gain").value=S.gain;$("gaino").textContent=S.gain;$("sD").textContent=S.depth;$("sG").textContent=S.gain;$("sV").textContent=S.view==="trans"?"Transverse":"Longitudinal";
+ const pr={trans:S.view==="trans",long:S.view==="long",cmap:S.cmap,doppler:S.doppler,labels:S.labels,breath:S.breath,freeze:S.freeze};
+ document.querySelectorAll(".ctoggles .cbtn").forEach(b=>b.setAttribute("aria-pressed",String(!!pr[b.dataset.t])));
+ $("live").className="live"+(S.freeze?" frozen":"");$("live").lastElementChild.textContent=S.freeze?"FROZEN":"LIVE";probeMap();}
+[["sweep","sweep"],["slide","slide"],["depth","depth"],["gain","gain"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{S[k]=+e.target.value;sync();}));
+document.querySelectorAll(".ctoggles .cbtn").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.t;if(k==="trans"||k==="long")S.view=k;else S[k]=!S[k];sync();if(k==="labels")updateLabels();}));
+sync();panel();
+
+/* ============ loop ============ */
+let last=0;
+function loop(now){if(!S.freeze)S.t=now/1000;
+ if(!S.freeze&&now-last>(RM?250:62)){last=now;S.frame++;render();scanConvert();updateLabels();}
+ else if(S.freeze&&S.sel!=null&&now-last>120){last=now;scanConvert();}
+ draw();requestAnimationFrame(loop);}
+render();scanConvert();updateLabels();requestAnimationFrame(loop);
+window.__S=S;
+})();
+</script>
+</body>
+</html>

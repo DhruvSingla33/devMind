@@ -27,7 +27,7 @@ const blogs = [
     slug: 'diagnose-the-patient', // -> loads /blogs/diagnose-the-patient.html
     title: 'Diagnose the Patient',
     excerpt:
-      'An interactive clinical game: meet a patient, ask history questions, examine and order tests — each move costs points — then make the diagnosis and earn up to three stars across 80+ cases in Medicine, Surgery, OBGY and Pediatrics.',
+      'An interactive clinical game: meet a patient, ask history questions, examine and order tests — each move costs points — then make the diagnosis and earn up to three stars across 250 cases in Medicine, Surgery, OBGY and Pediatrics.',
     date: '2026-11-26', // YYYY-MM-DD
     author: 'Mukul',
     authorUrl: 'https://www.instagram.com/chale_mukul',

@@ -17,9 +17,9 @@ export const MODELS = [
     tips: ['Pick a condition, then press Listen (use headphones)', 'Tap a chest area to move the stethoscope', 'Try Valsalva, squatting and handgrip'],
   },
   {
-    id: 'diagnose-the-patient', name: 'Diagnose the Patient', subj: 'Medicine · Clinical cases', thumb: 'diagnose', live: true,
-    desc: 'Meet a patient, take a history, examine and order tests — each move costs points — then make the diagnosis across 80+ cases.',
-    feat: ['Interactive', 'Quiz', '80+ cases'],
+    id: 'diagnose-the-patient', part: true, name: 'Diagnose the Patient', subj: 'Medicine · Clinical cases', thumb: 'diagnose', live: true,
+    desc: 'Meet a patient, take a history, examine and order tests — each move costs points — then make the diagnosis across 250 cases.',
+    feat: ['Interactive', 'Quiz', '250 cases'],
     keys: 'diagnose patient clinical case history examination investigations diagnosis medicine surgery obgy pediatrics scoring game differential symptoms signs',
     tips: ['Ask history questions before you examine', 'Every question and test costs points', 'Lock in your diagnosis to earn up to three stars'],
   },
@@ -36,6 +36,13 @@ export const MODELS = [
     feat: ['3D', 'Hernias', 'Dissection'],
     keys: 'inguinal canal hernia indirect direct femoral hesselbach triangle deep ring superficial ring spermatic cord anatomy surgery 3d laparoscopic tep tapp conjoint tendon external oblique cremaster',
     tips: ['Drag to rotate, pinch to zoom, tap to name a part', 'Use Dissect to peel off layers', 'Pick a hernia and drag the size slider'],
+  },
+  {
+    id: 'liver-usg', part: true, name: 'Liver USG Simulator', subj: 'Radiology · Surgery', thumb: 'liverusg', live: true,
+    desc: 'Move a virtual probe over the abdomen and read live liver ultrasound images, normal anatomy to common pathology.',
+    feat: ['Interactive', 'Ultrasound', 'Pathology'],
+    keys: 'liver usg ultrasound ultrasonography sonography probe abdomen hepatic gallbladder portal vein fatty liver cirrhosis abscess cyst hemangioma hcc metastasis radiology surgery',
+    tips: ['Drag the probe across the abdomen', 'Change the condition to compare findings', 'Tap structures to name them'],
   },
   { id: 'lung', name: 'Lung Sounds Lab', subj: 'Medicine · Respiratory', thumb: 'lung', live: false, desc: 'Crackles, wheeze, stridor, bronchial breathing and pleural rub on a tap‑to‑listen chest.', feat: ['Sound'], keys: 'lung breath sounds crackles wheeze stridor respiratory chest' },
   { id: 'fetal', name: 'Fetal Circulation', subj: 'Physiology · OBGY', thumb: 'fetal', live: false, desc: 'Follow blood through the foramen ovale and ductus arteriosus, and watch what changes at birth.', feat: ['Animation'], keys: 'fetal circulation foramen ovale ductus arteriosus obgy paediatrics' },
@@ -55,15 +62,17 @@ export const PRICE = {
 export const FREE_FEATURES = [
   { ok: true, text: 'Cardiac Cycle Lab and Heart Murmur Lab' },
   { ok: true, text: 'ECG Lab: normal and sinus rhythms, STEMI, NSTEMI and pericarditis' },
+  { ok: true, text: 'Diagnose the Patient: 2 free cases in every subject' },
+  { ok: true, text: 'Liver USG: normal liver, gallstones and acute cholecystitis' },
   { ok: true, text: 'Quizzes inside free models' },
   { ok: true, text: 'Light and dark mode, slow‑motion controls' },
   { ok: true, text: 'Progress saved on this device' },
-  { ok: false, text: 'ECG arrhythmias, blocks and electrolytes; Inguinal Canal 3D; new models' },
+  { ok: false, text: 'ECG arrhythmias, blocks and electrolytes; all 250 cases; all liver USG patients; Inguinal Canal 3D; new models' },
   { ok: false, text: 'Mock tests and spaced revision' },
 ];
 
 export const PRO_FEATURES = [
-  { bold: 'All models', text: ', including all 26 ECG conditions and Inguinal Canal 3D' },
+  { bold: 'All models', text: ', including all 26 ECG conditions, all 250 Diagnose the Patient cases, every Liver USG patient and Inguinal Canal 3D' },
   { text: 'Every new model as soon as it launches' },
   { text: 'All conditions, quizzes and explanations' },
   { text: 'Mock tests and spaced revision', soon: true },
