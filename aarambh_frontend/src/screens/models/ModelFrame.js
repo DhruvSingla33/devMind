@@ -12,8 +12,8 @@ export default function ModelFrame({ id, isDark, unlocked, onLockedFeature }) {
   const script = `(function(){try{
     document.documentElement.setAttribute('data-theme', ${JSON.stringify(isDark ? 'dark' : 'light')});
     window.dispatchEvent(new Event('resize'));
-    if (window.aarambhLock) window.aarambhLock(${unlocked ? 'true' : 'false'}, function(name){
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'locked', name: name }));
+    if (window.aarambhLock) window.aarambhLock(${unlocked ? 'true' : 'false'}, function(name, info){
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'locked', name: name, info: info || null }));
     });
   }catch(e){}})(); true;`;
 
@@ -25,7 +25,7 @@ export default function ModelFrame({ id, isDark, unlocked, onLockedFeature }) {
     (e) => {
       try {
         const msg = JSON.parse(e.nativeEvent.data);
-        if (msg.type === 'locked') onLockedFeature?.(msg.name);
+        if (msg.type === 'locked') onLockedFeature?.(msg.name, msg.info);
       } catch {
         // ignore non-JSON messages
       }

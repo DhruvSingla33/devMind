@@ -13,7 +13,7 @@ export default function ModelFrame({ id, title, isDark, unlocked, onLockedFeatur
         d.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         w.dispatchEvent(new Event('resize'));
       }
-      if (w?.aarambhLock) w.aarambhLock(unlocked, (name) => onLockedFeature?.(name));
+      if (w?.aarambhLock) w.aarambhLock(unlocked, (name, info) => onLockedFeature?.(name, info));
     } catch {
       // frame not ready yet
     }

@@ -505,25 +505,23 @@ function showConsole(){const c=document.querySelector(".console").getBoundingCli
 function groups(){const gs={};DIS.forEach(d=>(gs[d.g]=gs[d.g]||[]).push(d));return gs;}
 /* ---------- free vs Pro ---------- */
 const FREE_DIS=new Set(["normal","stones","chole"]);
-const PRO_URL=""; // add your payment link here
+const PRO_URL="https://aarambhstudy.in/"; // Aarambh site, where Pro is bought
 const PRO_CODE_HASHES=["a384f7fe2dd011bcf00eef99a95fd10fb4223cf18f0e744a4347ed44edaecc92"];
-let PRO=false;try{PRO=localStorage.getItem("lusg-pro")==="1";}catch(e){}
+let PRO=false;
 const locked=id=>!PRO&&!FREE_DIS.has(id);
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 let UPG=null;window.aarambhLock=function(pro,upg){if(pro)PRO=true;UPG=upg||null;try{panel();}catch(e){}}; // Aarambh app: Pro plan unlocks all patients
-function openPaywall(msg){if(UPG){UPG("Liver USG: all patients");return;}let el=document.getElementById("pwbg");if(!el){el=document.createElement("div");el.id="pwbg";document.body.appendChild(el);}
+function openPaywall(msg){if(UPG){UPG("This patient",{title:"is a Pro case",sub:"Free in Liver USG: normal liver, gallstones and acute cholecystitis. Pro unlocks fatty liver, cirrhosis, ascites, jaundice, liver lesions and the mystery patient quiz."});return;}let el=document.getElementById("pwbg");if(!el){el=document.createElement("div");el.id="pwbg";document.body.appendChild(el);}
  el.innerHTML=`<div class="pw-bg" data-pw="bg"><div class="pw" role="dialog" aria-modal="true" aria-label="Unlock Pro"><h2>⭐ Unlock all liver patients</h2>
   <p>Free includes the normal liver, gallstones and acute cholecystitis. Pro opens every other patient and the mystery patient quiz.</p>
   <ul><li>Fatty liver, cirrhosis, ascites, obstructive jaundice</li><li>Cyst, haemangioma, abscess, hydatid cyst, HCC, metastases</li><li>Mystery patient quiz with scoring</li></ul>
-  ${PRO_URL?`<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:.6rem 0" href="${PRO_URL}" target="_blank" rel="noopener">Get Pro</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
-  <label for="procode" style="font-weight:700;font-size:.9rem">Have a Pro code?</label>
-  <div class="pw-row"><input id="procode" autocomplete="off" placeholder="Enter code"><button class="ghost" data-pw="redeem">Unlock</button></div>
+  ${PRO_URL?`<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:.6rem 0" href="${PRO_URL}" target="_top">Upgrade to Pro on Aarambh</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
   ${msg?`<p class="pw-msg">${msg}</p>`:""}
   <div class="row" style="justify-content:flex-end"><button class="ghost" data-pw="close">Maybe later</button></div></div></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const a=b.dataset.pw;
  if(a==="bg"&&e.target!==b)return;
  if(a==="close"||a==="bg"){document.getElementById("pwbg").innerHTML="";return;}
- if(a==="redeem"){const v=(document.getElementById("procode").value||"").trim().toUpperCase();sha256(v).then(h=>{if(PRO_CODE_HASHES.includes(h)){PRO=true;try{localStorage.setItem("lusg-pro","1");}catch(e){}document.getElementById("pwbg").innerHTML="";panel();}else openPaywall("That code didn’t work. Check it and try again.");}).catch(()=>openPaywall("Couldn’t check the code on this device."));}});
+});
 const BEST={normal:[{view:"trans",sweep:22,slide:-3.5},"liver",0],fatty:[{view:"long",sweep:-6,slide:-6},"liver",0],cirrhosis:[{view:"trans",sweep:22,slide:-3.5},"pv",1],ascites:[{view:"long",sweep:-6,slide:-6},"fluid",0],obstructive:[{view:"trans",sweep:22,slide:-3.5},"duct",1],cyst:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],haemangioma:[{view:"trans",sweep:15,slide:-5},"lesion",0],abscess:[{view:"trans",sweep:29,slide:-5},"lesion",0],hydatid:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],hcc:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],mets:[{view:"trans",sweep:22,slide:-4.5},"lesion",0],stones:[{view:"trans",sweep:-14,slide:-3.3},"stone",0],chole:[{view:"trans",sweep:-14,slide:-3.3},"gb",0]};
 function showBest(id){const b=BEST[id];if(!b){closeTip();return;}Object.assign(S,b[0]);S.doppler=!!b[2];S.freeze=false;sync();render();scanConvert();openTip(b[1]);showConsole();}
 function hintFor(id){return {normal:"Take the guided tour, or jump to Hepatic veins and Morison’s pouch.",fatty:"Go to Morison’s pouch and compare liver with kidney. Notice the faint diaphragm.",cirrhosis:"Portal vein view with Colour Doppler: flow is blue, going the wrong way.",ascites:"Morison’s pouch: the black stripe between liver and kidney is free fluid.",obstructive:"Portal vein view with Doppler: vessels fill with colour, the dilated ducts beside them stay black.",cyst:"Look behind the cyst: the bright band is posterior acoustic enhancement.",haemangioma:"Sweep slowly between 15° and 35° to find the bright lesion.",abscess:"Compare with a simple cyst: this one has internal echoes and a thick wall.",hydatid:"Look for the small cysts packed inside the big one.",hcc:"Notice the coarse cirrhotic liver around the mass and its dark halo.",mets:"Sweep the whole liver: several lesions sit at different levels.",stones:"Gallbladder view: black shadows behind bright stones.",chole:"Gallbladder view: thick layered wall with fluid around it."}[id]||"";}

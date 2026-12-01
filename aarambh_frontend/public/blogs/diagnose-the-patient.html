@@ -3008,10 +3008,10 @@ CASES.forEach(norm);
 const ORDER=SUBJ.flatMap(s=>CASES.filter(c=>c.s===s.id));
 /* ---------- free vs Pro ---------- */
 const FREE_PER_SUBJECT=2;
-const PRO_URL=""; // put your payment page link here (e.g. a Razorpay or Instamojo payment link)
+const PRO_URL="https://aarambhstudy.in/"; // Aarambh site, where Pro is bought
 const PRO_CODE_HASHES=["a384f7fe2dd011bcf00eef99a95fd10fb4223cf18f0e744a4347ed44edaecc92"]; // SHA-256 of valid unlock codes
 const FREE_IDS=new Set(SUBJ.flatMap(s=>CASES.filter(c=>c.s===s.id).slice(0,FREE_PER_SUBJECT).map(c=>c.id)));
-let PRO=false;try{PRO=localStorage.getItem("dtp-pro")==="1";}catch(e){}
+let PRO=false;
 let UPG=null;window.aarambhLock=function(pro,upg){if(pro)PRO=true;UPG=upg||null;render();}; // Aarambh app: Pro plan unlocks all cases
 const isLocked=c=>!PRO&&!FREE_IDS.has(c.id);
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -3091,7 +3091,7 @@ const starRow=(n,cls="stars")=>`<span class="${cls}" aria-label="${n} of 3 stars
 const S={view:"home",filter:"All",c:null,tab:"H",seen:new Set(),fresh:null,points:START,hint:false,choice:null,sheet:false,result:null,paywall:false,payMsg:""};
 const app=document.getElementById("app");
 
-function startCase(id){if(isLocked(CASES.find(c=>c.id===id))){S.paywall=true;S.payMsg="";render();return;}const cc=CASES.find(c=>c.id===id),order=cc.o.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}const sp=speakerOf(cc);Object.assign(S,{order,view:"case",c:cc,tab:"H",seen:new Set(),fresh:null,points:START,hint:false,choice:null,sheet:false,result:null,run:(S.run||0)+1,pending:false,speaking:null,introduced:false,manner:0,docLine:null,ptLine:sp.line,chat:[{from:"note",text:cc.set},{from:"pt",text:sp.line}]});render();scrollTo(0,0);}
+function startCase(id){if(isLocked(CASES.find(c=>c.id===id))){if(UPG){UPG("This case",{title:"is a Pro case",sub:"Free in Diagnose the Patient: 2 cases in every subject. Pro unlocks all 250 cases across 19 subjects."});return;}S.paywall=true;S.payMsg="";render();return;}const cc=CASES.find(c=>c.id===id),order=cc.o.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}const sp=speakerOf(cc);Object.assign(S,{order,view:"case",c:cc,tab:"H",seen:new Set(),fresh:null,points:START,hint:false,choice:null,sheet:false,result:null,run:(S.run||0)+1,pending:false,speaking:null,introduced:false,manner:0,docLine:null,ptLine:sp.line,chat:[{from:"note",text:cc.set},{from:"pt",text:sp.line}]});render();scrollTo(0,0);}
 
 function rankInfo(total){let i=0;RANKS.forEach((r,j)=>{if(total>=r[0])i=j;});const cur=RANKS[i],nxt=RANKS[i+1];return{cur,nxt,pct:nxt?((total-cur[0])/(nxt[0]-cur[0]))*100:100};}
 
@@ -3195,9 +3195,7 @@ function paywallView(){
   <div class="pw-top">⭐</div><h2>Unlock all ${CASES.length} cases</h2>
   <p>You’re on the free plan with ${FREE_IDS.size} cases. Pro opens the other ${locked} across all 19 subjects.</p>
   <ul class="pw-list"><li>Every case in Medicine, Surgery, OBGY, Pediatrics and 15 more subjects</li><li>All visuals: X-rays, ECGs, scans and smears</li><li>Full star ranks up to Head of department</li></ul>
-  ${PRO_URL?`<a class="primary pw-buy" href="${PRO_URL}" target="_blank" rel="noopener">Get Pro</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
-  <label class="pw-label" for="procode">Have a Pro code?</label>
-  <div class="pw-row"><input id="procode" autocomplete="off" placeholder="Enter code"><button class="ghost" data-act="redeem">Unlock</button></div>
+  ${PRO_URL?`<a class="primary pw-buy" href="${PRO_URL}" target="_top">Upgrade to Pro on Aarambh</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
   ${S.payMsg?`<p class="pw-msg">${S.payMsg}</p>`:""}
   <div class="sheet-actions"><button class="ghost" data-act="pay-close">Maybe later</button></div>
  </div></div>`;
@@ -3209,9 +3207,8 @@ app.addEventListener("click",e=>{
  if(act==="close-bg"&&e.target!==el)return;
  switch(act){
   case "filter":S.filter=el.dataset.f;render();if(el.classList.contains("more"))scrollTo(0,0);break;
-  case "paywall":if(UPG){UPG("Diagnose the Patient: all cases");break;}S.paywall=true;S.payMsg="";render();break;
+  case "paywall":if(UPG){UPG("All 250 cases",{title:"are in Pro",sub:"Free in Diagnose the Patient: 2 cases in every subject. Pro unlocks all 250 cases across 19 subjects."});break;}S.paywall=true;S.payMsg="";render();break;
   case "pay-close":case "pay-close-bg":if(act==="pay-close-bg"&&e.target!==el)break;S.paywall=false;render();break;
-  case "redeem":{const v=(document.getElementById("procode")||{}).value||"";sha256(v.trim().toUpperCase()).then(h=>{if(PRO_CODE_HASHES.includes(h)){PRO=true;try{localStorage.setItem("dtp-pro","1");}catch(e){}S.paywall=false;S.view="home";render();}else{S.payMsg="That code didn’t work. Check it and try again.";render();}}).catch(()=>{S.payMsg="Couldn’t check the code on this device.";render();});break;}
   case "random":{const pool=CASES.filter(c=>(S.filter==="All"||c.s===S.filter)&&!isLocked(c));const fresh=pool.filter(c=>best[c.id]==null);const pick=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))];startCase(pick.id);break;}
   case "open":startCase(el.dataset.id);break;
   case "home":S.view="home";render();scrollTo(0,0);break;

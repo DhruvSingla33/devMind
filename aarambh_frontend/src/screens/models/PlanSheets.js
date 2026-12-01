@@ -96,7 +96,7 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
     toast(msg || 'Payment failed. Please try again.');
   };
   const showWall = (model) => setWall({ open: true, mode: 'model', name: model.name, model });
-  const showFeatureWall = (name) => setWall({ open: true, mode: 'feature', name, model: null });
+  const showFeatureWall = (name, info) => setWall({ open: true, mode: 'feature', name, info: info || null, model: null });
 
   const closeWall = () => {
     const wasModel = wall.mode === 'model';
@@ -151,7 +151,7 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
           onFailure={onProFailure}
         />
       ) : null}
-      <WallSheet visible={wall.open} mode={wall.mode} name={wall.name} onClose={closeWall} onPro={wallPro} onTry={wallTry} />
+      <WallSheet visible={wall.open} mode={wall.mode} name={wall.name} info={wall.info} onClose={closeWall} onPro={wallPro} onTry={wallTry} />
       {toastEl}
     </>
   );
@@ -400,17 +400,19 @@ function PaySheet({ visible, billing, setBilling, paying, onClose, onPay }) {
   );
 }
 
-function WallSheet({ visible, mode, name, onClose, onPro, onTry }) {
+function WallSheet({ visible, mode, name, info, onClose, onPro, onTry }) {
   const wide = useWide();
   const feature = mode === 'feature';
   return (
     <Sheet visible={visible} onClose={onClose} wide={wide}>
       <LockIcon />
       <H2>
-        {name} {feature ? 'is a Pro condition' : 'is a Pro model'}
+        {name} {feature ? (info?.title || 'is a Pro condition') : 'is a Pro model'}
       </H2>
       <Sub>
-        {feature
+        {feature && info?.sub
+          ? info.sub
+          : feature
           ? 'Free in ECG Lab: normal and sinus rhythms, STEMI, NSTEMI and pericarditis. Pro unlocks arrhythmias, heart blocks, bundle branch blocks, WPW, electrolytes and more.'
           : 'Go Pro to unlock it, along with every model we release next.'}
       </Sub>
