@@ -1,9 +1,55 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 // Web: the model HTML is served same-origin from /public/models, so the parent
-// can call into the frame directly (theme + the ECG Lab's aarambhLock hook).
-export default function ModelFrame({ id, title, isDark, unlocked, onLockedFeature, settingsTick = 0 }) {
+// can call into the frame directly (theme + the ECG Lab's aarambhLock hook) and
+// shares its localStorage. Progress sync seeds that shared localStorage with the
+// user's saved state BEFORE the frame loads, then listens for the lab posting
+// updates back out.
+export default function ModelFrame({
+  id,
+  title,
+  isDark,
+  unlocked,
+  onLockedFeature,
+  onProgress,
+  seed,
+  settingsTick = 0,
+}) {
   const ref = useRef(null);
+  const [src, setSrc] = useState(null);
+
+  // Seed the shared localStorage with saved progress, then point the iframe at
+  // the lab. Delaying src until after seeding guarantees the lab reads the
+  // restored state on its first load.
+  useEffect(() => {
+    try {
+      if (seed && typeof seed === 'object') {
+        Object.keys(seed).forEach((k) => {
+          try {
+            if (seed[k] != null) window.localStorage.setItem(k, seed[k]);
+          } catch {
+            /* quota / blocked */
+          }
+        });
+      }
+    } catch {
+      /* localStorage unavailable */
+    }
+    setSrc(`/models/${id}.html`);
+  }, [id, seed]);
+
+  // Listen for the lab posting its progress out.
+  useEffect(() => {
+    if (!onProgress) return undefined;
+    const handler = (e) => {
+      const msg = e?.data;
+      if (msg && msg.source === 'aarambh-lab' && msg.type === 'progress') {
+        onProgress(msg);
+      }
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, [onProgress]);
 
   // Header gear: each tick toggles the model's own settings dropdown.
   useEffect(() => {
@@ -34,7 +80,7 @@ export default function ModelFrame({ id, title, isDark, unlocked, onLockedFeatur
   return (
     <iframe
       ref={ref}
-      src={`/models/${id}.html`}
+      src={src || undefined}
       title={title}
       onLoad={sync}
       allow="autoplay; fullscreen"

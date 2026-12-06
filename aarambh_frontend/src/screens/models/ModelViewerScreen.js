@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { FONTS, usePalette } from './aarambhPalette';
@@ -6,6 +6,8 @@ import { getModel } from './modelsData';
 import { markSeen } from './modelsStore';
 import ModelFrame from './ModelFrame';
 import { usePlanSheets } from './PlanSheets';
+import { useAuth } from '../../context/AuthContext';
+import { getProgress, saveProgress } from '../../api/progress.api';
 
 // Full-screen viewer for one model (design: #viewer). The model itself is the
 // original standalone HTML, shown in an iframe (web) / WebView (native).
@@ -26,6 +28,78 @@ export default function ModelViewerScreen({ route, navigation }) {
     onWallClosed: goHome,
   });
   const locked = m?.pro && !plan.isPro;
+
+  // --- Database progress sync (only for signed-in users) ---
+  const { user } = useAuth();
+  const [seed, setSeed] = useState(null);
+  // When logged out there is nothing to fetch, so we're "ready" immediately and
+  // the lab just uses its own on-device localStorage.
+  const [seedReady, setSeedReady] = useState(!user);
+  const saveTimer = useRef(null);
+  const pending = useRef(null);
+
+  // Fetch this user's saved progress for the model, then let the frame load.
+  useEffect(() => {
+    if (!m || locked) return undefined;
+    if (!user) {
+      setSeed(null);
+      setSeedReady(true);
+      return undefined;
+    }
+    let alive = true;
+    setSeedReady(false);
+    // Never block the lab for long on a slow network — fall back to local-only.
+    const fallback = setTimeout(() => alive && setSeedReady(true), 2500);
+    getProgress(m.id)
+      .then((row) => {
+        if (!alive) return;
+        setSeed(row?.data && typeof row.data === 'object' ? row.data : null);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!alive) return;
+        clearTimeout(fallback);
+        setSeedReady(true);
+      });
+    return () => {
+      alive = false;
+      clearTimeout(fallback);
+    };
+  }, [m?.id, locked, user]);
+
+  const flushSave = useCallback(() => {
+    const payload = pending.current;
+    pending.current = null;
+    if (!payload || !user || !m) return;
+    saveProgress(m.id, payload).catch(() => {});
+  }, [user, m]);
+
+  // The lab posts its localStorage state out (already debounced on its side);
+  // debounce once more here before persisting.
+  const handleProgress = useCallback(
+    (msg) => {
+      if (!user || !msg?.data) return;
+      const s = msg.summary || {};
+      pending.current = {
+        data: msg.data,
+        stars: s.stars,
+        bestScore: s.bestScore,
+        completedCount: s.completedCount,
+        streak: s.streak,
+      };
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(flushSave, 1200);
+    },
+    [user, flushSave]
+  );
+
+  // Persist whatever is pending when leaving the screen.
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      flushSave();
+    };
+  }, [flushSave]);
 
   useEffect(() => {
     if (!m) return;
@@ -74,13 +148,15 @@ export default function ModelViewerScreen({ route, navigation }) {
       ) : null}
 
       <View style={{ flex: 1 }}>
-        {!locked ? (
+        {!locked && seedReady ? (
           <ModelFrame
             id={m.id}
             title={m.name}
             isDark={dark}
             unlocked={plan.isPro}
             onLockedFeature={plan.showFeatureWall}
+            onProgress={handleProgress}
+            seed={seed}
             settingsTick={settingsTick}
           />
         ) : null}

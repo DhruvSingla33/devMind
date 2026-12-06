@@ -1452,17 +1452,18 @@ const PLAY='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 2.5v11l9
 /* ================= PRO LOCK ================= */
 function fnv(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
 function checkKey(k){const m=/^LUNG-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec((k||"").trim().toUpperCase());if(!m)return false;return(fnv(m[1]+m[2]+CONFIG.salt)%1679616).toString(36).toUpperCase().padStart(4,"0")===m[3]}
-const MODE="free";let PRO=MODE==="pro";if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
+const MODE="free";let PRO=MODE==="pro",UPG=null;window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;try{renderLocks()}catch(e){}};if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
 const FREE={d:["normal","pneu","asthma","copd","eff","ptx"],tool:["listen","perc"],alv:["normal","pneu","asthma","emph","eff","ptx"],cases:8,fc:[0,1,2,3,4,5,6,8,9,18,19,20,28,29,38]};
 let mystery=null;
 function locked(kind,id){if(PRO)return false;if(kind==="ctrl"||kind==="test"||kind==="blind")return false;if(mystery&&mystery.i!==undefined&&mystery.i<FREE.cases&&(kind==="tool"||kind==="ctrl"))return false;
  if(kind==="d")return!FREE.d.includes(id);if(kind==="tool")return!FREE.tool.includes(id);if(kind==="alv")return!FREE.alv.includes(id);if(kind==="case")return id>=FREE.cases;return true}
-function openPro(reason){$("keybox").style.display=MODE==="keyed"?"":"none";$("freenote").style.display=MODE==="free"?"":"none";$("proreason").textContent=reason||"This feature is part of Pro.";$("price").innerHTML=`${CONFIG.price} <small>${CONFIG.priceNote}</small>`;$("buy").href=CONFIG.buyUrl;$("kmsg").textContent="";$("pro").classList.add("on");setTimeout(()=>$("prox").focus(),50)}
+function openPro(reason){if(UPG){UPG(reason||"This feature",{title:" ",sub:"Free in Lung Sounds Lab: 6 conditions, listen and percuss, 8 ward-round cases, 15 flashcards and 6 alveoli cut-aways. Pro unlocks fibrosis, pulmonary oedema, bronchiectasis, upper-airway obstruction, pleurisy and ARDS, chest expansion and trachea checks, all 26 cases, all 46 flashcards, all 11 cut-aways and the zone hunt."});return;}$("keybox").style.display=MODE==="keyed"?"":"none";$("freenote").style.display=MODE==="free"?"":"none";$("proreason").textContent=reason||"This feature is part of Pro.";$("price").innerHTML=`${CONFIG.price} <small>${CONFIG.priceNote}</small>`;$("buy").href=CONFIG.buyUrl;$("kmsg").textContent="";$("pro").classList.add("on");setTimeout(()=>$("prox").focus(),50)}
 function gate(kind,id,reason){if(locked(kind,id)){openPro(reason);return true}return false}
 $("prox").onclick=()=>$("pro").classList.remove("on");$("pro").onclick=e=>{if(e.target.id==="pro")$("pro").classList.remove("on")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("pro").classList.remove("on");closeFocus()}});
 $("act").onclick=()=>{const k=$("key").value.trim().toUpperCase();if(checkKey(k)){PRO=true;try{localStorage.setItem("lsl-pro",k)}catch(e){}$("kmsg").textContent="Pro unlocked. Thank you!";renderLocks();setTimeout(()=>$("pro").classList.remove("on"),900)}else $("kmsg").textContent="That key isn’t valid. Check it and try again."};
 $("probtn").onclick=()=>{if(PRO)toast(MODE==="pro"?"You have the Pro edition: everything is unlocked.":"Pro is active on this device.");else openPro("Unlock everything in Lung Lab.")};
+try{if((window.parent&&window.parent!==window)||window.ReactNativeWebView)$("probtn").style.display="none";}catch(e){}
 
 /* ================= SOUND DESCRIPTIONS ================= */
 const SND={
@@ -1961,5 +1962,10 @@ function loop(){requestAnimationFrame(loop);const now=performance.now()/1000,dt=
 if(window.THREE&&THREE.OrbitControls){initChest();initAlv();renderLocks();setDisease("normal");deal(true);loop()}else{$("hint1").textContent="3D library failed to load."}
 }
 </script>
+<script>/* Aarambh progress bridge */(function(){var P=["lsl-"],SUM=null;
+function collect(){var all={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k==="lsl-pro")continue;for(var j=0;j<P.length;j++){if(k.indexOf(P[j])===0){all[k]=localStorage.getItem(k);break}}}}catch(e){}return all}
+function send(){try{var d=collect(),msg={source:"aarambh-lab",type:"progress",data:d};if(SUM){try{msg.summary=SUM(d)}catch(e){}}if(window.parent&&window.parent!==window)window.parent.postMessage(msg,"*");if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(msg))}catch(e){}}
+try{var _s=localStorage.setItem.bind(localStorage),_r=localStorage.removeItem.bind(localStorage),t=null,sched=function(){if(t)clearTimeout(t);t=setTimeout(send,800)};localStorage.setItem=function(k,v){_s(k,v);sched()};localStorage.removeItem=function(k){_r(k);sched()}}catch(e){}
+window.aarambhExportProgress=send})();</script>
 </body>
 </html>

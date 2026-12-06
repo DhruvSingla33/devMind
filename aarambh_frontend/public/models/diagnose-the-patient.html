@@ -3231,5 +3231,10 @@ app.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.sheet){S.sheet=false;render();}});
 render();
 </script>
+<script>/* Aarambh progress bridge */(function(){var P=["dtp-"];function SUM(d){var best={};try{best=JSON.parse(d["dtp-best"]||"{}")||{}}catch(e){}var streak=0;try{streak=+(d["dtp-streak"]||0)||0}catch(e){}var sf=function(s){return s>=60?3:s>=40?2:s>=10?1:0};var stars=0,bs=0,n=0;for(var k in best){if(!Object.prototype.hasOwnProperty.call(best,k))continue;var v=+best[k]||0;stars+=sf(v);if(v>bs)bs=v;n++}return{stars:stars,bestScore:bs,completedCount:n,streak:streak}}
+function collect(){var all={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k==="lsl-pro")continue;for(var j=0;j<P.length;j++){if(k.indexOf(P[j])===0){all[k]=localStorage.getItem(k);break}}}}catch(e){}return all}
+function send(){try{var d=collect(),msg={source:"aarambh-lab",type:"progress",data:d};if(SUM){try{msg.summary=SUM(d)}catch(e){}}if(window.parent&&window.parent!==window)window.parent.postMessage(msg,"*");if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(msg))}catch(e){}}
+try{var _s=localStorage.setItem.bind(localStorage),_r=localStorage.removeItem.bind(localStorage),t=null,sched=function(){if(t)clearTimeout(t);t=setTimeout(send,800)};localStorage.setItem=function(k,v){_s(k,v);sched()};localStorage.removeItem=function(k){_r(k);sched()}}catch(e){}
+window.aarambhExportProgress=send})();</script>
 </body>
 </html>

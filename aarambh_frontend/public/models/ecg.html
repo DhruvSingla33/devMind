@@ -1460,10 +1460,17 @@ document.getElementById('pX').onclick=close;document.getElementById('pLater').on
 W.addEventListener('click',e=>{if(e.target===W)close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 const hdr=document.querySelector('header');
+if(!((window.parent&&window.parent!==window)||window.ReactNativeWebView)){
 hdr.insertAdjacentHTML('beforeend','<div class="prohdr">Free version <button id="pHdr">Unlock Pro</button></div>');
 document.getElementById('pHdr').onclick=()=>proWall('Everything in ECG Lab','');
+}
 window.aarambhLock(false,proWall);
 }
 </script>
+<script>/* Aarambh progress bridge */(function(){var P=["ecglab-"],SUM=null;
+function collect(){var all={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k==="lsl-pro")continue;for(var j=0;j<P.length;j++){if(k.indexOf(P[j])===0){all[k]=localStorage.getItem(k);break}}}}catch(e){}return all}
+function send(){try{var d=collect(),msg={source:"aarambh-lab",type:"progress",data:d};if(SUM){try{msg.summary=SUM(d)}catch(e){}}if(window.parent&&window.parent!==window)window.parent.postMessage(msg,"*");if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(msg))}catch(e){}}
+try{var _s=localStorage.setItem.bind(localStorage),_r=localStorage.removeItem.bind(localStorage),t=null,sched=function(){if(t)clearTimeout(t);t=setTimeout(send,800)};localStorage.setItem=function(k,v){_s(k,v);sched()};localStorage.removeItem=function(k){_r(k);sched()}}catch(e){}
+window.aarambhExportProgress=send})();</script>
 </body>
 </html>

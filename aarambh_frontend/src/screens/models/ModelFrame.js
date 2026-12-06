@@ -1,20 +1,34 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { WebView } from 'react-native-webview';
 
 // Native: model HTML loads from the production web origin (like BlogFrame).
-// Theme and the ECG Lab's aarambhLock hook are driven by injected JS; locked
-// condition taps come back via postMessage.
+// Theme and the aarambhLock hook are driven by injected JS; locked condition
+// taps and progress updates come back via postMessage. Saved progress is
+// written into the WebView's localStorage before the page scripts run.
 const BASE_URL = 'https://aarambhstudy.in';
 
-export default function ModelFrame({ id, isDark, unlocked, onLockedFeature, settingsTick = 0 }) {
+export default function ModelFrame({
+  id,
+  isDark,
+  unlocked,
+  onLockedFeature,
+  onProgress,
+  seed,
+  settingsTick = 0,
+}) {
   const ref = useRef(null);
 
-  // Header gear: each tick toggles the model's own settings dropdown.
-  useEffect(() => {
-    if (settingsTick) ref.current?.injectJavaScript('window.aarambhSettings && window.aarambhSettings(); true;');
-  }, [settingsTick]);
+  // Runs before the lab's own scripts: restores saved localStorage keys so the
+  // lab reads them on first load.
+  const seedScript = useMemo(() => {
+    const json = JSON.stringify(seed && typeof seed === 'object' ? seed : {});
+    return `(function(){try{var s=${json};Object.keys(s).forEach(function(k){try{if(s[k]!=null)localStorage.setItem(k,s[k]);}catch(e){}});}catch(e){}})(); true;`;
+  }, [seed]);
 
-  const script = `(function(){try{
+  // Remount the WebView when the seed changes so the before-content script re-runs.
+  const webKey = useMemo(() => `${id}:${seedScript.length}`, [id, seedScript]);
+
+  const themeScript = `(function(){try{
     document.documentElement.setAttribute('data-theme', ${JSON.stringify(isDark ? 'dark' : 'light')});
     window.dispatchEvent(new Event('resize'));
     if (window.aarambhLock) window.aarambhLock(${unlocked ? 'true' : 'false'}, function(name, info){
@@ -22,24 +36,30 @@ export default function ModelFrame({ id, isDark, unlocked, onLockedFeature, sett
     });
   }catch(e){}})(); true;`;
 
-  useEffect(() => {
-    ref.current?.injectJavaScript(script);
-  }, [script]);
+  React.useEffect(() => {
+    ref.current?.injectJavaScript(themeScript);
+  }, [themeScript]);
+
+  React.useEffect(() => {
+    if (settingsTick) ref.current?.injectJavaScript('window.aarambhSettings && window.aarambhSettings(); true;');
+  }, [settingsTick]);
 
   const onMessage = useCallback(
     (e) => {
       try {
         const msg = JSON.parse(e.nativeEvent.data);
         if (msg.type === 'locked') onLockedFeature?.(msg.name, msg.info);
+        else if (msg.source === 'aarambh-lab' && msg.type === 'progress') onProgress?.(msg);
       } catch {
         // ignore non-JSON messages
       }
     },
-    [onLockedFeature]
+    [onLockedFeature, onProgress]
   );
 
   return (
     <WebView
+      key={webKey}
       ref={ref}
       source={{ uri: `${BASE_URL}/models/${id}.html` }}
       style={{ flex: 1 }}
@@ -47,7 +67,8 @@ export default function ModelFrame({ id, isDark, unlocked, onLockedFeature, sett
       javaScriptEnabled
       domStorageEnabled
       mediaPlaybackRequiresUserAction={false}
-      onLoadEnd={() => ref.current?.injectJavaScript(script)}
+      injectedJavaScriptBeforeContentLoaded={seedScript}
+      onLoadEnd={() => ref.current?.injectJavaScript(themeScript)}
       onMessage={onMessage}
     />
   );
