@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABG Lab · Free version</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly senior registrar teaching at the bedside
+   IDEA: a pocket app of ABG tools; home screen launches each way of learning
+   PICTURE: the acid–base map with the patient's dot, plus the 6-step ladder
+   COLOUR: Aarambh family; warm = acidosis, cool = alkalosis
+   TYPE: Bricolage Grotesque titles, Atkinson Hyperlegible body; LAYOUT: home grid, then one screen at a time */
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --surface2:#e3e9e6; --ink:#14232b; --muted:#5d6d72; --line:#d3dcd8;
+  --accent:#c8323c; --accent-ink:#ffffff; --hl:#e8890c; --good:#1f9d5c;
+  --ma:#e4572e; --mk:#3b6fd6; --ra:#b7791f; --rk:#16a394;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1619; --surface:#152127; --surface2:#1c2b32; --ink:#e4edef; --muted:#93a6ab; --line:#26373e;
+  --accent:#ff5d63; --accent-ink:#150a0b; --hl:#ffa733; --good:#3ee08f;
+  --ma:#ff7a52; --mk:#7aa2ff; --ra:#e0a84a; --rk:#3fd1bf; color-scheme: dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1619; --surface:#152127; --surface2:#1c2b32; --ink:#e4edef; --muted:#93a6ab; --line:#26373e;
+  --accent:#ff5d63; --accent-ink:#150a0b; --hl:#ffa733; --good:#3ee08f;
+  --ma:#ff7a52; --mk:#7aa2ff; --ra:#e0a84a; --rk:#3fd1bf; color-scheme: dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+h1,h2,h3{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.015em}
+h1{font-size:clamp(32px,6.5vw,50px);font-weight:800;line-height:1.02}
+h2{font-size:clamp(22px,4vw,28px);font-weight:800}
+h3{font-size:17px;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.phead span{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface2);border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px;background:var(--ink);color:var(--bg);text-decoration:none;min-height:44px}
+.btn.acc{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;padding:6px 0;font-size:14px}
+.hint{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
+.pillstat{display:inline-block;background:var(--surface2);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.scorebar{display:flex;gap:6px;flex-wrap:wrap}
+
+/* home */
+.hero{display:grid;gap:18px;align-items:center;margin-bottom:18px}
+@media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr}}
+.hero p{color:var(--muted);font-size:17px;margin:10px 0 0;max-width:46ch}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.stat small{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.heromap{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:10px}
+.tiles{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;min-height:112px;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--muted)}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;display:block;line-height:1.2}
+.tile span.d{color:var(--muted);font-size:14.5px;display:block;margin-top:3px}
+.tile em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-top:6px}
+.tile.big{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile.big span.d,.tile.big em{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+
+.sechead{margin:22px 0 10px}
+
+/* screen bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;margin:-18px -14px 14px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .home{display:flex;align-items:center;gap:4px;border:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 12px 7px 8px;font-weight:700;min-height:40px}
+.bar .home svg{width:18px;height:18px}
+.bar h2{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* printout */
+.print{font-variant-numeric:tabular-nums;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr) 26px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow.calc{background:var(--surface2)}
+.prow .n{font-weight:700}
+.prow .n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.prow .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;line-height:1.1;text-align:right}
+.prow .v small{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-left:3px}
+.prow .r{font-size:12.5px;color:var(--muted);text-align:right}
+.prow .f{font-weight:800;text-align:center;border-radius:8px;font-size:14px;line-height:22px}
+.f.hi{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.f.lo{background:color-mix(in srgb,var(--mk) 18%,transparent);color:var(--mk)}
+.phbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.phbig b{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(40px,9vw,56px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.phbig span{font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface2)}
+.phbig span.acid{background:color-mix(in srgb,var(--ma) 22%,var(--surface))}
+.phbig span.alk{background:color-mix(in srgb,var(--mk) 22%,var(--surface))}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.verdict small{display:block;font-weight:400;opacity:.8;font-size:13px;margin-bottom:2px}
+.mapwrap svg{display:block;width:100%;height:auto}
+@media(max-width:600px){.mapwrap svg text{font-size:21px}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dot{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.35}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:12px 1fr;gap:4px 10px}
+.steps li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--good)}
+.steps li.warn::before{background:var(--hl)}.steps li.bad::before{background:var(--accent)}.steps li.info::before{background:var(--muted)}
+.steps b{display:block}
+.steps .calc{grid-column:2;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* solver */
+.sgrid{display:grid;gap:14px}
+@media(min-width:940px){.sgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.aside{position:sticky;top:76px}}
+.srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.srcbar select{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:44px;max-width:100%}
+.story{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--hl);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.story b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.story p{margin:4px 0 0}
+.story ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.editor{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.fld{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--bg)}
+.fld label{display:block;font-size:13px;font-weight:700}
+.fld label small{font-weight:400;color:var(--muted)}
+.fld .row{display:flex;align-items:center;gap:6px;margin-top:4px}
+.fld input{width:100%;border:0;background:none;color:var(--ink);font:inherit;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;text-align:center;padding:2px 0;font-variant-numeric:tabular-nums}
+.fld input:focus{outline:none}
+.fld:focus-within{border-color:var(--ink)}
+.fld button{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:18px;font-weight:800;line-height:1}
+.phlive{grid-column:1/-1;background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14px}
+.ladder{display:grid;gap:10px}
+.lstep{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative}
+.lstep.locked{opacity:.5}
+.lstep.active{border-color:var(--ink);box-shadow:0 6px 22px color-mix(in srgb,var(--ink) 10%,transparent)}
+.lstep h3{display:flex;align-items:center;gap:10px;font-size:18px}
+.lstep h3 .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--surface2);font-size:14px;flex:none}
+.lstep.active h3 .n{background:var(--ink);color:var(--bg)}
+.lstep.done h3 .n{background:var(--good);color:#fff}
+.lstep.miss h3 .n{background:var(--accent);color:#fff}
+.lstep .q{margin:8px 0 2px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;font-size:15px;text-align:left;min-height:44px}
+.chips button:hover:not([disabled]){border-color:var(--muted)}
+.chips button.right{border-color:#1f9d5c;background:color-mix(in srgb,#1f9d5c 14%,var(--surface))}
+.chips button.wrong{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.chips button[disabled]{cursor:default}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.numrow input{width:130px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.numrow input:focus{outline:none;border-color:var(--ink)}
+.ex{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:15px}
+.ex .calc{display:block;color:var(--muted);font-size:13.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.ex .tick{font-weight:800}
+.progress{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:4px 0 12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--ma),var(--mk));transition:width .3s}
+.finale{border-radius:18px;padding:14px;background:var(--ink);color:var(--bg)}
+.finale small{opacity:.8}
+.finale h3{font-size:20px;margin:2px 0 6px}
+.finale p{margin:6px 0 0;opacity:.9;font-size:15px}
+.finale .btn{background:var(--bg);color:var(--ink)}
+.mapcover{position:relative}
+.mapcover .veil{margin-top:6px;font-size:13.5px;color:var(--muted);font-weight:700}
+
+/* flashcards */
+.deckbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card3d{perspective:1400px;max-width:560px;margin:0 auto}
+.flip{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.flip.on{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;font-weight:400;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent);cursor:pointer}
+.face.bk{transform:rotateY(180deg)}
+.face .tap{text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;margin-top:10px}
+.fcbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.fcbtns .btn{min-width:150px}
+
+/* ward + quiz bits */
+.bed{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.bed .no{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;line-height:1.05;text-align:center;font-size:12px;flex:none}
+.bed .no b{display:block;font-size:22px}
+.opts{display:grid;gap:8px;margin-top:10px}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font-size:15.5px;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--muted)}
+.opt .k{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface2);font-weight:800;flex:none}
+.opt.right{border-color:#1f9d5c;background:color-mix(in srgb,#1f9d5c 13%,var(--surface))}
+.opt.right .k{background:#1f9d5c;color:#fff}
+.opt.wrong{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.opt.wrong .k{background:var(--accent);color:#fff}
+.opt[disabled]{cursor:default}
+.qtext{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(18px,3.4vw,22px);font-weight:600;margin:14px 0 0}
+.report{display:grid;gap:6px;margin-top:10px}
+.report div{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.result{text-align:center;padding:12px 0}
+.result .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:64px;line-height:1;margin:10px 0}
+.qgrid{display:grid;gap:12px}
+@media(min-width:900px){.qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+
+/* drills + cases + library */
+.task{background:var(--surface2);border-radius:14px;padding:12px 14px;margin:12px 0}
+.task b{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;display:block}
+.task p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.given{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.given span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.given small{display:block;font-size:11.5px;color:var(--muted)}
+.given b{font-size:18px}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;background:var(--surface2)}
+.fb.ok{background:color-mix(in srgb,#1f9d5c 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.fb code{font-family:inherit;font-weight:700}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ccard{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px;min-height:124px}
+.ccard:hover{border-color:var(--muted)}
+.ccard .cnum{font-size:12.5px;font-weight:800;color:var(--accent)}
+.ccard b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;line-height:1.2}
+.ccard .cwho{color:var(--muted);font-size:14px}
+.ccard .cfoot{margin-top:auto;padding-top:8px;font-weight:700;font-size:14px}
+.pt{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pt .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--ma),var(--mk));flex:none}
+.pt b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px}
+.pt p{margin:2px 0 0;color:var(--muted)}
+.vit{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.vit span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;min-width:72px}
+.vit small{font-size:11.5px;color:var(--muted)}
+.cstep{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+.cstep h3{display:flex;align-items:center;gap:10px;font-size:18px}
+.cstep h3 .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:14px;flex:none}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 12px;font-size:14px}
+.qchips button[disabled]{opacity:.45;cursor:default}
+.qa{display:grid;gap:6px;margin-top:8px}.qa:empty{display:none}
+.qai{background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.qai b{display:block;font-size:13px;color:var(--muted)}
+.expl{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface2)}
+.expl.show{display:block}
+.resrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.resrow span{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;background:var(--surface2)}
+.resrow .good{background:color-mix(in srgb,#1f9d5c 20%,var(--surface))}
+.resrow .bad{background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.after{margin-top:12px;display:grid;gap:12px}
+@media(min-width:900px){.after{grid-template-columns:1fr 1fr;align-items:start}}
+.back{border:0;background:none;font-weight:700;padding:6px 0;margin-bottom:8px;font-size:15px}
+.libgrid{display:grid;gap:14px}
+@media(min-width:900px){.libgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.info .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--surface2);margin:6px 0 10px}
+.info p{margin:0 0 10px}.info h3{margin:12px 0 4px}
+.pearl{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.grp-label{font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:700}
+/* pocket */
+.pocket{display:grid;gap:12px}
+@media(min-width:860px){.pocket{grid-template-columns:1fr 1fr}}
+.pocket table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.pocket td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.pocket td:last-child{text-align:right;white-space:nowrap}
+.pocket ol,.pocket ul{margin:0;padding-left:20px}.pocket li{margin:5px 0}
+.mn{display:grid;gap:8px}
+.mn div{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.mn b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;display:block}
+.foot{font-size:13px;color:var(--muted);margin-top:22px;max-width:70ch}
+
+.ccard.lockd{border-style:dashed;opacity:.8}
+.prohdr{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.prohdr button{border:0;border-radius:999px;padding:6px 12px;font-weight:700;background:var(--accent);color:var(--accent-ink);font-size:14px}
+.pwall{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:620px){.pwall{align-items:center;padding:20px}}
+.pwall .sheet{background:var(--surface);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+@media(min-width:620px){.pwall .sheet{border-radius:24px}}
+.pwall .lockic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:24px;margin-bottom:8px}
+.pwall h2{font-size:24px;margin:4px 0 6px}
+.pwall p{color:var(--muted);margin:0 0 12px}
+.pwall ul{margin:0 0 14px;padding-left:20px}
+.pwall .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:12px;background:var(--surface2);font-size:18px}
+.pwall .btn{width:100%;margin-top:8px}
+
+.felt{background:radial-gradient(120% 120% at 30% 20%,#2e7d5b,#1b5a41);border-radius:28px;padding:clamp(16px,3vw,28px);box-shadow:inset 0 0 0 6px #6b4a2b,inset 0 0 40px rgba(0,0,0,.35)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:20px;padding:6px}
+@media(max-width:600px){.tcard{aspect-ratio:4/5}.tcards{gap:14px}}
+.tcard{position:relative;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;padding:14px 10px;border:0;border-radius:14px;background:#fffdf8;color:#14232b;transform:rotate(var(--r));box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s}
+.tcard::before{content:"";position:absolute;inset:7px;border:1.5px solid #e4d9c4;border-radius:10px;pointer-events:none}
+.tcard:hover,.tcard:focus-visible{transform:rotate(0) translateY(-6px) scale(1.03);box-shadow:0 14px 26px rgba(0,0,0,.4)}
+.tcard .cn{position:absolute;top:12px;left:14px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;color:#c8323c}
+.tcard b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;line-height:1.15}
+.tcard small{font-size:12.5px;color:#5d6d72;font-weight:700}
+.tcard.done{background:#eef7f1}
+.tcard.done small{color:#1f9d5c}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.bedc{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;min-height:118px}
+.bedc:hover{border-color:var(--muted)}
+.bedc .bn{font-size:12.5px;font-weight:800;color:var(--accent)}
+.bedc b{font-family:'Bricolage Grotesque',sans-serif;font-size:17px}
+.bedc small{color:var(--muted);font-size:13.5px;line-height:1.3}
+.bedc em{font-style:normal;font-size:12.5px;font-weight:700;margin-top:auto;padding-top:6px}
+.bedc.good{border-color:#1f9d5c;background:color-mix(in srgb,#1f9d5c 9%,var(--surface))}
+.bedc.part{border-color:var(--hl)}
+.bedc.lockd{border-style:dashed;opacity:.7;min-height:0}
+.bedc.lockd small{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="s-home" data-screen="home">
+  <div class="hero">
+    <div>
+      <h1>ABG Lab</h1>
+      <p>Interpret any blood gas in six simple steps. Learn the method, practise until it’s automatic, then use it on real patients.</p>
+      <div class="stats" id="stats"></div>
+      <div class="prohdr" id="proHdr" hidden>Free version <button id="pHdrBtn">Unlock Pro</button></div>
+    </div>
+    <div class="heromap mapwrap" id="heroMap" aria-hidden="true"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- SOLVE / BUILD -->
+<section id="s-solve" data-screen="solve" hidden>
+  <div class="bar"><button class="home" data-go="">‹ Home</button><h2 id="solveTitle">Solve a gas</h2></div>
+  <div class="srcbar">
+    <button class="btn acc" id="sRandom">🎲 Random gas</button>
+    <select id="sPick" aria-label="Load a classic gas"><option value="">Load a classic gas…</option></select>
+    <button class="btn ghost" id="sEdit" aria-pressed="false">✎ Enter my own values</button>
+  </div>
+  <div class="story" id="sStory" hidden></div>
+  <div class="sgrid">
+    <div>
+      <section class="panel" style="margin-bottom:12px">
+        <div class="phead"><h3>The blood gas</h3><span id="sNote">Arterial, room air</span></div>
+        <div id="sPrint"></div>
+        <div class="editor" id="sEditor" hidden></div>
+      </section>
+      <div class="phead" style="margin:4px 2px 6px"><h3>Interpret it, step by step</h3><div class="seg" id="sMode" role="group" aria-label="Mode"><button data-m="teach">Teach me</button><button data-m="show">Show answers</button></div></div>
+      <div class="progress"><i id="sProg"></i></div>
+      <div class="ladder" id="ladder"></div>
+    </div>
+    <div class="aside">
+      <section class="panel" style="margin-bottom:12px">
+        <div class="phead"><h3>Acid–base map</h3><span>The dot is your patient</span></div>
+        <div class="mapcover"><div class="mapwrap" id="sMap"></div><div class="veil" id="sVeil">The dot appears once you’ve found the primary disorder.</div></div>
+        <div class="legend" id="sLegend"></div>
+      </section>
+      <div id="sFinal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="s-flash" data-screen="flash" hidden>
+  <div class="bar"><button class="home" data-go="">‹ Home</button><h2>Flashcards</h2></div>
+  <div class="deckbar"><div class="seg" id="fSize" role="group" aria-label="Tables"></div><span class="pillstat" id="fLeft"></span></div>
+  <div id="fBody"></div>
+</section>
+
+<!-- WARD ROUND -->
+<section id="s-ward" data-screen="ward" hidden>
+  <div class="bar"><button class="home" data-go="">‹ Home</button><h2>Ward round</h2></div>
+  <div id="wBody"></div>
+</section>
+
+<!-- CASES -->
+<section id="s-cases" data-screen="cases" hidden>
+  <div class="bar"><button class="home" data-go="">‹ Home</button><h2>Patient cases</h2></div>
+  <div id="casesBody"></div>
+</section>
+
+<!-- DRILLS -->
+<section id="s-drills" data-screen="drills" hidden>
+  <div class="bar"><button class="home" data-go="">‹ Home</button><h2>Calculation drills</h2></div>
+  <section class="panel">
+    <div class="phead"><div class="seg" id="cTypes" role="group" aria-label="Calculation"></div><span class="pillstat" id="cScore">Score 0 / 0</span></div>
+    <div class="task"><b id="cTitle"></b><p id="cHow"></p></div>
+    <div class="given" id="cGiven"></div>
+    <form class="numrow" id="cForm"><input id="cIn" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="Answer"><span id="cUnit" style="color:var(--muted)"></span><button class="btn acc" type="submit">Check</button></form>
+    <div class="fb" id="cFb" hidden></div>
+    <div class="btns"><button class="btn ghost" id="cShow">Show working</button><button class="btn" id="cNext">Next</button></div>
+  </section>
+  <details class="panel" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">Formula sheet and normal values</summary><div class="pocket" style="margin-top:10px">
+    <div><h3>Normal values</h3><table style="margin-top:6px"><tr><td>pH</td><td>7.35–7.45</td></tr><tr><td>PaCO₂</td><td>35–45 mmHg</td></tr><tr><td>HCO₃⁻</td><td>22–26 mmol/L</td></tr><tr><td>PaO₂ (room air)</td><td>80–100 mmHg</td></tr><tr><td>Anion gap</td><td>12 ± 2</td></tr><tr><td>A–a gradient</td><td>≈ age ÷ 4 + 4</td></tr></table></div>
+    <div><h3>Formulas</h3><ul style="margin-top:8px">
+      <li>Anion gap = Na⁺ − (Cl⁻ + HCO₃⁻)</li>
+      <li>Corrected AG = AG + 2.5 × (4 − albumin g/dL)</li>
+      <li>Winter’s: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2</li>
+      <li>Metabolic alkalosis: PaCO₂ = 0.7 × HCO₃⁻ + 21 ± 2</li>
+      <li>Respiratory acidosis: HCO₃⁻ ↑ 1 per 10 (acute), 3.5 per 10 (chronic)</li>
+      <li>Respiratory alkalosis: HCO₃⁻ ↓ 2 per 10 (acute), 4–5 per 10 (chronic)</li>
+      <li>Delta ratio = (AG − 12) ÷ (24 − HCO₃⁻)</li>
+      <li>A–a = [FiO₂ × 713 − PaCO₂ ÷ 0.8] − PaO₂</li></ul></div></div></details>
+</section>
+
+<p class="foot">A teaching tool built on standard bedside formulas. Real interpretation always depends on the clinical picture. For learning only.</p>
+</div>
+
+<div class="pwall" id="pWall" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="sheet">
+  <button class="x" id="pX" aria-label="Close">✕</button>
+  <div class="lockic">🔒</div>
+  <h2 id="pwTitle"></h2><p>Free: 5 classic gases in Solve a gas, 4 calculation drills, 4 ward patients, 1 flashcard table and 4 patient cases. Pro unlocks everything:</p>
+  <ul><li>Unlimited random gases and entering your own values</li><li>All 15 classic gases</li><li>Anion gap and corrected anion gap drills</li><li>All 20 ward‑round patients</li><li>All 4 flashcard tables (20 cards)</li><li>All 20 patient cases</li></ul>
+  <a class="btn acc" id="pGo" target="_blank" rel="noopener">Get Pro</a>
+  <p id="pSoon" style="text-align:center;margin:10px 0 0;font-size:14px" hidden>Pro is launching soon. Ask us about early access.</p>
+  <button class="btn ghost" id="pLater">Maybe later</button>
+</div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const U=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const store={get(k,d){try{const v=localStorage.getItem('abglab-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('abglab-'+k,JSON.stringify(v));}catch(e){}}};
+const phOf=(P,H)=>6.1+Math.log10(H/(0.03*P));
+const f1=x=>(Math.round(x*10)/10).toFixed(1),f0=x=>String(Math.round(x)),f2=x=>x.toFixed(2);
+/* ============ ENGINE ============ */
+const CODES={
+ normal:'Normal acid–base status',
+ hagma_comp:'High anion gap metabolic acidosis, appropriately compensated',
+ nagma_comp:'Normal anion gap metabolic acidosis, appropriately compensated',
+ metalk_comp:'Metabolic alkalosis, appropriately compensated',
+ racid_acute:'Acute respiratory acidosis',
+ racid_chronic:'Chronic (compensated) respiratory acidosis',
+ racid_aoc:'Acute‑on‑chronic respiratory acidosis',
+ ralk_acute:'Acute respiratory alkalosis',
+ ralk_chronic:'Chronic respiratory alkalosis',
+ hagma_racid:'High anion gap metabolic acidosis + respiratory acidosis',
+ hagma_ralk:'High anion gap metabolic acidosis + respiratory alkalosis',
+ hagma_metalk:'High anion gap metabolic acidosis + metabolic alkalosis',
+ hagma_nagma:'High anion gap + normal anion gap metabolic acidosis',
+ metalk_ralk:'Metabolic alkalosis + respiratory alkalosis'};
+function analyse(v){
+  const P=v.pco2,H=v.hco3,ph=phOf(P,H),st=[],r={ph,steps:st};
+  const add=(k,t,txt,calc)=>st.push({k,t,txt,calc});
+  const emia=ph<7.35?'acid':ph>7.45?'alk':'norm';r.emia=emia;
+  add(emia==='norm'?'ok':'bad','1 · pH',emia==='acid'?'Acidaemia (pH below 7.35).':emia==='alk'?'Alkalaemia (pH above 7.45).':(Math.abs(ph-7.4)<.02?'Normal pH.':'pH within 7.35–7.45. Check CO₂ and HCO₃⁻: a normal pH can hide a compensated or mixed disorder.'),'pH '+f2(ph));
+  let prim=null,mixed=null;
+  if(emia==='acid'){const m=H<22,q=P>45;if(m&&q)mixed='acid';else if(m)prim='metacid';else if(q)prim='respacid';else prim=(P-40)/40>(24-H)/24?'respacid':'metacid';}
+  else if(emia==='alk'){const m=H>26,q=P<35;if(m&&q)mixed='alk';else if(m)prim='metalk';else if(q)prim='respalk';else prim=(40-P)/40>(H-24)/24?'respalk':'metalk';}
+  else{if(P>45&&H>26)prim=ph<7.4?'respacid':'metalk';else if(P<35&&H<22)prim=ph<7.4?'metacid':'respalk';}
+  r.prim=prim;r.mixed=mixed;
+  const PN={metacid:'metabolic acidosis',metalk:'metabolic alkalosis',respacid:'respiratory acidosis',respalk:'respiratory alkalosis'};
+  if(mixed)add('bad','2 · Primary disorder',mixed==='acid'?'Both HCO₃⁻ is low and PaCO₂ is high: metabolic and respiratory acidosis together.':'Both HCO₃⁻ is high and PaCO₂ is low: metabolic and respiratory alkalosis together.','PaCO₂ '+f0(P)+' mmHg · HCO₃⁻ '+f1(H));
+  else if(prim)add('bad','2 · Primary disorder','Primary '+PN[prim]+(prim==='metacid'?': HCO₃⁻ is low.':prim==='metalk'?': HCO₃⁻ is high.':prim==='respacid'?': PaCO₂ is high.':': PaCO₂ is low.')+(emia==='norm'?' The pH has been brought back into range.':''),'PaCO₂ '+f0(P)+' mmHg · HCO₃⁻ '+f1(H)+' mmol/L');
+  else add('ok','2 · Primary disorder','PaCO₂ and HCO₃⁻ are both in range: no primary disorder.','PaCO₂ '+f0(P)+' · HCO₃⁻ '+f1(H));
+  // compensation
+  let comp=null,extra=null;
+  if(mixed){add('bad','3 · Compensation','Both processes push the pH the same way, so there is no compensation. This is a mixed disorder.');}
+  else if(prim==='metacid'){const e=1.5*H+8;comp=P>e+2?'racid':P<e-2?'ralk':'ok';
+    add(comp==='ok'?'ok':'bad','3 · Compensation (Winter’s formula)',comp==='ok'?'PaCO₂ is where expected: appropriate respiratory compensation.':comp==='racid'?'PaCO₂ is higher than expected: there is also a respiratory acidosis (the lungs are not blowing off enough CO₂).':'PaCO₂ is lower than expected: there is also a primary respiratory alkalosis.','Expected PaCO₂ = 1.5 × '+f1(H)+' + 8 = '+f1(e)+' ± 2 → '+f1(e-2)+'–'+f1(e+2)+'; measured '+f0(P));}
+  else if(prim==='metalk'){const e=.7*H+21;comp=P>e+2?'racid':P<e-2?'ralk':'ok';
+    add(comp==='ok'?'ok':'bad','3 · Compensation',comp==='ok'?'PaCO₂ is where expected: appropriate respiratory compensation.':comp==='racid'?'PaCO₂ is higher than expected: there is also a respiratory acidosis.':'PaCO₂ is lower than expected: there is also a respiratory alkalosis.','Expected PaCO₂ = 0.7 × '+f1(H)+' + 21 = '+f1(e)+' ± 2; measured '+f0(P));}
+  else if(prim==='respacid'){const a=24+.1*(P-40),c=24+.35*(P-40);
+    if(H<a-2){comp='macid';add('bad','3 · Compensation','HCO₃⁻ is lower than even acute compensation allows: there is also a metabolic acidosis.','Acute expected '+f1(a)+', chronic '+f1(c)+'; measured '+f1(H));}
+    else if(H>c+2){comp='malk';add('bad','3 · Compensation','HCO₃⁻ is higher than chronic compensation allows: there is also a metabolic alkalosis.','Acute expected '+f1(a)+', chronic '+f1(c)+'; measured '+f1(H));}
+    else{const da=Math.abs(H-a),dc=Math.abs(H-c);comp=Math.min(da,dc)<=1.5?(da<=dc?'acute':'chronic'):'aoc';
+      add('warn','3 · Acute or chronic?',comp==='acute'?'HCO₃⁻ has barely risen: acute respiratory acidosis (the kidneys have not had time to respond).':comp==='chronic'?'HCO₃⁻ has risen as expected over days: chronic respiratory acidosis with renal compensation.':'HCO₃⁻ lies between the acute and chronic values: acute‑on‑chronic respiratory acidosis (or partly compensated).','Acute: 24 + 1 per 10 above 40 = '+f1(a)+' · Chronic: 24 + 3.5 per 10 = '+f1(c)+' · measured '+f1(H));}}
+  else if(prim==='respalk'){const a=24-.2*(40-P),c=24-.4*(40-P);
+    if(H>a+2){comp='malk';add('bad','3 · Compensation','HCO₃⁻ is higher than acute compensation allows: there is also a metabolic alkalosis.','Acute expected '+f1(a)+', chronic '+f1(c)+'; measured '+f1(H));}
+    else if(H<c-2){comp='macid';add('bad','3 · Compensation','HCO₃⁻ is lower than even chronic compensation allows: there is also a metabolic acidosis.','Acute expected '+f1(a)+', chronic '+f1(c)+'; measured '+f1(H));}
+    else{const da=Math.abs(H-a),dc=Math.abs(H-c);comp=Math.min(da,dc)<=1.5?(da<=dc?'acute':'chronic'):'partial';
+      add('warn','3 · Acute or chronic?',comp==='acute'?'HCO₃⁻ has fallen only a little: acute respiratory alkalosis.':comp==='chronic'?'HCO₃⁻ has fallen as expected over days: chronic respiratory alkalosis.':'HCO₃⁻ lies between the acute and chronic values: partly compensated respiratory alkalosis.','Acute: 24 − 2 per 10 below 40 = '+f1(a)+' · Chronic: 24 − 4 per 10 = '+f1(c)+' · measured '+f1(H));}}
+  else add('ok','3 · Compensation','Nothing to compensate.');
+  r.comp=comp;
+  // anion gap
+  const metAcid=prim==='metacid'||mixed==='acid'||comp==='macid';
+  if(v.na!=null&&v.cl!=null){const ag=v.na-v.cl-H,alb=v.alb==null?4:v.alb,cag=ag+2.5*(4-alb),high=cag>14;r.ag=ag;r.cag=cag;
+    let txt;
+    if(metAcid)txt=high?'Raised anion gap: high anion gap metabolic acidosis (HAGMA). Think MUDPILES.':'Normal anion gap: hyperchloraemic (normal anion gap) metabolic acidosis. Think diarrhoea or RTA.';
+    else if(cag>=20)txt='The anion gap is 20 or more: a metabolic acidosis is present whatever the pH. It is hidden by another process.';
+    else txt=high?'The anion gap is mildly raised; interpret with care.':'Normal anion gap.';
+    r.agType=metAcid||cag>=20?(high?'HAGMA':'NAGMA'):null;r.hidden=!metAcid&&cag>=20;
+    add(r.agType==='HAGMA'?'bad':r.agType?'warn':'ok','4 · Anion gap',txt,'AG = '+f0(v.na)+' − ('+f0(v.cl)+' + '+f1(H)+') = '+f1(ag)+(alb!==4?' · corrected for albumin '+f1(alb)+': '+f1(cag):'')+' (normal 12 ± 2)');
+    if(r.agType==='HAGMA'){const dH=24-H;
+      if(dH<=0){r.dr=99;add('bad','5 · Delta ratio','The anion gap is raised but HCO₃⁻ has not fallen: a metabolic alkalosis is also present.','ΔAG '+f1(cag-12)+' with ΔHCO₃⁻ ≤ 0');}
+      else{const dr=(cag-12)/dH;r.dr=dr;
+        add(dr<.8||dr>2?'bad':'ok','5 · Delta ratio',dr<.4?'Under 0.4: the fall in HCO₃⁻ is mostly hyperchloraemic, a normal anion gap acidosis dominates.':dr<.8?'0.4–0.8: a high and a normal anion gap acidosis together.':dr<=2?'0.8–2: a pure high anion gap metabolic acidosis.':'Over 2: HCO₃⁻ is higher than the anion gap predicts, so a metabolic alkalosis is also present (or a compensated chronic respiratory acidosis).','Δ ratio = ('+f1(cag)+' − 12) ÷ (24 − '+f1(H)+') = '+f2(dr));}}}
+  // oxygenation
+  if(v.po2!=null){const fio=(v.fio2||21)/100,PA=fio*713-P/.8,aa=PA-v.po2,exp=(v.age||40)/4+4,hyp=v.po2<80;r.aa=aa;r.aaHigh=aa>exp+5;r.oxy=v.po2<60&&P>50?'t2':v.po2<80?(aa>exp+5?'vq':'hypo'):'ok';
+    let txt=v.po2<60?(P>50?'Type 2 respiratory failure: PaO₂ under 60 with PaCO₂ over 50.':'Type 1 respiratory failure: PaO₂ under 60 with normal or low PaCO₂.'):hyp?'Mild hypoxaemia.':'Oxygenation is adequate.';
+    txt+=aa>exp+5?' The A–a gradient is raised, so the lungs themselves are not transferring oxygen well (V/Q mismatch, shunt or diffusion problem).':(hyp?' The A–a gradient is normal, so hypoxaemia is from hypoventilation (or low inspired oxygen).':' A–a gradient normal.');
+    add(v.po2<60?'bad':hyp||aa>exp+5?'warn':'ok',(r.agType==='HAGMA'?'6':'5')+' · Oxygenation',txt,'PAO₂ = '+(fio*100).toFixed(0)+'% × 713 − '+f0(P)+' ÷ 0.8 = '+f0(PA)+' · A–a = '+f0(aa)+' (expected about '+f0(exp)+' for age '+(v.age||40)+')');}
+  // code + verdict
+  let code='other';
+  const hag=r.agType==='HAGMA',dr=r.dr;
+  if(!prim&&!mixed)code=hag?'hagma_metalk':'normal';
+  else if(mixed==='acid')code=hag?'hagma_racid':'other';
+  else if(mixed==='alk')code=hag?'other':'metalk_ralk';
+  else if(prim==='metacid'){if(comp==='ok')code=hag?(dr<.8?'hagma_nagma':dr>2?'hagma_metalk':'hagma_comp'):'nagma_comp';else if(hag)code=comp==='racid'?'hagma_racid':'hagma_ralk';}
+  else if(prim==='metalk'){if(r.hidden)code='hagma_metalk';else if(comp==='ok')code='metalk_comp';else if(comp==='ralk')code='metalk_ralk';}
+  else if(prim==='respacid'){if(comp==='macid'&&hag)code='hagma_racid';else if(!r.hidden)code={acute:'racid_acute',chronic:'racid_chronic',aoc:'racid_aoc'}[comp]||'other';}
+  else if(prim==='respalk'){if(comp==='macid'&&hag)code='hagma_ralk';else if(comp==='malk')code='metalk_ralk';else if(!r.hidden)code={acute:'ralk_acute',chronic:'ralk_chronic'}[comp]||'other';}
+  r.code=code;
+  r.verdict=CODES[code]||(mixed?'Mixed '+(mixed==='acid'?'metabolic and respiratory acidosis':'metabolic and respiratory alkalosis'):prim?'Primary '+PN[prim]+' with an additional disorder':'Interpret with the clinical picture');
+  if(code==='other'&&r.agType==='NAGMA'&&(mixed==='acid'||comp==='macid'))r.verdict='Normal anion gap metabolic acidosis + respiratory '+(mixed==='acid'||prim==='respacid'?'acidosis':'alkalosis');
+  return r;
+}
+
+/* ============ CONDITIONS ============ */
+const C=[
+ {id:'normal',g:'Normal',name:'Normal ABG',tag:'Reference',v:{pco2:40,hco3:24,na:140,cl:104,alb:4,po2:95,fio2:21,age:30},
+  sum:'A healthy person breathing room air. The lungs control CO₂ in minutes; the kidneys control HCO₃⁻ over days. Their ratio sets the pH.',
+  causes:'pH 7.35–7.45 · PaCO₂ 35–45 mmHg · HCO₃⁻ 22–26 mmol/L · PaO₂ 80–100 mmHg · anion gap about 12.',
+  pearl:'Always read in the same order: pH → primary disorder → compensation → anion gap → delta ratio → oxygenation.'},
+ {id:'dka',g:'Metabolic acidosis',name:'Diabetic ketoacidosis',tag:'High anion gap',v:{pco2:23,hco3:10,na:134,cl:98,alb:4,po2:110,fio2:21,age:19},
+  sum:'Without insulin the body burns fat, producing ketoacids. They consume bicarbonate and leave unmeasured anions, so the anion gap rises. Deep, sighing Kussmaul breathing blows off CO₂ to compensate.',
+  causes:'High anion gap causes (MUDPILES): Methanol, Uraemia, DKA, Paraldehyde/Propylene glycol, Iron/Isoniazid, Lactic acidosis, Ethylene glycol, Salicylates.',
+  pearl:'Treat with IV fluids first, then fixed‑rate IV insulin, and replace potassium: insulin drives K⁺ into cells.'},
+ {id:'lactic',g:'Metabolic acidosis',name:'Lactic acidosis (septic shock)',tag:'High anion gap',v:{pco2:29,hco3:14,na:138,cl:100,alb:3,po2:70,fio2:21,age:60},
+  sum:'Poor tissue perfusion forces anaerobic metabolism, producing lactate. Low albumin in sick patients hides part of the anion gap, so always correct it.',
+  causes:'Type A (poor perfusion): shock, sepsis, cardiac arrest, severe anaemia. Type B: metformin, liver failure, seizures, malignancy.',
+  pearl:'Albumin of 3 g/dL lowers the anion gap by about 2.5: an uncorrected AG can look falsely normal.'},
+ {id:'methanol',g:'Metabolic acidosis',name:'Methanol poisoning',tag:'High anion gap + osmolar gap',v:{pco2:20,hco3:8,na:138,cl:100,alb:4,po2:115,fio2:21,age:45},
+  sum:'Methanol is metabolised to formic acid, which causes a severe high anion gap acidosis and damages the optic nerve. Early on, the unmetabolised alcohol raises the osmolar gap.',
+  causes:'Illicit or adulterated (“hooch”) liquor, windscreen washer fluid, solvents. Ethylene glycol (antifreeze) behaves similarly with kidney failure and oxalate crystals.',
+  pearl:'High anion gap plus a high osmolar gap: think toxic alcohol. Give fomepizole (or ethanol) and arrange haemodialysis.'},
+ {id:'diarrhoea',g:'Metabolic acidosis',name:'Diarrhoea',tag:'Normal anion gap',v:{pco2:30.5,hco3:15,na:137,cl:110,alb:4,po2:96,fio2:21,age:30},
+  sum:'Bicarbonate‑rich gut fluid is lost. The kidneys keep chloride instead, so the anion gap stays normal: a hyperchloraemic acidosis.',
+  causes:'Normal anion gap causes (HARDASS): Hyperalimentation, Acetazolamide, Renal tubular acidosis, Diarrhoea, Addison’s, Spironolactone, Saline in large volumes.',
+  pearl:'Urine anion gap separates gut from kidney: negative in diarrhoea (the kidney excretes NH₄⁺), positive in renal tubular acidosis.'},
+ {id:'vomiting',g:'Metabolic alkalosis',name:'Vomiting',tag:'Saline‑responsive',v:{pco2:45,hco3:34,na:136,cl:90,alb:4,po2:92,fio2:21,age:35},
+  sum:'Losing gastric acid (HCl) leaves bicarbonate behind. Volume depletion and low chloride keep the kidneys holding on to it. The lungs compensate a little by hypoventilating.',
+  causes:'Saline‑responsive (urine Cl⁻ under 20): vomiting, nasogastric suction, previous diuretics. Saline‑resistant (urine Cl⁻ over 20): Conn’s, Cushing’s, Bartter and Gitelman syndromes, ongoing diuretics.',
+  pearl:'Classic in pyloric stenosis: hypochloraemic, hypokalaemic metabolic alkalosis. Correct with 0.9% saline and potassium before surgery.'},
+ {id:'opioid',g:'Respiratory acidosis',name:'Opioid overdose',tag:'Acute',v:{pco2:65,hco3:26.5,na:140,cl:102,alb:4,po2:60,fio2:21,age:25},
+  sum:'The brainstem drive to breathe is suppressed, so CO₂ builds up within minutes. The kidneys have no time to respond: HCO₃⁻ rises only by buffering.',
+  causes:'CNS depression (opioids, benzodiazepines, stroke), neuromuscular weakness (Guillain–Barré, myasthenia), chest wall problems, severe asthma or airway obstruction.',
+  pearl:'Hypoxaemia with a normal A–a gradient means the lungs are fine: the problem is ventilation. Give naloxone and support breathing.'},
+ {id:'copd',g:'Respiratory acidosis',name:'Stable COPD',tag:'Chronic, compensated',v:{pco2:60,hco3:31,na:140,cl:97,alb:4,po2:58,fio2:21,age:68},
+  sum:'Long‑standing CO₂ retention gives the kidneys days to retain bicarbonate, bringing the pH almost back to normal.',
+  causes:'COPD, obesity hypoventilation syndrome, kyphoscoliosis, chronic neuromuscular disease.',
+  pearl:'These patients may rely on hypoxic drive: give controlled oxygen with a target SpO₂ of 88–92%.'},
+ {id:'anxiety',g:'Respiratory alkalosis',name:'Panic attack',tag:'Acute',v:{pco2:28,hco3:21.6,na:140,cl:106,alb:4,po2:105,fio2:21,age:24},
+  sum:'Overbreathing washes out CO₂ quickly. Alkalosis lowers ionised calcium, causing tingling and carpopedal spasm.',
+  causes:'Anxiety, pain, fever, hypoxia, pulmonary embolism, early sepsis, early salicylate toxicity, brainstem lesions.',
+  pearl:'Panic attack is a diagnosis of exclusion: always check oxygenation and the A–a gradient for PE.'},
+ {id:'pe',g:'Respiratory alkalosis',name:'Pulmonary embolism',tag:'Acute, raised A–a gradient',v:{pco2:30,hco3:22,na:139,cl:104,alb:4,po2:65,fio2:21,age:40},
+  sum:'Clot blocks perfusion to part of the lung (V/Q mismatch). Hypoxia drives hyperventilation, lowering CO₂. The raised A–a gradient shows the lungs are not oxygenating normally.',
+  causes:'Deep vein thrombosis, immobility, surgery, pregnancy and the post‑partum period, cancer, oestrogen therapy.',
+  pearl:'Low PaO₂ plus low PaCO₂ with a raised A–a gradient in a breathless patient: think PE and get a CT pulmonary angiogram.'},
+ {id:'pregnancy',g:'Respiratory alkalosis',name:'Pregnancy',tag:'Chronic',v:{pco2:28,hco3:19.5,na:136,cl:104,alb:3.4,po2:104,fio2:21,age:28},
+  sum:'Progesterone stimulates breathing, so PaCO₂ runs lower throughout pregnancy and the kidneys lower bicarbonate to match.',
+  causes:'Pregnancy, high altitude, chronic liver disease, chronic hypoxaemia.',
+  pearl:'A “normal” PaCO₂ of 40 in late pregnancy can mean the mother is tiring and retaining CO₂.'},
+ {id:'salicylate',g:'Mixed disorders',name:'Salicylate (aspirin) overdose',tag:'Respiratory alkalosis + HAGMA',v:{pco2:20,hco3:13,na:140,cl:102,alb:4,po2:112,fio2:21,age:24},
+  sum:'Salicylate stimulates the respiratory centre directly (respiratory alkalosis) and uncouples oxidative phosphorylation (high anion gap acidosis). The two can cancel out, giving a near‑normal pH.',
+  causes:'Aspirin overdose, oil of wintergreen. Other causes of respiratory alkalosis + metabolic acidosis: sepsis, liver failure.',
+  pearl:'Treat with IV sodium bicarbonate to alkalinise the urine (traps salicylate); haemodialysis if severe.'},
+ {id:'arrest',g:'Mixed disorders',name:'Cardiac arrest',tag:'Metabolic + respiratory acidosis',v:{pco2:60,hco3:15,na:140,cl:100,alb:4,po2:55,fio2:21,age:62},
+  sum:'No circulation causes lactic acidosis, and no breathing lets CO₂ accumulate. Two acidoses together drive the pH very low.',
+  causes:'Cardiac arrest, severe pulmonary oedema with shock, respiratory failure with sepsis.',
+  pearl:'When both PaCO₂ is high and HCO₃⁻ is low, there is no compensation to calculate: it is mixed by definition.'},
+ {id:'dkavomit',g:'Mixed disorders',name:'DKA with vomiting',tag:'HAGMA + metabolic alkalosis',v:{pco2:38,hco3:20,na:135,cl:85,alb:4,po2:98,fio2:21,age:30},
+  sum:'Ketoacids push HCO₃⁻ down while vomiting pushes it up. HCO₃⁻ looks only mildly low, but the very high anion gap gives it away.',
+  causes:'DKA or kidney failure with vomiting or diuretics.',
+  pearl:'Always calculate the delta ratio in a high anion gap acidosis: over 2 means a hidden metabolic alkalosis.'}
+];
+const CMAP=Object.fromEntries(C.map(c=>[c.id,c]));
+
+
+const ROWS=[['ph','pH','',[7.35,7.45],2],['pco2','PaCO₂','mmHg',[35,45],0],['hco3','HCO₃⁻','mmol/L',[22,26],1],['po2','PaO₂','mmHg',[80,100],0],['na','Na⁺','mmol/L',[135,145],0],['cl','Cl⁻','mmol/L',[98,106],0],['alb','Albumin','g/dL',[3.5,5],1]];
+function printoutHTML(v,r,opts){
+  opts=opts||{};const val=Object.assign({ph:r.ph},v);
+  const rows=ROWS.filter(x=>val[x[0]]!=null).map(([k,n,u,[lo,hi],d])=>{const x=val[k],fl=x>hi?'hi':x<lo?'lo':'';
+    return `<div class="prow"><span class="n">${n}${k==='po2'&&v.fio2&&v.fio2!==21?`<small>on ${v.fio2}% O₂</small>`:''}</span><span class="v">${d?x.toFixed(d):Math.round(x)}<small>${u}</small></span><span class="r">${lo}–${hi}</span><span class="f ${fl}">${fl==='hi'?'↑':fl==='lo'?'↓':''}</span></div>`;});
+  if(opts.calc!==false){
+    if(r.ag!=null)rows.push(`<div class="prow calc"><span class="n">Anion gap<small>calculated${v.alb!=null&&v.alb!==4?', albumin‑corrected':''}</small></span><span class="v">${f1(r.cag)}</span><span class="r">10–14</span><span class="f ${r.cag>14?'hi':''}">${r.cag>14?'↑':''}</span></div>`);
+    if(r.aa!=null)rows.push(`<div class="prow calc"><span class="n">A–a gradient<small>calculated</small></span><span class="v">${f0(r.aa)}<small>mmHg</small></span><span class="r">≈ ${f0((v.age||40)/4+4)}</span><span class="f ${r.aa>(v.age||40)/4+9?'hi':''}">${r.aa>(v.age||40)/4+9?'↑':''}</span></div>`);}
+  const lab=r.emia==='acid'?'Acidaemia':r.emia==='alk'?'Alkalaemia':'pH normal';
+  return `<div class="phbig"><b>${f2(r.ph)}</b><span class="${r.emia}">${lab}</span></div><div class="print">${rows.join('')}</div>${opts.verdict===false?'':`<div class="verdict"><small>Interpretation</small>${r.verdict}</div>`}`;
+}
+const cs=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+let MAPN=0;
+function mapSVG(v,r,o){o=o||{};const cid='cp'+(++MAPN);
+  const W=640,H=420,L=62,R=12,T=12,B=48,pw=W-L-R,ph=H-T-B;
+  const X=p=>L+(p-6.9)/.8*pw,Y=h=>T+(1-h/50)*ph,pt=(P,h)=>X(phOf(P,h)).toFixed(1)+','+Y(h).toFixed(1);
+  const band=(col,lo,hi,step,fa,fb,flip)=>{const A=[],Bb=[];for(let s=lo;s<=hi+1e-9;s+=step){const [p1,h1]=fa(s),[p2,h2]=fb(s);A.push(pt(p1,h1));Bb.push(pt(p2,h2));}return `<polygon points="${A.concat(Bb.reverse()).join(' ')}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-opacity=".7" stroke-width="1"/>`;};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Acid–base map with the patient at pH ${f2(r.ph)} and HCO₃⁻ ${f1(v.hco3)}"><defs><clipPath id="${cid}"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+  s+=`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="var(--surface2)" rx="6"/>`;
+  s+=`<g clip-path="url(#${cid})">`;
+  s+=band('var(--ma)',4,22,.5,h=>[1.5*h+6,h],h=>[1.5*h+10,h]);
+  s+=band('var(--mk)',27,46,.5,h=>[.7*h+19,h],h=>[.7*h+23,h]);
+  s+=band('var(--ra)',46,95,1,P=>[P,24+.1*(P-40)-2],P=>[P,24+.1*(P-40)+2]);
+  s+=band('var(--ra)',46,95,1,P=>[P,24+.35*(P-40)-2],P=>[P,24+.35*(P-40)+2]);
+  s+=band('var(--rk)',14,34,1,P=>[P,24-.2*(40-P)-2],P=>[P,24-.2*(40-P)+2]);
+  s+=band('var(--rk)',14,34,1,P=>[P,24-.4*(40-P)-2],P=>[P,24-.4*(40-P)+2]);
+  [20,30,40,60,80,100].forEach(P=>{const pts=[];for(let h=1;h<=50;h+=.5)pts.push(pt(P,h));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--muted)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="${P===40?'':'4 4'}"/>`;
+    const lh=clamp(0.03*P*Math.pow(10,1.52),3,47);const lx=X(phOf(P,lh));if(lx>L+6&&lx<W-R-6)s+=`<text x="${lx.toFixed(1)}" y="${(Y(lh)-4).toFixed(1)}" font-size="11" fill="var(--muted)" text-anchor="middle">${P}</text>`;});
+  s+=`<rect x="${X(7.35)}" y="${Y(26)}" width="${X(7.45)-X(7.35)}" height="${Y(22)-Y(26)}" fill="var(--good)" fill-opacity=".35" stroke="var(--good)" stroke-width="1.5" rx="3"/>`;
+  s+='</g>';
+  for(let p=6.9;p<=7.7001;p+=.1){const x=X(p);s+=`<line x1="${x}" y1="${T+ph}" x2="${x}" y2="${T+ph+5}" stroke="var(--muted)"/><text x="${x}" y="${T+ph+18}" font-size="12" fill="var(--muted)" text-anchor="middle">${p.toFixed(1)}</text>`;}
+  for(let h=10;h<=50;h+=10){const y=Y(h);s+=`<text x="${L-8}" y="${y+4}" font-size="12" fill="var(--muted)" text-anchor="end">${h}</text>`;}
+  s+=`<text x="${L+pw/2}" y="${H-4}" font-size="12.5" font-weight="700" fill="var(--ink)" text-anchor="middle">pH</text><text x="16" y="${T+ph/2}" font-size="12.5" font-weight="700" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 16 ${T+ph/2})">HCO₃⁻ (mmol/L)</text>`;
+  s+=`<text x="${X(7.4)}" y="${Y(26)-6}" font-size="11" font-weight="700" fill="var(--good)" text-anchor="middle">normal</text>`;
+  if(o.dot!==false){const dx=clamp(X(r.ph),L+4,W-R-4),dy=clamp(Y(v.hco3),T+4,T+ph-4);
+  s+=`<circle class="dot" cx="${dx}" cy="${dy}" r="9" fill="var(--accent)" fill-opacity=".35"/><circle cx="${dx}" cy="${dy}" r="6.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>`;
+  }
+  return s+'</svg>';
+}
+const LEGEND=`<span><i style="background:var(--ma)"></i>Metabolic acidosis</span><span><i style="background:var(--mk)"></i>Metabolic alkalosis</span><span><i style="background:var(--ra)"></i>Respiratory acidosis (acute, then chronic)</span><span><i style="background:var(--rk)"></i>Respiratory alkalosis (acute, then chronic)</span><span><i style="background:var(--good)"></i>Normal</span><span>Curves: PaCO₂ (mmHg), solid line = 40</span>`;
+const stepsHTML=r=>r.steps.map(s=>`<li class="${s.k}"><span><b>${s.t}</b>${s.txt}</span>${s.calc?`<span class="calc">${s.calc}</span>`:''}</li>`).join('');
+
+
+const QCODES=Object.keys(CODES);
+const CLUES={normal:['Pre‑operative check in a fit 30‑year‑old.','Routine sample from a healthy volunteer.'],
+ hagma_comp:['Type 1 diabetic with vomiting and deep, sighing breaths.','Septic shock with a lactate of 8 mmol/L.','Drank illicit liquor and now has blurred vision.'],
+ nagma_comp:['Three days of profuse watery diarrhoea.','Recurrent kidney stones; urine pH stays above 6.','On acetazolamide for glaucoma.'],
+ metalk_comp:['Repeated vomiting for 4 days.','On high‑dose furosemide for heart failure.','Hypertension with a low potassium.'],
+ racid_acute:['Found unconscious after a heroin overdose.','Severe asthma attack, now tiring and quiet.','Myasthenic crisis with weak breathing.'],
+ racid_chronic:['Long‑standing COPD, stable in clinic.','Severe kyphoscoliosis.','Obesity hypoventilation syndrome.'],
+ racid_aoc:['COPD patient, drowsy after a chest infection.','Known COPD given high‑flow oxygen in the ambulance.'],
+ ralk_acute:['Panic attack with tingling fingers.','Sudden breathlessness after a long flight.','Early sepsis with fast breathing.'],
+ ralk_chronic:['Living at high altitude for months.','Third trimester of pregnancy.','Chronic liver disease.'],
+ hagma_racid:['Cardiac arrest during CPR.','Septic shock with exhausted breathing.'],
+ hagma_ralk:['Aspirin overdose with ringing in the ears.','Septic shock with very fast breathing.'],
+ hagma_metalk:['Diabetic ketoacidosis after days of vomiting.','Kidney failure with repeated vomiting.'],
+ hagma_nagma:['DKA treated with large volumes of 0.9% saline.','Diarrhoea that has led to acute kidney injury.'],
+ metalk_ralk:['Liver failure on diuretics, breathing fast.','Vomiting and anxious with fast breathing.']};
+function genOnce(code){
+  const na=Math.round(U(135,143));let H,P,AG=U(10,13);
+  const comp=h=>1.5*h+8+U(-1,1);
+  switch(code){
+    case 'normal':H=U(23,25.5);P=U(37,43);break;
+    case 'hagma_comp':H=U(8,17);P=comp(H);AG=12+(24-H)*U(1,1.7);break;
+    case 'nagma_comp':H=U(10,18);P=comp(H);break;
+    case 'metalk_comp':H=U(31,42);P=.7*H+21+U(-1,1);break;
+    case 'racid_acute':P=U(55,80);H=24+.1*(P-40)+U(-.6,.6);break;
+    case 'racid_chronic':P=U(55,75);H=24+.35*(P-40)+U(-.6,.6);break;
+    case 'racid_aoc':P=U(65,85);H=24+.225*(P-40)+U(-.5,.5);break;
+    case 'ralk_acute':P=U(20,30);H=24-.2*(40-P)+U(-.5,.5);break;
+    case 'ralk_chronic':P=U(20,29);H=24-.4*(40-P)+U(-.5,.5);break;
+    case 'hagma_racid':H=U(10,18);P=1.5*H+8+U(8,20);AG=12+(24-H)*U(1.1,1.6);break;
+    case 'hagma_ralk':H=U(10,17);P=Math.max(12,1.5*H+8-U(6,10));AG=12+(24-H)*U(1.1,1.6);break;
+    case 'hagma_metalk':H=U(17,22);P=comp(H);AG=12+(24-H)*U(2.6,4);break;
+    case 'hagma_nagma':H=U(8,15);P=comp(H);AG=12+(24-H)*U(.45,.7);break;
+    case 'metalk_ralk':H=U(30,36);P=U(24,30);break;
+  }
+  H=Math.round(H*10)/10;P=Math.round(P);
+  return {pco2:P,hco3:H,na,cl:Math.round(na-H-AG),alb:4};
+}
+function gen(code){for(let i=0;i<60;i++){const v=genOnce(code);if(analyse(v).code===code)return v;}return null;}
+const FAM=c=>c.startsWith('hagma')||c==='nagma_comp'?'ma':c.startsWith('racid')?'ra':c.startsWith('ralk')?'rk':c.startsWith('metalk')?'mk':'n';
+function qOpts(code){const same=shuffle(QCODES.filter(c=>c!==code&&FAM(c)===FAM(code))),oth=shuffle(QCODES.filter(c=>c!==code&&FAM(c)!==FAM(code)));return shuffle([code].concat(same.slice(0,2).concat(oth).slice(0,3)));}
+
+const CASES=[
+ {id:'dka',title:'Vomiting and fast breathing',who:'Ananya, 19, female',complaint:'Vomiting and abdominal pain for a day; now breathing deeply and fast.',
+  vitals:{HR:'118',BP:'98/62',RR:'30',SpO2:'99%',Temp:'37.2 °C'},abg:CMAP.dka.v,
+  history:[['Medical history?','Type 1 diabetes since age 11.'],['Insulin?','Missed her insulin for 2 days while unwell with a fever.'],['Thirst and urine?','Very thirsty, passing large amounts of urine.']],
+  exam:[['General','Dry mouth, sunken eyes; fruity smell on her breath.'],['Breathing','Deep, sighing (Kussmaul) breaths.'],['Abdomen','Mildly tender all over, no guarding.']],
+  tests:[['Blood glucose','Very high: 480 mg/dL.'],['Blood ketones','Raised: 5.8 mmol/L.'],['Potassium','5.6 mmol/L (body stores are actually low).']],
+  dx:['High anion gap metabolic acidosis with appropriate compensation: diabetic ketoacidosis','Normal anion gap metabolic acidosis from diarrhoea','Respiratory alkalosis from anxiety','Metabolic alkalosis from vomiting'],
+  mx:{q:'What is the first step in treatment?',o:['IV 0.9% saline, then fixed‑rate IV insulin, with potassium replacement','IV sodium bicarbonate before anything else','Subcutaneous insulin and discharge','Intubate to control the fast breathing']},
+  learn:'In DKA, fluids come first, then fixed‑rate IV insulin (0.1 unit/kg/hour). Potassium falls as insulin works, so replace it. Bicarbonate is rarely needed. The fast, deep breathing is compensation, not a breathing problem.'},
+ {id:'copd',title:'Drowsy with a chest infection',who:'Ramesh, 68, male',complaint:'Worsening breathlessness and green sputum for 4 days; now drowsy.',
+  vitals:{HR:'104',BP:'148/90',RR:'26',SpO2:'84%',Temp:'37.9 °C'},abg:{pco2:75,hco3:32,na:139,cl:95,alb:3.6,po2:50,fio2:28,age:68},
+  history:[['Lung history?','COPD for 15 years; home inhalers; smoked 40 pack‑years.'],['Oxygen given?','Paramedics gave high‑flow oxygen on the way in; he became sleepier.'],['Previous admissions?','Two admissions last year for chest infections.']],
+  exam:[['General','Drowsy but rousable; warm hands; flapping tremor.'],['Chest','Barrel chest, wheeze and coarse crackles at the right base.'],['Pulse','Bounding pulse.']],
+  tests:[['Chest X‑ray','Hyperinflated lungs, right lower lobe consolidation.'],['CRP','Raised: 96 mg/L.']],
+  dx:['Acute‑on‑chronic respiratory acidosis (type 2 respiratory failure) from a COPD exacerbation','Acute respiratory alkalosis from anxiety','High anion gap metabolic acidosis from sepsis','Metabolic alkalosis from diuretics'],
+  mx:{q:'What is the best next step?',o:['Controlled oxygen (target SpO₂ 88–92%) and non‑invasive ventilation (BiPAP)','Continue high‑flow 100% oxygen','IV sodium bicarbonate','A sedative to ease his breathlessness']},
+  learn:'High PaCO₂ with a raised HCO₃⁻ that is still below the chronic value: acute‑on‑chronic respiratory acidosis. Uncontrolled oxygen worsens CO₂ retention. With pH under 7.35 and PaCO₂ over 45 despite treatment, start BiPAP.'},
+ {id:'salicylate',title:'Ringing in the ears',who:'Neha, 24, female',complaint:'Took a “handful” of aspirin 6 hours ago; ringing in her ears and vomiting.',
+  vitals:{HR:'112',BP:'118/74',RR:'32',SpO2:'99%',Temp:'38.0 °C'},abg:CMAP.salicylate.v,
+  history:[['What was taken?','About 50 tablets of 325 mg aspirin, after an argument.'],['Symptoms?','Tinnitus, nausea, vomiting, sweating.'],['Anything else taken?','No alcohol or other tablets.']],
+  exam:[['General','Anxious, sweaty, breathing fast and deep.'],['Neurology','Alert, oriented, no focal signs.']],
+  tests:[['Salicylate level','High: 650 mg/L at 6 hours.'],['Glucose','Normal.'],['Paracetamol level','Not detected.']],
+  dx:['Respiratory alkalosis plus high anion gap metabolic acidosis: salicylate toxicity','Pure respiratory alkalosis from a panic attack','Normal anion gap metabolic acidosis','Normal blood gas'],
+  mx:{q:'What is the key treatment?',o:['IV sodium bicarbonate to alkalinise the urine; haemodialysis if severe','N‑acetylcysteine','Breathe into a paper bag','Observe; the pH is normal']},
+  learn:'Salicylate stimulates breathing (respiratory alkalosis) and causes a high anion gap acidosis. The pH can look reassuring. Alkalinising the urine traps salicylate for excretion; dialyse for very high levels, confusion, kidney failure or severe acidosis.'},
+ {id:'pyloric',title:'Projectile vomiting baby',who:'Baby Aarav, 5 weeks, male',complaint:'Forceful, non‑bilious vomiting after every feed for 5 days; still hungry.',
+  vitals:{HR:'160',BP:'—',RR:'34',SpO2:'98%',Temp:'36.8 °C'},abg:{pco2:46,hco3:35,na:132,cl:84,alb:4},
+  history:[['Vomit colour?','Milky, never green.'],['Feeding?','Hungry straight after vomiting.'],['Wet nappies?','Fewer than usual.']],
+  exam:[['Abdomen','Visible peristalsis; an olive‑shaped mass in the right upper abdomen during a test feed.'],['Hydration','Sunken fontanelle, dry mouth.']],
+  tests:[['Potassium','Low: 3.0 mmol/L.'],['Ultrasound','Thickened, elongated pylorus.']],
+  dx:['Hypochloraemic, hypokalaemic metabolic alkalosis: pyloric stenosis','Normal anion gap metabolic acidosis from gastroenteritis','Respiratory alkalosis from crying','High anion gap acidosis from dehydration'],
+  mx:{q:'What comes first?',o:['IV 0.9% saline with potassium to correct the alkalosis, then pyloromyotomy','Emergency pyloromyotomy before fluids','IV sodium bicarbonate','Oral rehydration and discharge']},
+  learn:'Losing gastric HCl gives a hypochloraemic, hypokalaemic metabolic alkalosis. Correct fluids, chloride and potassium before surgery: operating on an alkalotic baby risks post‑operative apnoea.'},
+ {id:'opioid',title:'Found unconscious',who:'Vikram, 22, male',complaint:'Found unresponsive by friends at a party.',
+  vitals:{HR:'58',BP:'102/64',RR:'6',SpO2:'86%',Temp:'36.3 °C'},abg:CMAP.opioid.v,
+  history:[['What happened?','Friends think he injected heroin about an hour ago.'],['Medical history?','None known.']],
+  exam:[['Eyes','Pinpoint pupils.'],['Breathing','Slow and shallow; clear chest.'],['Skin','Needle marks on both forearms.']],
+  tests:[['Glucose','Normal.'],['Chest X‑ray','Clear lungs.']],
+  dx:['Acute respiratory acidosis from hypoventilation, with a normal A–a gradient','Chronic respiratory acidosis from COPD','High anion gap metabolic acidosis','Acute respiratory alkalosis'],
+  mx:{q:'What should be given?',o:['IV naloxone and support his breathing (bag‑valve‑mask)','IV sodium bicarbonate','Flumazenil','High‑flow oxygen alone and observe']},
+  learn:'High PaCO₂ with HCO₃⁻ barely raised is acute respiratory acidosis. A normal A–a gradient means the hypoxaemia comes from hypoventilation, not lung disease. Naloxone may wear off before the opioid, so keep observing.'},
+ {id:'pe',title:'Sudden breathlessness',who:'Sunita, 34, female',complaint:'Sudden breathlessness and sharp right‑sided chest pain this morning.',
+  vitals:{HR:'118',BP:'112/72',RR:'28',SpO2:'91%',Temp:'37.4 °C'},abg:CMAP.pe.v,
+  history:[['Recent events?','Gave birth 10 days ago by caesarean section.'],['Leg symptoms?','Left calf has been swollen and sore for 3 days.'],['Anxiety history?','None.']],
+  exam:[['Legs','Swollen, tender left calf.'],['Chest','Clear lungs; normal heart sounds.']],
+  tests:[['ECG','Sinus tachycardia.'],['D‑dimer','Raised.'],['Chest X‑ray','Normal.']],
+  dx:['Acute respiratory alkalosis with hypoxaemia and a raised A–a gradient: pulmonary embolism','Panic attack','Acute respiratory acidosis','Normal blood gas'],
+  mx:{q:'What is the next step?',o:['CT pulmonary angiography and start anticoagulation','Breathe into a paper bag','Reassure: anxiety after delivery','IV furosemide']},
+  learn:'Low PaCO₂ with low PaO₂ and a raised A–a gradient in a post‑partum woman with a swollen calf is PE until proven otherwise. A clear chest X‑ray with hypoxaemia is a clue.'},
+ {id:'diarrhoea',title:'Watery diarrhoea',who:'Imran, 30, male',complaint:'Profuse watery diarrhoea for 3 days; now weak and dizzy.',
+  vitals:{HR:'112',BP:'94/60',RR:'24',SpO2:'98%',Temp:'37.3 °C'},abg:CMAP.diarrhoea.v,
+  history:[['How often?','More than 15 watery stools a day, “like rice water”.'],['Travel or food?','Drank water from a roadside stall during the monsoon.'],['Vomiting?','A little.']],
+  exam:[['Hydration','Dry tongue, reduced skin turgor.'],['Abdomen','Soft, non‑tender.']],
+  tests:[['Urine anion gap','Negative: the kidney is excreting acid normally.'],['Potassium','Low: 3.1 mmol/L.'],['Stool','Vibrio cholerae seen.']],
+  dx:['Normal anion gap metabolic acidosis from diarrhoea (bicarbonate loss)','Renal tubular acidosis','High anion gap acidosis from lactic acidosis','Metabolic alkalosis from vomiting'],
+  mx:{q:'What is the best treatment?',o:['IV Ringer’s lactate (or ORS if able to drink) with potassium replacement','IV sodium bicarbonate only','Loperamide and discharge','Restrict fluids']},
+  learn:'Diarrhoea loses bicarbonate, giving a hyperchloraemic, normal anion gap acidosis. A negative urine anion gap shows the kidneys are working, which points to gut loss rather than RTA.'},
+ {id:'methanol',title:'Blurred vision after a party',who:'Raju, 45, male',complaint:'Vomiting, abdominal pain and blurred vision the day after drinking.',
+  vitals:{HR:'110',BP:'132/84',RR:'30',SpO2:'98%',Temp:'36.9 °C'},abg:CMAP.methanol.v,
+  history:[['What did he drink?','Cheap local liquor bought from a roadside seller.'],['Others affected?','Two friends who drank the same are also unwell.'],['Vision?','“Like looking through snow.”']],
+  exam:[['Eyes','Dilated, sluggish pupils; swollen optic discs.'],['Breathing','Deep, fast breathing.']],
+  tests:[['Osmolar gap','High: 32 mOsm/kg (normal under 10).'],['Glucose and ketones','Normal glucose, no ketones.'],['Lactate','Mildly raised.']],
+  dx:['High anion gap metabolic acidosis with a high osmolar gap: methanol poisoning','Diabetic ketoacidosis','Normal anion gap metabolic acidosis','Respiratory alkalosis'],
+  mx:{q:'What is the specific treatment?',o:['Fomepizole (or ethanol) plus haemodialysis, with bicarbonate for severe acidosis','IV insulin','N‑acetylcysteine','Activated charcoal only']},
+  learn:'A high anion gap acidosis with a high osmolar gap points to a toxic alcohol. Fomepizole or ethanol blocks alcohol dehydrogenase so less formic acid forms; haemodialysis removes both methanol and formate.'}
+];
+CASES.push(
+ {id:'sepsis',title:'Fever and confusion',who:'Kamala, 76, female',complaint:'Fever, burning urine and new confusion since this morning.',
+  vitals:{HR:'124',BP:'78/44',RR:'28',SpO2:'93%',Temp:'39.2 °C'},abg:CMAP.lactic.v,
+  history:[['Background?','Type 2 diabetes; recurrent urine infections.'],['Urine?','Foul‑smelling, very little passed today.']],
+  exam:[['General','Drowsy, mottled cold knees, capillary refill 5 seconds.'],['Abdomen','Tender over the bladder and right loin.']],
+  tests:[['Lactate','High: 6.8 mmol/L.'],['Urine dipstick','Nitrites and leucocytes positive.'],['Albumin','Low: 3.0 g/dL.']],
+  dx:['High anion gap metabolic acidosis (lactic acidosis) from septic shock'],
+  mx:{q:'What is the priority?',o:['Sepsis bundle: cultures, IV antibiotics within the hour, 30 mL/kg fluid, vasopressors if still hypotensive','Oral antibiotics and review tomorrow','IV sodium bicarbonate to correct the pH','Wait for the urine culture before antibiotics']},
+  learn:'Lactic acidosis from poor perfusion is a marker of shock. Low albumin hides part of the anion gap, so always correct it. Treat the cause: antibiotics and restoring perfusion clear lactate; bicarbonate does not help.'},
+ {id:'asthma',title:'Asthma attack, now quiet',who:'Rohan, 22, male',complaint:'Severe asthma attack for 6 hours; now too breathless to speak and getting quieter.',
+  vitals:{HR:'132',BP:'126/78',RR:'34',SpO2:'88%',Temp:'37.0 °C'},abg:{pco2:55,hco3:25.5,na:140,cl:102,alb:4,po2:58,fio2:21,age:22},
+  history:[['Previous attacks?','Two ICU admissions in the past; uses his inhaler many times a day.'],['Treatment so far?','Ten puffs of salbutamol at home with no relief.']],
+  exam:[['General','Exhausted, can only say single words, using neck muscles to breathe.'],['Chest','Very quiet chest with little wheeze (“silent chest”).']],
+  tests:[['Peak flow','Under 33% of his best.'],['Chest X‑ray','Hyperinflated; no pneumothorax.']],
+  dx:['Acute respiratory acidosis in life‑threatening asthma'],
+  mx:{q:'What do you do now?',o:['Call ICU and prepare to intubate; continue nebulisers, steroids and IV magnesium','Reassure him: his CO₂ is only mildly high','Give a sedative to calm his breathing','Send him home with oral steroids']},
+  learn:'In acute asthma the CO₂ should be low from fast breathing. A normal or rising CO₂ means the patient is tiring: this is life‑threatening asthma and needs senior and ICU help immediately.'},
+ {id:'diuretic',title:'Heart failure on water tablets',who:'Abdul, 70, male',complaint:'Weakness and muscle cramps after his water tablet dose was doubled.',
+  vitals:{HR:'88',BP:'104/66',RR:'16',SpO2:'96%',Temp:'36.7 °C'},abg:{pco2:44,hco3:33,na:133,cl:88,alb:4,po2:84,fio2:21,age:70},
+  history:[['Medicines?','Furosemide 80 mg twice a day, recently increased; ramipril.'],['Fluids?','Drinking little; feels dry.']],
+  exam:[['General','Dry mouth; postural drop in blood pressure.'],['Legs','No swelling.']],
+  tests:[['Potassium','Low: 2.9 mmol/L.'],['Urine chloride','Over 20 mmol/L while on the diuretic.']],
+  dx:['Metabolic alkalosis (contraction alkalosis) from loop diuretics'],
+  mx:{q:'What is the best plan?',o:['Reduce the loop diuretic and replace potassium and chloride','Increase the furosemide further','Give IV sodium bicarbonate','Start IV insulin']},
+  learn:'Loop diuretics lose chloride, potassium and volume, which keeps the kidneys holding on to bicarbonate. Urine chloride is high while the diuretic is acting and falls once it stops.'},
+ {id:'conn',title:'High blood pressure, low potassium',who:'Shalini, 42, female',complaint:'Resistant high blood pressure and muscle weakness.',
+  vitals:{HR:'78',BP:'178/104',RR:'14',SpO2:'98%',Temp:'36.8 °C'},abg:{pco2:43,hco3:31,na:144,cl:101,alb:4,po2:94,fio2:21,age:42},
+  history:[['Blood pressure history?','On three blood pressure tablets and still uncontrolled.'],['Other symptoms?','Cramps, tiredness and passing urine at night.']],
+  exam:[['General','Not dehydrated; no Cushingoid features.']],
+  tests:[['Potassium','Low: 2.8 mmol/L.'],['Urine chloride','High: 45 mmol/L (saline‑resistant).'],['Aldosterone:renin ratio','Very high.']],
+  dx:['Saline‑resistant metabolic alkalosis with hypokalaemia: primary hyperaldosteronism (Conn’s syndrome)'],
+  mx:{q:'What is the next step?',o:['Adrenal CT and adrenal vein sampling; start spironolactone','IV 0.9% saline to correct the alkalosis','Add a loop diuretic','No action needed']},
+  learn:'Metabolic alkalosis with hypertension and a high urine chloride is saline‑resistant: think mineralocorticoid excess (Conn’s, Cushing’s). Volume‑depleted, low urine chloride alkalosis (vomiting) is saline‑responsive.'},
+ {id:'rta',title:'Kidney stones and weakness',who:'Priyanka, 28, female',complaint:'Recurrent kidney stones and episodes of muscle weakness.',
+  vitals:{HR:'80',BP:'112/70',RR:'20',SpO2:'99%',Temp:'36.8 °C'},abg:{pco2:32,hco3:16,na:139,cl:111,alb:4,po2:98,fio2:21,age:28},
+  history:[['Stones?','Three episodes of renal colic in 2 years.'],['Other illness?','Dry eyes and dry mouth (Sjögren’s syndrome).'],['Diarrhoea?','None.']],
+  exam:[['General','Well; dry mucous membranes.'],['Muscles','Mild symmetrical weakness.']],
+  tests:[['Urine pH','Stays above 5.5 despite the acidosis.'],['Urine anion gap','Positive: the kidney is not excreting acid.'],['Potassium','Low: 3.0 mmol/L.']],
+  dx:['Normal anion gap metabolic acidosis from distal (type 1) renal tubular acidosis'],
+  mx:{q:'What is the treatment?',o:['Oral alkali (potassium citrate) and potassium replacement','IV insulin and dextrose','Haemodialysis','Loop diuretics']},
+  learn:'Normal anion gap acidosis with a positive urine anion gap and a urine pH above 5.5 points to distal RTA. Causes include Sjögren’s syndrome and other autoimmune diseases; it causes stones and hypokalaemia.'},
+ {id:'eg',title:'Drank from a bottle in the garage',who:'Sameer, 38, male',complaint:'Drowsy and vomiting after drinking from an unlabelled bottle.',
+  vitals:{HR:'116',BP:'138/86',RR:'30',SpO2:'98%',Temp:'36.9 °C'},abg:{pco2:22,hco3:9,na:140,cl:101,alb:4,po2:112,fio2:21,age:38},
+  history:[['What was in the bottle?','Bright green liquid, probably radiator antifreeze.'],['Alcohol?','Smells of no alcohol.']],
+  exam:[['General','Drowsy, slurred speech; deep fast breathing.'],['Eyes','Normal vision and fundi.']],
+  tests:[['Osmolar gap','High: 34 mOsm/kg.'],['Urine microscopy','Calcium oxalate crystals.'],['Creatinine','Rising: 2.6 mg/dL.']],
+  dx:['High anion gap metabolic acidosis with a high osmolar gap: ethylene glycol poisoning'],
+  mx:{q:'What is the specific treatment?',o:['Fomepizole (or ethanol) and haemodialysis','N‑acetylcysteine','Activated charcoal alone','Oral sodium bicarbonate and discharge']},
+  learn:'Ethylene glycol is metabolised to glycolic and oxalic acid: a high anion gap acidosis, a high osmolar gap, oxalate crystals and kidney injury. Block alcohol dehydrogenase with fomepizole and dialyse.'},
+ {id:'ckd',title:'Tired on the renal ward',who:'Venkat, 64, male',complaint:'Increasing tiredness, poor appetite and itching.',
+  vitals:{HR:'84',BP:'162/94',RR:'20',SpO2:'96%',Temp:'36.6 °C'},abg:{pco2:30,hco3:15,na:136,cl:103,alb:4,po2:86,fio2:21,age:64},
+  history:[['Kidney history?','Diabetic kidney disease; told he will need dialysis soon.'],['Urine output?','Normal volumes.']],
+  exam:[['General','Pale, scratch marks on the skin.'],['Legs','Mild ankle swelling.']],
+  tests:[['Creatinine','High: 6.4 mg/dL (eGFR 9).'],['Potassium','High: 5.9 mmol/L.'],['Haemoglobin','8.6 g/dL.']],
+  dx:['High and normal anion gap metabolic acidosis from advanced chronic kidney disease'],
+  mx:{q:'What is the best plan?',o:['Oral sodium bicarbonate, treat the high potassium and plan dialysis','IV 0.9% saline in large volumes','Stop all blood pressure tablets and observe','Give a loop diuretic only']},
+  learn:'Kidney failure can cause both a high anion gap (retained sulphate, phosphate, urate) and a normal anion gap acidosis (reduced ammonium excretion). A delta ratio under 0.8 shows the mix.'},
+ {id:'gbs',title:'Weak legs after diarrhoea',who:'Thomas, 35, male',complaint:'Weakness rising from his legs to his arms over 5 days; now breathless.',
+  vitals:{HR:'104',BP:'148/92',RR:'26',SpO2:'93%',Temp:'36.8 °C'},abg:{pco2:58,hco3:25.8,na:139,cl:101,alb:4,po2:70,fio2:21,age:35},
+  history:[['Recent illness?','Diarrhoea 3 weeks ago.'],['Swallowing?','Starting to choke on liquids.']],
+  exam:[['Limbs','Weak arms and legs, absent reflexes, normal sensation.'],['Breathing','Weak cough; cannot count to 10 in one breath.']],
+  tests:[['Forced vital capacity','Low: 15 mL/kg and falling.'],['Lumbar puncture','High protein, normal cell count.']],
+  dx:['Acute respiratory acidosis from neuromuscular weakness: Guillain–Barré syndrome'],
+  mx:{q:'What does he need?',o:['ICU: monitor vital capacity, ventilate if it keeps falling, and give IVIG or plasma exchange','High‑flow oxygen and observe on the ward','IV sodium bicarbonate','Oral steroids']},
+  learn:'Hypoventilation from weak breathing muscles raises CO₂ with a normal A–a gradient. In GBS, track the forced vital capacity: under 20 mL/kg is a warning to involve ICU before the CO₂ climbs further.'},
+ {id:'altitude',title:'Headache in the mountains',who:'Ankit, 30, male',complaint:'Headache and breathlessness on exertion after 3 weeks trekking at high altitude.',
+  vitals:{HR:'96',BP:'124/80',RR:'22',SpO2:'88%',Temp:'36.7 °C'},abg:{pco2:28,hco3:19.2,na:139,cl:107,alb:4},
+  history:[['Where?','At 4,500 m for three weeks.'],['Medicines?','None.']],
+  exam:[['General','Mild headache, no confusion, walks steadily.'],['Chest','Clear.']],
+  tests:[['Haemoglobin','High: 17.8 g/dL.']],
+  dx:['Chronic respiratory alkalosis: acclimatisation to high altitude'],
+  mx:{q:'What is the best advice?',o:['Rest and do not climb higher; descend if symptoms worsen (acetazolamide helps prevention)','Give IV bicarbonate','Hyperventilate into a paper bag','No change: carry on climbing']},
+  learn:'Low oxygen at altitude drives hyperventilation; over days the kidneys excrete bicarbonate (chronic compensation). Acetazolamide speeds acclimatisation by adding a mild metabolic acidosis that stimulates breathing.'},
+ {id:'addison',title:'Collapsed with low sodium',who:'Leela, 39, female',complaint:'Weeks of tiredness, weight loss and dizziness; collapsed today.',
+  vitals:{HR:'118',BP:'76/42',RR:'22',SpO2:'98%',Temp:'37.6 °C'},abg:{pco2:35,hco3:18,na:126,cl:96,alb:4,po2:96,fio2:21,age:39},
+  history:[['Other symptoms?','Salt craving, abdominal pain and vomiting.'],['Medical history?','Hypothyroidism.']],
+  exam:[['Skin','Darker skin in palm creases and gums.'],['Circulation','Postural hypotension; cold peripheries.']],
+  tests:[['Potassium','High: 6.0 mmol/L.'],['Glucose','Low: 58 mg/dL.'],['Random cortisol','Very low.']],
+  dx:['Normal anion gap metabolic acidosis with hyperkalaemia: adrenal crisis (Addison’s disease)'],
+  mx:{q:'What should be given now?',o:['IV hydrocortisone and IV 0.9% saline with glucose','IV insulin with dextrose only','Oral fludrocortisone and discharge','Fluid restriction for the low sodium']},
+  learn:'Lack of aldosterone stops the kidney excreting acid and potassium: a normal anion gap acidosis with hyperkalaemia and hyponatraemia. Adrenal crisis is an emergency: give hydrocortisone first, then confirm.'},
+ {id:'arrest',title:'Collapsed in the waiting room',who:'Gopal, 62, male',complaint:'Collapsed with no pulse; CPR in progress for 10 minutes.',
+  vitals:{HR:'CPR',BP:'—',RR:'Bag',SpO2:'—',Temp:'36.0 °C'},abg:CMAP.arrest.v,
+  history:[['Before collapse?','Chest pain for 30 minutes.'],['Heart history?','Hypertension, smoker.']],
+  exam:[['Monitor','Ventricular fibrillation, shocked twice.'],['Airway','Bag‑valve‑mask ventilation, no advanced airway yet.']],
+  tests:[['Lactate','High: 9 mmol/L.'],['Potassium','4.6 mmol/L.']],
+  dx:['Mixed high anion gap metabolic acidosis and respiratory acidosis: cardiac arrest'],
+  mx:{q:'What matters most now?',o:['High‑quality CPR, effective ventilation, shocks and adrenaline; treat reversible causes','IV sodium bicarbonate as the first drug','Stop CPR to recheck the blood gas','Give IV calcium routinely']},
+  learn:'In cardiac arrest, no breathing (respiratory acidosis) and no circulation (lactic acidosis) combine. The fix is restoring circulation and ventilation, not bicarbonate.'},
+ {id:'dkav',title:'Diabetic with days of vomiting',who:'Farhan, 30, male',complaint:'Type 1 diabetic with vomiting for 4 days and abdominal pain.',
+  vitals:{HR:'122',BP:'94/58',RR:'24',SpO2:'99%',Temp:'37.1 °C'},abg:CMAP.dkavomit.v,
+  history:[['Insulin?','Stopped because he was not eating.'],['Vomiting?','More than 10 times a day for 4 days.']],
+  exam:[['General','Very dry, sunken eyes, ketotic breath.'],['Abdomen','Diffusely tender.']],
+  tests:[['Glucose','High: 520 mg/dL.'],['Blood ketones','High: 6.2 mmol/L.'],['Potassium','3.4 mmol/L.']],
+  dx:['High anion gap metabolic acidosis with a hidden metabolic alkalosis: DKA with vomiting'],
+  mx:{q:'What is the right approach?',o:['Treat as severe DKA: IV fluids, fixed‑rate insulin and potassium; do not be reassured by the near‑normal bicarbonate','Discharge: the bicarbonate is nearly normal','IV sodium bicarbonate','Oral rehydration only']},
+  learn:'Vomiting adds bicarbonate back, so DKA can hide behind a near‑normal HCO₃⁻. The very high anion gap and a delta ratio over 2 reveal both processes.'}
+);
+const CT={task:null,filter:'all',score:0,n:0,checked:false,last:null};
+const CTY=[['all','Mixed'],['ag','Anion gap'],['cag','Corrected AG'],['winter','Winter’s'],['dr','Delta ratio'],['resp','Expected HCO₃⁻'],['aa','A–a gradient']];
+const R0=x=>Math.round(x),R1=x=>Math.round(x*10)/10;
+function newCalc(){
+  let t=CT.filter;if(t==='all'){const o=['ag','cag','winter','dr','resp','aa'].filter(x=>x!==CT.last&&!locked.drill(x));t=o[Math.floor(Math.random()*o.length)];}
+  CT.last=t;CT.checked=false;let T;
+  if(t==='ag'){const na=R0(U(130,146)),h=R1(U(8,30)),cl=R0(na-h-U(8,30));T={title:'Calculate the anion gap',how:'Anion gap = Na⁺ − (Cl⁻ + HCO₃⁻).',given:[['Na⁺',na,'mmol/L'],['Cl⁻',cl,'mmol/L'],['HCO₃⁻',h,'mmol/L']],ans:na-cl-h,tol:1,unit:'mmol/L',work:`${na} − (${cl} + ${h}) = <code>${f1(na-cl-h)}</code>`};T.note=x=>x>14?'Raised: a high anion gap.':'Within the normal range (12 ± 2).';}
+  if(t==='cag'){const na=R0(U(132,144)),h=R1(U(10,22)),cl=R0(na-h-U(8,14)),alb=R1(U(1.8,3.2)),ag=na-cl-h,c=ag+2.5*(4-alb);T={title:'Calculate the albumin‑corrected anion gap',how:'Corrected AG = AG + 2.5 × (4 − albumin).',given:[['Na⁺',na,'mmol/L'],['Cl⁻',cl,'mmol/L'],['HCO₃⁻',h,'mmol/L'],['Albumin',alb,'g/dL']],ans:c,tol:1,unit:'mmol/L',work:`AG = ${na} − (${cl} + ${h}) = ${f1(ag)}; corrected = ${f1(ag)} + 2.5 × (4 − ${alb}) = <code>${f1(c)}</code>`};T.note=()=>c>14&&ag<=14?'The uncorrected gap looked normal, but correcting for low albumin reveals a raised anion gap.':c>14?'Raised anion gap.':'Normal anion gap even after correction.';}
+  if(t==='winter'){const h=R1(U(6,20)),e=1.5*h+8;T={title:'Expected PaCO₂ in metabolic acidosis',how:'Winter’s formula: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 (± 2).',given:[['HCO₃⁻',h,'mmol/L']],ans:e,tol:1,unit:'mmHg',work:`1.5 × ${h} + 8 = <code>${f1(e)}</code>, so the acceptable range is ${f1(e-2)}–${f1(e+2)} mmHg`};T.note=()=>'A measured PaCO₂ above this range means an added respiratory acidosis; below it, an added respiratory alkalosis.';}
+  if(t==='dr'){const h=R1(U(8,20)),ag=R0(U(16,34)),dr=(ag-12)/(24-h);T={title:'Calculate the delta ratio',how:'Delta ratio = (AG − 12) ÷ (24 − HCO₃⁻).',given:[['Anion gap',ag,'mmol/L'],['HCO₃⁻',h,'mmol/L']],ans:dr,tol:.1,unit:'',work:`(${ag} − 12) ÷ (24 − ${h}) = ${ag-12} ÷ ${f1(24-h)} = <code>${f2(dr)}</code>`};T.note=()=>dr<.4?'Under 0.4: mainly a normal anion gap acidosis.':dr<.8?'0.4–0.8: high and normal anion gap acidosis together.':dr<=2?'0.8–2: pure high anion gap acidosis.':'Over 2: high anion gap acidosis plus a metabolic alkalosis.';}
+  if(t==='resp'){const P=R0(U(50,85)),chronic=Math.random()<.5,e=24+(chronic?.35:.1)*(P-40);T={title:'Expected HCO₃⁻ in '+(chronic?'chronic':'acute')+' respiratory acidosis',how:(chronic?'Chronic: HCO₃⁻ rises 3.5 for every 10 mmHg':'Acute: HCO₃⁻ rises 1 for every 10 mmHg')+' of PaCO₂ above 40, starting from 24.',given:[['PaCO₂',P,'mmHg']],ans:e,tol:1,unit:'mmol/L',work:`24 + ${chronic?'3.5':'1'} × (${P} − 40) ÷ 10 = <code>${f1(e)}</code>`};T.note=()=>'If the measured HCO₃⁻ is well below this, a metabolic acidosis is also present; well above, a metabolic alkalosis.';}
+  if(t==='aa'){const P=R0(U(28,60)),po2=R0(U(50,95)),age=R0(U(20,80)),PA=.21*713-P/.8,aa=PA-po2,ex=age/4+4;T={title:'Calculate the A–a gradient (room air)',how:'PAO₂ = 0.21 × (760 − 47) − PaCO₂ ÷ 0.8; A–a gradient = PAO₂ − PaO₂.',given:[['PaO₂',po2,'mmHg'],['PaCO₂',P,'mmHg'],['FiO₂','21','%'],['Age',age,'years']],ans:aa,tol:5,unit:'mmHg',work:`PAO₂ = 149.7 − ${P} ÷ 0.8 = ${f1(PA)}; A–a = ${f1(PA)} − ${po2} = <code>${f1(aa)}</code>`};T.note=()=>aa>ex+5?`Raised (expected about ${f0(ex)} at age ${age}): a lung problem such as V/Q mismatch, shunt or diffusion defect.`:`Normal for age (about ${f0(ex)}): any hypoxaemia is from hypoventilation.`;}
+  CT.task=T;
+  $('#cTitle').textContent=T.title;$('#cHow').textContent=T.how;$('#cGiven').innerHTML=T.given.map(([n,v,u])=>`<span><small>${n}</small><b>${v}</b> ${u}</span>`).join('');
+  $('#cUnit').textContent=T.unit;$('#cIn').value='';$('#cFb').hidden=true;
+  document.querySelectorAll('#cTypes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CT.filter));
+}
+function checkCalc(show){const T=CT.task,x=parseFloat(($('#cIn').value||'').replace(',','.')),fb=$('#cFb');
+  if(!show&&isNaN(x)){fb.hidden=false;fb.className='fb';fb.textContent='Type your answer first.';return;}
+  const ok=!show&&Math.abs(x-T.ans)<=T.tol;if(!CT.checked){CT.n++;if(ok)CT.score++;CT.checked=true;$('#cScore').textContent='Score '+CT.score+' / '+CT.n;}
+  fb.hidden=false;fb.className='fb '+(show?'':ok?'ok':'no');
+  fb.innerHTML=`<strong>${show?'Working:':ok?'Correct!':'Not quite.'}</strong> ${show?'':'You entered '+x+'. '}${T.work}. ${T.note(T.ans)}`;}
+
+
+/* ============ APP ============ */
+const CAUSES={normal:'No acid–base disorder.',
+ hagma_comp:'MUDPILES: methanol, uraemia, DKA, propylene glycol, iron/isoniazid, lactic acidosis, ethylene glycol, salicylates.',
+ nagma_comp:'HARDASS: hyperalimentation, acetazolamide, renal tubular acidosis, diarrhoea, Addison’s, spironolactone, saline.',
+ metalk_comp:'Vomiting, NG suction, diuretics (saline‑responsive); Conn’s, Cushing’s, Bartter, Gitelman (saline‑resistant).',
+ racid_acute:'Opioids or sedatives, severe asthma, airway obstruction, Guillain–Barré, myasthenic crisis.',
+ racid_chronic:'COPD, obesity hypoventilation, kyphoscoliosis, chronic neuromuscular disease.',
+ racid_aoc:'COPD exacerbation, too much oxygen in a CO₂ retainer, sedation in COPD.',
+ ralk_acute:'Anxiety, pain, pulmonary embolism, pneumonia, early sepsis, early salicylate toxicity.',
+ ralk_chronic:'Pregnancy, high altitude, chronic liver disease.',
+ hagma_racid:'Cardiac arrest, shock with respiratory failure, severe pulmonary oedema.',
+ hagma_ralk:'Salicylate poisoning, sepsis, liver failure.',
+ hagma_metalk:'DKA or kidney failure with vomiting or diuretics.',
+ hagma_nagma:'DKA during saline resuscitation, diarrhoea with acute kidney injury.',
+ metalk_ralk:'Liver failure on diuretics, vomiting with hyperventilation.'};
+const ACTIONS={normal:'No acid–base treatment needed',
+ hagma_comp:'Find the cause: check glucose, ketones, lactate, creatinine and toxins',
+ nagma_comp:'Check the urine anion gap and stool losses; replace fluid and potassium',
+ metalk_comp:'Check urine chloride; give 0.9% saline and potassium if volume‑depleted',
+ racid_acute:'Support breathing now and reverse the cause (for example naloxone)',
+ racid_chronic:'Controlled oxygen to SpO₂ 88–92% and optimise the chronic lung disease',
+ racid_aoc:'Controlled oxygen and non‑invasive ventilation (BiPAP)',
+ ralk_acute:'Look for the cause: check the A–a gradient for PE, pain or sepsis',
+ ralk_chronic:'Usually physiological or chronic: treat the underlying cause',
+ hagma_racid:'Resuscitate: airway, ventilation and circulation',
+ hagma_ralk:'Check a salicylate level; alkalinise the urine if it is raised',
+ hagma_metalk:'Treat the cause of the acidosis and replace chloride and fluid losses',
+ hagma_nagma:'Treat the high gap cause and switch from 0.9% saline to a balanced fluid',
+ metalk_ralk:'Treat the cause of hyperventilation; correct volume and potassium'};
+const WARD={normal:[['Pre‑operative check in a fit 30‑year‑old.','No acid–base treatment needed; proceed with surgery'],['Routine sample from a healthy volunteer.','No treatment needed']],
+ hagma_comp:[['Type 1 diabetic with vomiting and deep, sighing breaths.','IV fluids, then fixed‑rate IV insulin with potassium replacement'],['Septic shock with a lactate of 8 mmol/L.','Cultures, IV antibiotics within the hour and fluids to restore perfusion'],['Drank illicit liquor and now has blurred vision.','Fomepizole (or ethanol) and urgent haemodialysis']],
+ nagma_comp:[['Three days of profuse watery diarrhoea.','IV fluids with potassium replacement'],['Recurrent kidney stones; urine pH stays above 6.','Check the urine anion gap and potassium (think distal RTA); give oral alkali'],['On acetazolamide for glaucoma.','Review the acetazolamide; replace bicarbonate if severe']],
+ metalk_comp:[['Repeated vomiting for 4 days.','IV 0.9% saline with potassium'],['On high‑dose furosemide for heart failure.','Reduce the diuretic and replace potassium'],['Hypertension with a low potassium.','Check aldosterone and renin: think Conn’s syndrome']],
+ racid_acute:[['Found unconscious after a heroin overdose.','IV naloxone and support breathing'],['Severe asthma attack, now tiring and quiet.','Call ICU and prepare to intubate; continue nebulisers and IV magnesium'],['Myasthenic crisis with weak breathing.','Monitor vital capacity; ventilatory support plus IVIG or plasma exchange']],
+ racid_chronic:[['Long‑standing COPD, stable in clinic.','No acute treatment; optimise inhalers and use controlled oxygen'],['Obesity hypoventilation syndrome.','Night‑time non‑invasive ventilation and weight loss']],
+ racid_aoc:[['COPD patient, drowsy after a chest infection.','Controlled oxygen and non‑invasive ventilation (BiPAP)'],['Known COPD given high‑flow oxygen in the ambulance.','Switch to controlled oxygen (target SpO₂ 88–92%) and consider BiPAP']],
+ ralk_acute:[['Panic attack with tingling fingers.','Check oxygenation first; then reassure and slow the breathing'],['Sudden breathlessness after a long flight.','CT pulmonary angiogram and anticoagulation'],['Early sepsis with fast breathing.','Sepsis bundle: cultures, lactate, fluids and antibiotics']],
+ ralk_chronic:[['Living at high altitude for months.','No treatment: physiological acclimatisation'],['Third trimester of pregnancy.','No treatment: this is normal in pregnancy'],['Chronic liver disease.','Treat the liver disease and look for causes of decompensation']],
+ hagma_racid:[['Cardiac arrest during CPR.','Continue CPR, secure the airway and ventilate; treat reversible causes'],['Septic shock with exhausted breathing.','Intubate and ventilate; fluids, vasopressors and antibiotics']],
+ hagma_ralk:[['Aspirin overdose with ringing in the ears.','Check a salicylate level; IV sodium bicarbonate to alkalinise the urine'],['Septic shock with very fast breathing.','Cultures, lactate, fluids, antibiotics and vasopressors if needed']],
+ hagma_metalk:[['Diabetic ketoacidosis after days of vomiting.','IV fluids, fixed‑rate insulin, and replace potassium and chloride'],['Kidney failure with repeated vomiting.','IV fluids with close monitoring; urgent renal review for dialysis']],
+ hagma_nagma:[['DKA treated with large volumes of 0.9% saline.','Switch to a balanced fluid (Hartmann’s) and continue insulin'],['Diarrhoea that has led to acute kidney injury.','IV fluids and potassium; monitor kidney function']],
+ metalk_ralk:[['Liver failure on diuretics, breathing fast.','Stop the diuretic, correct potassium and look for infection'],['Vomiting and anxious with fast breathing.','Antiemetic, IV saline with potassium, and reassurance']]};
+const ICONS={solve:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',flash:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/>',ward:'<path d="M3 18V8M3 14h18v4M21 18v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',cases:'<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>',drills:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2"/>',build:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',library:'<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1z"/>',pocket:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
+const TILES=[['solve','Solve a gas','Learn the 6‑step method on any blood gas. Teach‑me mode checks every step. Load a classic gas or enter your own values.','About 2 minutes a gas','var(--accent)',1],
+ ['drills','Calculation drills','Anion gap, Winter’s, delta ratio, A–a gradient and more, with the formula sheet.','Quick practice','var(--rk)'],
+ ['ward','Ward round','A ward of 20 patients: read each gas and decide what to do.','20 patients','var(--ra)'],
+ ['flash','Flashcards','Pick a card from the table, interpret its gas, then flip to check.','20 cards on 4 tables','var(--mk)'],
+ ['cases','Patient cases','Full cases: story, ABG, tests and treatment.','20 cases','var(--ma)']];
+const svgI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+let STATS=store.get('stats',{gases:0,steps:0,right:0,streak:0,best:0});
+function renderStats(){const acc=STATS.steps?Math.round(STATS.right/STATS.steps*100)+'%':'—';
+  $('#stats').innerHTML=`<div class="stat"><small>Gases solved</small><b>${STATS.gases}</b></div><div class="stat"><small>Step accuracy</small><b>${acc}</b></div><div class="stat"><small>Streak</small><b>${STATS.streak}🔥</b></div>`;}
+
+/* ---------- plan locks ---------- */
+const DEFAULT_PRO=false;
+/* Set this to your payment or sign-up page (Razorpay link, website, WhatsApp) */
+const PRO_LINK='';
+let PRO=DEFAULT_PRO,UPG=null;
+const FREE_GASES=['normal','dka','diarrhoea','vomiting','opioid'],FREE_CASES=4,FREE_CARDS=5,LOCK_DRILLS=['ag','cag'];
+const locked={gas:id=>!PRO&&!FREE_GASES.includes(id),cas:i=>!PRO&&i>=FREE_CASES,drill:t=>!PRO&&LOCK_DRILLS.includes(t),own:()=>!PRO};
+function proWall(name,kind){if(UPG){UPG(name,kind);return;}
+  $('#pwTitle').textContent=name+(kind==='case'?' is a Pro case':kind==='gas'?' is a Pro gas':' is a Pro feature');$('#pWall').hidden=false;}
+window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;refreshLocks();};
+const TILE_FREE={solve:'5 free gases',drills:'4 of 6 drills free',ward:'4 of 20 patients free',flash:'1 of 4 tables free',cases:'4 of 20 cases free'};
+function renderTiles(){$('#tiles').innerHTML=TILES.map(([id,t,d,m,col,big])=>`<button class="tile${big?' big':''}" data-go="${id}"><span class="ic" style="background:${col}">${svgI(ICONS[id])}</span><span><b>${t}</b><span class="d">${d}</span><em>${PRO?m:TILE_FREE[id]}</em></span></button>`).join('');
+  $('#proHdr').hidden=PRO||!!UPG;}
+function renderPick(){const cur=$('#sPick').value;$('#sPick').innerHTML='<option value="">Load a classic gas…</option>'+C.map(c=>`<option value="${c.id}">${locked.gas(c.id)?'🔒 ':''}${c.name}</option>`).join('');$('#sPick').value=cur;
+  $('#sRandom').textContent=(locked.own()?'🔒 ':'🎲 ')+'Random gas';if(!$('#sEditor').hidden&&locked.own())setEditor(false);
+  if(locked.own()&&$('#sEdit').textContent.indexOf('🔒')<0)$('#sEdit').textContent='🔒 Enter my own values';if(!locked.own()&&$('#sEditor').hidden)$('#sEdit').textContent='✎ Enter my own values';}
+function renderDrillTypes(){$('#cTypes').innerHTML=CTY.map(([v,n])=>`<button data-v="${v}" aria-pressed="${v===CT.filter}">${locked.drill(v)?'🔒 ':''}${n}</button>`).join('');}
+function refreshLocks(){renderTiles();renderPick();renderDrillTypes();
+  if(locked.drill(CT.filter)){CT.filter='all';if(CT.task)newCalc();}else if(CT.task&&locked.drill(CT.last))newCalc();
+  if(tableLocked(FT.t))FT.t=0;if(!$('#s-flash').hidden&&FT.j===null)renderTable();
+  if(!$('#s-ward').hidden&&W.pts.length&&(W.cur===null||bedLocked(W.cur)))renderBoard();
+  if(SV.src&&((SV.src.type==='classic'&&locked.gas(SV.src.id))||(SV.src.type==='case'&&locked.cas(SV.src.i))||((SV.src.type==='random'||SV.src.type==='own')&&!PRO)))loadGas(CMAP.dka.v,{type:'classic',id:'dka'});
+  if(!$('#s-cases').hidden)renderCaseList();}
+function nextFreeGas(){const i=FREE_GASES.indexOf(SV.src&&SV.src.id);loadGas(CMAP[FREE_GASES[(i+1)%FREE_GASES.length]].v,{type:'classic',id:FREE_GASES[(i+1)%FREE_GASES.length]});$('#solveTitle').textContent='Solve a gas';}
+
+/* ---------- routing ---------- */
+const SCREENS=['home','solve','drills','ward','flash','cases'];
+function route(){let h=(location.hash||'').slice(1);
+  if(!SCREENS.includes(h))h='home';showScreen(h);
+  if(h==='home'){renderStats();}
+  if(h==='solve'){$('#solveTitle').textContent='Solve a gas';if(!SV.v){if(PRO)randomGas();else loadGas(CMAP.dka.v,{type:'classic',id:'dka'});}}
+  if(h==='flash')renderTable();
+  if(h==='ward'){if(!W.pts.length)startShift();else renderBoard();}
+  if(h==='cases')renderCaseList();
+  if(h==='drills'&&!CT.task)newCalc();}
+function showScreen(id){document.querySelectorAll('[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==id);window.scrollTo(0,0);}
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}});
+
+/* ---------- SOLVER ---------- */
+const SV={v:null,src:null,mode:store.get('mode','teach'),steps:[],active:0,ans:[],done:false};
+const FIELDS=[['pco2','PaCO₂','mmHg',1,10,100],['hco3','HCO₃⁻','mmol/L',.5,4,50],['po2','PaO₂','mmHg',1,30,200],['fio2','FiO₂','%',1,21,100],['na','Na⁺','mmol/L',1,115,165],['cl','Cl⁻','mmol/L',1,75,130],['alb','Albumin','g/dL',.1,1,5.5],['age','Age','years',1,1,100]];
+function stepsFor(v,r){
+  const find=re=>r.steps.find(s=>re.test(s.t)),S=[];
+  S.push({t:'Look at the pH',q:'Is the patient acidaemic, alkalaemic or normal?',hint:'Normal pH is 7.35–7.45.',opts:[['acid','Acidaemia (below 7.35)'],['norm','Normal (7.35–7.45)'],['alk','Alkalaemia (above 7.45)']],ans:r.emia,ex:r.steps[0]});
+  S.push({t:'Find the primary disorder',q:'Which change explains the pH?',hint:'Low HCO₃⁻ or high PaCO₂ make it acidic; high HCO₃⁻ or low PaCO₂ make it alkaline.',opts:[['metacid','Metabolic acidosis'],['respacid','Respiratory acidosis'],['metalk','Metabolic alkalosis'],['respalk','Respiratory alkalosis'],['mixed','Mixed: both push the same way'],['none','No primary disorder']],ans:r.mixed?'mixed':r.prim||'none',ex:r.steps[1],reveal:1});
+  const ce=find(/^3/);
+  if(r.prim==='metacid'||r.prim==='metalk')S.push({t:'Check the compensation',q:'Is the respiratory compensation appropriate?',hint:r.prim==='metacid'?'Winter’s formula: expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2.':'Expected PaCO₂ = 0.7 × HCO₃⁻ + 21 ± 2.',opts:[['ok','Appropriate'],['racid','PaCO₂ too high: an extra respiratory acidosis'],['ralk','PaCO₂ too low: an extra respiratory alkalosis']],ans:r.comp,ex:ce});
+  else if(r.prim==='respacid')S.push({t:'Acute or chronic?',q:'How has HCO₃⁻ responded?',hint:'Acute: HCO₃⁻ rises 1 per 10 mmHg of PaCO₂ above 40. Chronic: 3.5 per 10.',opts:[['acute','Acute'],['chronic','Chronic (compensated)'],['aoc','Acute‑on‑chronic'],['macid','An extra metabolic acidosis'],['malk','An extra metabolic alkalosis']],ans:r.comp,ex:ce});
+  else if(r.prim==='respalk')S.push({t:'Acute or chronic?',q:'How has HCO₃⁻ responded?',hint:'Acute: HCO₃⁻ falls 2 per 10 mmHg of PaCO₂ below 40. Chronic: 4–5 per 10.',opts:[['acute','Acute'],['chronic','Chronic'],['partial','Partly compensated'],['macid','An extra metabolic acidosis'],['malk','An extra metabolic alkalosis']],ans:r.comp,ex:ce});
+  else S.push({t:'Check the compensation',info:true,ex:ce});
+  if(r.ag!=null)S.push({t:'Calculate the anion gap',q:'What is the anion gap?',hint:'AG = Na⁺ − (Cl⁻ + HCO₃⁻). Normal is about 12.',num:true,ans:r.ag,tol:1,ex:find(/Anion gap/)});
+  if(r.agType==='HAGMA'&&r.dr!=null)S.push({t:'Delta ratio',q:'What does the delta ratio show?',hint:'Delta ratio = (AG − 12) ÷ (24 − HCO₃⁻).',opts:[['pure','0.8–2: a pure high anion gap acidosis'],['nagma','Under 0.8: a normal gap acidosis as well'],['alk','Over 2: a metabolic alkalosis as well']],ans:r.dr<.8?'nagma':r.dr>2?'alk':'pure',ex:find(/Delta/)});
+  if(v.po2!=null)S.push({t:'Oxygenation',q:'How is the oxygenation?',hint:'Hypoxaemia is PaO₂ under 80; respiratory failure under 60. A–a = (FiO₂ × 713 − PaCO₂ ÷ 0.8) − PaO₂.',opts:[['ok','Oxygenation normal'],['hypo','Hypoxaemia with a normal A–a gradient'],['vq','Hypoxaemia with a raised A–a gradient'],['t2','Type 2 respiratory failure']],ans:r.oxy,ex:find(/Oxygenation/)});
+  return S;}
+function loadGas(v,src){SV.v=Object.assign({},v);SV.src=src||{type:'own'};
+  $('#sPick').value=src&&src.type==='classic'?src.id:'';renderStory();syncEditor();resetLadder();}
+function resetLadder(){const r=analyse(SV.v);SV.r=r;SV.steps=stepsFor(SV.v,r);SV.active=0;SV.ans=[];SV.done=false;SV.counted=false;skipInfo();
+  $('#sPrint').innerHTML=printoutHTML(SV.v,r,{calc:false,verdict:false});
+  $('#sNote').textContent=SV.v.fio2&&SV.v.fio2!==21?'Arterial, on '+SV.v.fio2+'% oxygen':'Arterial, room air';renderLadder();}
+function skipInfo(){while(SV.active<SV.steps.length&&SV.steps[SV.active].info){SV.ans[SV.active]={info:1};SV.active++;}if(SV.active>=SV.steps.length)SV.done=true;}
+const optLabel=(st,k)=>{const o=st.opts.find(x=>x[0]===k);return o?o[1]:k;};
+function renderLadder(){
+  const show=SV.mode==='show';document.querySelectorAll('#sMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===SV.mode));
+  const scored=SV.steps.filter(s=>!s.info).length,answered=SV.ans.filter(a=>a&&!a.info).length;
+  $('#sProg').style.width=(show||SV.done?100:answered/Math.max(1,scored)*100)+'%';
+  $('#ladder').innerHTML=SV.steps.map((st,i)=>{
+    const a=SV.ans[i],done=show||i<SV.active||SV.done,act=!show&&!SV.done&&i===SV.active;
+    const cls=act?'active':done?(show||st.info||!a||a.skip?'done':a.ok?'done':'miss'):'locked';
+    const n=done&&!show&&a&&!a.info?(a.ok?'✓':a.skip?'–':'✗'):i+1;
+    let body='';
+    if(act){body=`<p class="q">${st.q}</p><p class="hint">${st.hint}</p>`+(st.num?`<form class="numrow" data-i="${i}"><input inputmode="decimal" autocomplete="off" aria-label="Anion gap" placeholder="e.g. 12"><button class="btn acc" type="submit">Check</button><button class="btn ghost" type="button" data-skip="${i}">Skip</button></form>`:`<div class="chips" data-i="${i}">${st.opts.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('')}</div>`);}
+    else if(done){let you='';
+      if(!show&&a&&!a.info&&!st.info){you=st.num?(a.skip?'Skipped. ':`You calculated ${a.val}. `)+(a.ok?'✓ Correct.':`✗ The anion gap is ${f1(st.ans)}.`):(a.ok?'✓ Correct.':`✗ You chose “${optLabel(st,a.val)}”. The answer is “${optLabel(st,st.ans)}”.`);}
+      body=`<div class="ex">${you?`<span class="tick">${you}</span><br>`:''}${st.ex?st.ex.txt:''}${st.ex&&st.ex.calc?`<span class="calc">${st.ex.calc}</span>`:''}</div>`;}
+    else body='<p class="hint" style="margin:6px 0 0">Answer the step above first.</p>';
+    return `<div class="lstep ${cls}" id="ls${i}"><h3><span class="n">${n}</span>${st.t}</h3>${body}</div>`;}).join('');
+  $('#ladder').querySelectorAll('.chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('button');if(b)answer(+c.dataset.i,b.dataset.k);});
+  $('#ladder').querySelectorAll('form.numrow').forEach(f=>{f.onsubmit=e=>{e.preventDefault();const x=parseFloat((f.querySelector('input').value||'').replace(',','.'));if(isNaN(x)){f.querySelector('input').focus();return;}answer(+f.dataset.i,x);};});
+  $('#ladder').querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>answer(+b.dataset.skip,null,true));
+  const reveal=show||SV.done||SV.active>1;
+  $('#sMap').innerHTML=mapSVG(SV.v,SV.r,{dot:reveal});$('#sVeil').hidden=reveal;
+  renderFinal();
+}
+function answer(i,val,skip){const st=SV.steps[i];if(i!==SV.active)return;
+  const ok=!skip&&(st.num?Math.abs(val-st.ans)<=st.tol:val===st.ans);
+  SV.ans[i]={val:st.num&&!skip?f1(val):val,ok,skip:!!skip};SV.active++;skipInfo();
+  if(SV.active>=SV.steps.length&&!SV.done)SV.done=true;
+  if(SV.done&&!SV.counted){SV.counted=true;const sc=SV.ans.filter(a=>a&&!a.info),right=sc.filter(a=>a.ok).length;
+    STATS.gases++;STATS.steps+=sc.length;STATS.right+=right;STATS.streak=right===sc.length?STATS.streak+1:0;STATS.best=Math.max(STATS.best,STATS.streak);store.set('stats',STATS);}
+  renderLadder();
+  const nx=$('#ls'+Math.min(SV.active,SV.steps.length-1));if(SV.done)$('#sFinal').scrollIntoView({behavior:'smooth',block:'nearest'});else if(nx)nx.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function renderFinal(){const el=$('#sFinal');if(!(SV.done||SV.mode==='show')){el.innerHTML='';return;}
+  const r=SV.r,sc=SV.ans.filter(a=>a&&!a.info),right=sc.filter(a=>a.ok).length,src=SV.src||{};
+  let extra='';
+  if(src.type==='classic'){const c=CMAP[src.id];extra=`<p><b>${c.name}.</b> ${c.sum}</p><p><b>Pearl:</b> ${c.pearl}</p>`;}
+  else extra=`<p><b>Common causes:</b> ${CAUSES[r.code]||'Interpret with the clinical picture.'}</p>`;
+  el.innerHTML=`<div class="finale"><small>${SV.mode==='teach'&&sc.length?`You got ${right} of ${sc.length} steps right`:'Interpretation'}</small><h3>${r.verdict}</h3>${extra}
+    ${src.type==='case'?caseTail(src.i):''}
+    <div class="btns"><button class="btn" id="fNext">${PRO?'🎲 Next random gas':'Next free gas'}</button>${src.type==='case'?'<button class="btn" data-go="cases">All cases</button>':''}</div></div>`;
+  $('#fNext').onclick=()=>{if(PRO)randomGas();else nextFreeGas();window.scrollTo({top:0,behavior:'smooth'});};
+  if(src.type==='case')wireCaseTail(src.i);}
+function randomGas(){const code=QCODES[Math.floor(Math.random()*QCODES.length)],v=gen(code);if(Math.random()<.7){const age=Math.round(U(18,80)),ex=age/4+4,PA=.21*713-v.pco2/.8,aa=Math.random()<.5?ex+U(-3,3):ex+U(12,35);v.po2=Math.round(clamp(PA-aa,35,Math.max(35,PA-2)));v.fio2=21;v.age=age;}
+  if(analyse(v).code!==code)return randomGas();
+  loadGas(v,{type:'random',clue:CLUES[code][Math.floor(Math.random()*CLUES[code].length)]});}
+function renderStory(){const s=SV.src||{},el=$('#sStory');el.hidden=false;
+  if(s.type==='random')el.innerHTML=`<b>Random gas</b><p>Work it out from the numbers. <button class="linkbtn" id="clueBtn">Show clinical clue</button><span id="clue" hidden> ${s.clue}</span></p>`;
+  else if(s.type==='classic'){const c=CMAP[s.id];el.innerHTML=`<b>${c.name}</b><p>${c.tag}</p>`;}
+  else if(s.type==='case'){const c=CASES[s.i];el.innerHTML=`<b>${c.who}</b><p>${c.complaint}</p><ul>${c.history.concat(c.exam).map(x=>`<li>${x[1]}</li>`).join('')}</ul><p class="hint" style="margin:6px 0 0">${Object.entries(c.vitals).map(([k,v])=>k+' '+v).join(' · ')}</p>`;}
+  else el.innerHTML='<b>Your values</b><p>Change any number; the interpretation starts again.</p>';
+  const cb=$('#clueBtn');if(cb)cb.onclick=()=>{$('#clue').hidden=false;cb.hidden=true;};}
+function syncEditor(){FIELDS.forEach(([k,n,u,st])=>{const i=$('#f_'+k);if(!i)return;const v=SV.v[k];i.value=v==null?'':(st<1?(+v).toFixed(1):Math.round(v));});
+  const ph=phOf(SV.v.pco2,SV.v.hco3);$('#phLive').innerHTML=`pH is calculated: 6.1 + log₁₀(${f1(SV.v.hco3)} ÷ (0.03 × ${f0(SV.v.pco2)})) = <b>${f2(ph)}</b>`;}
+let edT=0;
+function buildEditor(){
+  $('#sEditor').innerHTML=`<div class="phlive" id="phLive"></div>`+FIELDS.map(([k,n,u,st])=>`<div class="fld"><label for="f_${k}">${n} <small>${u}</small></label><div class="row"><button type="button" data-k="${k}" data-d="-1" aria-label="Decrease ${n}">−</button><input id="f_${k}" inputmode="decimal" autocomplete="off"><button type="button" data-k="${k}" data-d="1" aria-label="Increase ${n}">+</button></div></div>`).join('');
+  const upd=(k,val)=>{const f=FIELDS.find(x=>x[0]===k);if(isNaN(val))return;SV.v[k]=clamp(Math.round(val/f[3])*f[3],f[4],f[5]);if(k==='alb')SV.v[k]=+SV.v[k].toFixed(1);
+    if(SV.src&&SV.src.type!=='own'){SV.src={type:'own'};renderStory();$('#sPick').value='';}syncEditor();clearTimeout(edT);edT=setTimeout(resetLadder,120);};
+  $('#sEditor').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,f=FIELDS.find(x=>x[0]===k);upd(k,(SV.v[k]==null?f[4]:+SV.v[k])+f[3]*+b.dataset.d);};
+  FIELDS.forEach(([k])=>$('#f_'+k).addEventListener('change',e=>upd(k,parseFloat(e.target.value.replace(',','.')))));}
+function setEditor(on){$('#sEditor').hidden=!on;$('#sEdit').setAttribute('aria-pressed',on);$('#sEdit').textContent=on?'✓ Done editing':'✎ Enter my own values';}
+
+/* ---------- FLASHCARDS: cards on a table ---------- */
+const CV=id=>CASES.find(c=>c.id===id).abg;
+const TABLES=[
+ {name:'Basics',cards:[
+  ['Normal ABG',CMAP.normal.v,'Read every gas in the same six steps, even a normal one.'],
+  ['Metabolic acidosis',{pco2:27,hco3:13,na:138,cl:101,alb:4},'Low HCO₃⁻ drives the pH down; the lungs blow off CO₂ to compensate (Winter’s formula).'],
+  ['Metabolic alkalosis',{pco2:43,hco3:32,na:139,cl:95,alb:4},'High HCO₃⁻ raises the pH; the lungs hold on to CO₂, but only up to about 55 mmHg.'],
+  ['Respiratory acidosis',{pco2:56,hco3:25.6,na:140,cl:102,alb:4},'CO₂ builds up from poor ventilation; HCO₃⁻ rises 1 per 10 acutely and 3.5 per 10 over days.'],
+  ['Respiratory alkalosis',CMAP.anxiety.v,'Overbreathing lowers CO₂; HCO₃⁻ falls 2 per 10 acutely and 4–5 per 10 over days.']]},
+ {name:'Metabolic acidosis',cards:[
+  ['Diabetic ketoacidosis',CMAP.dka.v,'Ketoacids raise the anion gap; fluids first, then fixed‑rate IV insulin with potassium.'],
+  ['Lactic acidosis',CMAP.lactic.v,'Correct the anion gap for low albumin, or a raised gap can be missed.'],
+  ['Methanol poisoning',CMAP.methanol.v,'High anion gap plus high osmolar gap: think toxic alcohol; give fomepizole and dialyse.'],
+  ['Diarrhoea',CMAP.diarrhoea.v,'Bicarbonate is lost in stool: normal anion gap, negative urine anion gap.'],
+  ['Renal tubular acidosis',CV('rta'),'Normal anion gap with a positive urine anion gap and urine pH above 5.5: distal RTA.']]},
+ {name:'Respiratory and oxygen',cards:[
+  ['Opioid overdose',CMAP.opioid.v,'Acute CO₂ retention with a normal A–a gradient: the lungs are fine, ventilation is not.'],
+  ['Stable COPD',CMAP.copd.v,'Chronic compensation brings the pH near normal; aim for SpO₂ 88–92%.'],
+  ['COPD exacerbation',CV('copd'),'HCO₃⁻ between the acute and chronic values: acute‑on‑chronic. Controlled oxygen and BiPAP.'],
+  ['Pulmonary embolism',CMAP.pe.v,'Low PaO₂ and low PaCO₂ with a raised A–a gradient in a breathless patient: think PE.'],
+  ['High altitude',CV('altitude'),'Weeks of hypoxic hyperventilation: chronic respiratory alkalosis with renal compensation.']]},
+ {name:'Mixed disorders',cards:[
+  ['Aspirin overdose',CMAP.salicylate.v,'Respiratory alkalosis plus high anion gap acidosis: the pH can look normal.'],
+  ['Cardiac arrest',CMAP.arrest.v,'High CO₂ and low HCO₃⁻ together: no compensation is possible, so it is mixed by definition.'],
+  ['DKA with vomiting',CMAP.dkavomit.v,'A delta ratio over 2 reveals a metabolic alkalosis hiding behind the acidosis.'],
+  ['Chronic kidney disease',CV('ckd'),'A delta ratio under 0.8: a high and a normal anion gap acidosis together.'],
+  ['Cirrhosis on diuretics',{pco2:28,hco3:30,na:130,cl:88,alb:3.2},'Diuretics cause metabolic alkalosis while liver disease drives hyperventilation: both raise the pH.']]}];
+const FT={t:0,j:null,flipped:false};
+let FDONE=store.get('fdone',{});
+const tableLocked=i=>!PRO&&i>0;
+function renderTable(){FT.j=null;const box=$('#fBody'),tb=TABLES[FT.t],done=FDONE[FT.t]||[];
+  $('#fLeft').textContent=`${done.length} of 5 reviewed`;
+  $('#fSize').innerHTML=TABLES.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===FT.t}">${tableLocked(i)?'🔒 ':''}Table ${i+1}</button>`).join('');
+  box.innerHTML=`<h3 style="margin:0 0 10px">Table ${FT.t+1}: ${tb.name}</h3><div class="felt"><div class="tcards">${tb.cards.map((c,j)=>`<button class="tcard${done.includes(j)?' done':''}" style="--r:${[-4,3,-2,4,-3][j]}deg" data-j="${j}"><span class="cn">${j+1}</span><b>${c[0]}</b><small>${done.includes(j)?'✓ Reviewed':'Pick this card'}</small></button>`).join('')}</div></div>
+   <p class="hint" style="margin-top:10px">Pick a card. You’ll see its blood gas: interpret it, then flip the card to check.</p>
+   ${done.length===5?`<div class="btns"><button class="btn ghost" id="fReset">Shuffle this table again</button>${FT.t<3?`<button class="btn acc" id="fNextT">Go to table ${FT.t+2} ›</button>`:''}</div>`:''}`;
+  box.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>pickCard(+b.dataset.j));
+  const r=$('#fReset');if(r)r.onclick=()=>{FDONE[FT.t]=[];store.set('fdone',FDONE);renderTable();};
+  const n=$('#fNextT');if(n)n.onclick=()=>goTable(FT.t+1);}
+function goTable(i){if(tableLocked(i)){proWall('Table '+(i+1)+': '+TABLES[i].name,'feature');return;}FT.t=i;renderTable();}
+function pickCard(j){FT.j=j;FT.flipped=false;const c=TABLES[FT.t].cards[j],r=analyse(c[1]),box=$('#fBody');
+  box.innerHTML=`<button class="back" id="fBack">‹ Back to table ${FT.t+1}</button><div class="card3d"><div class="flip" id="flip" tabindex="0" role="button" aria-label="Card ${j+1}: tap to flip">
+    <div class="face front"><span class="pillstat">Card ${j+1} · ${c[0]}</span><p class="qtext" style="margin:10px 0">Interpret this gas</p>${printoutHTML(c[1],r,{calc:false,verdict:false})}<div class="tap">Tap the card to flip</div></div>
+    <div class="face bk"><div class="verdict" style="margin:0 0 10px"><small>${c[0]}</small>${r.verdict}</div><p style="margin:0 0 8px"><b>Key fact:</b> ${c[2]}</p><ul style="margin:0;padding-left:20px;font-size:14.5px">${r.steps.slice(1).map(s=>`<li>${s.txt}</li>`).join('')}</ul><div class="mapwrap" style="max-width:360px;margin:10px auto 0">${mapSVG(c[1],r)}</div><div class="tap">Tap to flip back</div></div></div></div>
+    <div class="fcbtns" id="fBtns"><button class="btn ghost" id="fTable">‹ Table</button><button class="btn acc" id="fNextC">${j<4?'Next card ›':'Finish table'}</button></div>`;
+  const fl=$('#flip'),flip=()=>{FT.flipped=!FT.flipped;fl.classList.toggle('on',FT.flipped);const d=FDONE[FT.t]||(FDONE[FT.t]=[]);if(!d.includes(j)){d.push(j);store.set('fdone',FDONE);}};
+  fl.onclick=flip;fl.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip();}};
+  $('#fBack').onclick=$('#fTable').onclick=renderTable;
+  $('#fNextC').onclick=()=>{if(j<4)pickCard(j+1);else renderTable();};window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ---------- WARD ROUND: 20 beds ---------- */
+const W={pts:[],score:0,t0:0,cur:null};
+const NAMES=['Asha','Ravi','Fatima','Kiran','Joseph','Meera','Arjun','Lakshmi','Imran','Pooja','Sanjay','Divya','Rahul','Nisha','Zoya','Harsh','Anil','Rekha','Varun','Sneha','Kabir','Geeta'];
+const FREE_BEDS=4;
+const bedLocked=i=>!PRO&&i>=FREE_BEDS;
+function startShift(){const pairs=[];for(const code in WARD)WARD[code].forEach(w=>pairs.push([code,w]));
+  const pick=shuffle(pairs).slice(0,20),names=shuffle(NAMES.slice());
+  W.pts=pick.map(([code,w],i)=>({code,v:gen(code),bed:i+1,name:names[i],age:Math.round(U(19,82)),clue:w[0],act:w[1],a1:null,a2:null})).filter(p=>p.v);
+  W.score=0;W.t0=Date.now();renderBoard();}
+function renderBoard(){W.cur=null;const box=$('#wBody'),avail=W.pts.filter((p,i)=>!bedLocked(i)),done=avail.filter(p=>p.a2!==null).length;
+  const allDone=done===avail.length;
+  box.innerHTML=`<div class="phead"><span class="pillstat">${done} of ${avail.length} seen${!PRO?' · 16 beds locked':''}</span><span class="pillstat">Score ${W.score} / ${avail.length*2}</span></div>
+   <p class="hint" style="margin:0 0 10px">Tap a bed to see the patient. Read the gas, name the disorder, then decide what to do.</p>
+   <div class="beds">${W.pts.map((p,i)=>{const lk=bedLocked(i),st=p.a2===null?'':(p.a1&&p.a2?'good':'part');
+     return `<button class="bedc${lk?' lockd':''}${st?' '+st:''}" data-i="${i}"><span class="bn">Bed ${p.bed}</span><b>${lk?'🔒 Pro patient':p.name+', '+p.age}</b><small>${lk?'Unlock to see this patient':p.clue}</small><em>${lk?'':p.a2===null?'Not seen yet':(p.a1?'✓':'✗')+' disorder · '+(p.a2?'✓':'✗')+' plan'}</em></button>`;}).join('')}</div>
+   ${allDone?`<div class="btns"><button class="btn acc" id="wHand">Hand over the shift</button></div>`:''}`;
+  box.querySelectorAll('.bedc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(bedLocked(i)){proWall('Beds 5–20 of the ward round','feature');return;}openBed(i);});
+  const h=$('#wHand');if(h)h.onclick=handover;}
+function handover(){const avail=W.pts.filter((p,i)=>!bedLocked(i)),mins=Math.max(1,Math.round((Date.now()-W.t0)/60000)),key='wardBest'+avail.length,best=Math.max(store.get(key,0),W.score);store.set(key,best);
+  $('#wBody').innerHTML=`<section class="panel result"><h2>Shift handover</h2><div class="big">${W.score}/${avail.length*2}</div><p>${mins} minute${mins>1?'s':''} on the ward · best ${best}/${avail.length*2}</p>
+   <div class="report" style="text-align:left">${avail.map(p=>`<div><span>Bed ${p.bed} · ${p.name}: ${CODES[p.code]}</span><span>${p.a1?'✓':'✗'} ${p.a2?'✓':'✗'}</span></div>`).join('')}</div>
+   ${!PRO?'<p class="hint">16 more patients are waiting on the Pro ward.</p>':''}
+   <div class="btns" style="justify-content:center"><button class="btn acc" id="wAgain">Start a new shift</button>${!PRO?'<button class="btn ghost" id="wPro">Unlock all 20 beds</button>':''}</div></section>`;
+  $('#wAgain').onclick=startShift;const pr=$('#wPro');if(pr)pr.onclick=()=>proWall('All 20 ward patients','feature');window.scrollTo({top:0,behavior:'smooth'});}
+function openBed(i){W.cur=i;const box=$('#wBody'),p=W.pts[i],r=analyse(p.v),o1=qOpts(p.code),acts=shuffle([p.act].concat(shuffle(QCODES.filter(c=>FAM(c)!==FAM(p.code))).slice(0,3).map(c=>WARD[c][Math.floor(Math.random()*WARD[c].length)][1])));
+  const seen=p.a2!==null;
+  box.innerHTML=`<button class="back" id="wBoard">‹ Ward board</button>
+   <div class="qgrid"><section class="panel"><div class="bed"><div class="no">Bed<b>${p.bed}</b></div><div><b style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px">${p.name}, ${p.age}</b><p style="margin:2px 0 0;color:var(--muted)">${p.clue}</p></div></div>${printoutHTML(p.v,r,{calc:false,verdict:false})}</section>
+   <section><p class="qtext" style="margin-top:0">1. What is the acid–base disorder?</p><div class="opts" id="w1">${o1.map((c,k)=>`<button class="opt" data-c="${c}"><span class="k">${'ABCD'[k]}</span><span>${CODES[c]}</span></button>`).join('')}</div>
+   <div id="w2box" hidden><p class="qtext">2. What do you do next?</p><div class="opts" id="w2">${acts.map((t,k)=>`<button class="opt" data-c="${t===p.act?p.code:'x'+k}"><span class="k">${'ABCD'[k]}</span><span>${t}</span></button>`).join('')}</div></div>
+   <div id="wDone" hidden><details class="panel" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">See the full interpretation</summary><ol class="steps" style="margin-top:10px">${stepsHTML(r)}</ol></details>
+   <div class="btns"><button class="btn acc" id="wNext"></button><button class="btn ghost" id="wBoard2">Ward board</button></div></div></section></div>`;
+  const nextFree=()=>{for(let k=1;k<W.pts.length;k++){const j=(i+k)%W.pts.length;if(!bedLocked(j)&&W.pts[j].a2===null)return j;}return -1;};
+  const fin=()=>{$('#wDone').hidden=false;const n=nextFree();$('#wNext').textContent=n<0?'Hand over the shift':'Next patient: bed '+(n+1);$('#wNext').onclick=()=>{if(n<0)handover();else openBed(n);};$('#wDone').scrollIntoView({behavior:'smooth',block:'nearest'});};
+  const mark=(id,key,after)=>$('#'+id).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(p[key]!==null)return;p[key]=b.dataset.c===p.code;if(p[key])W.score++;
+    $('#'+id).querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.c===p.code)x.classList.add('right');});if(!p[key])b.classList.add('wrong');after();});
+  if(seen){['w1','w2'].forEach(id=>$('#'+id).querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.c===p.code)x.classList.add('right');}));$('#w2box').hidden=false;fin();}
+  else{mark('w1','a1',()=>{$('#w2box').hidden=false;$('#w2box').scrollIntoView({behavior:'smooth',block:'nearest'});});mark('w2','a2',fin);}
+  $('#wBoard').onclick=$('#wBoard2').onclick=renderBoard;window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ---------- CASES ---------- */
+const CS={id:null};
+function renderCaseList(){CS.id=null;const solved=store.get('cases',{}),done=CASES.filter(c=>solved[c.id]&&solved[c.id].mx).length;
+  $('#casesBody').innerHTML=`<p class="hint" style="margin:0 0 10px">Read the story, solve the gas step by step, then decide the treatment. Solved ${done} of ${CASES.length}.</p><div class="clist">${CASES.map((c,i)=>{const s=solved[c.id];return `<button class="ccard${locked.cas(i)?' lockd':''}" data-i="${i}"><span class="cnum">Case ${i+1}</span><b>${c.title}</b><span class="cwho">${c.who}</span><span class="cfoot">${locked.cas(i)?'🔒 Pro case':s?(s.mx?'✓ Solved · play again':'↺ Try again'):'Start case →'}</span></button>`;}).join('')}</div>`;
+  $('#casesBody').querySelectorAll('.ccard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(locked.cas(i)){proWall('The “'+CASES[i].title+'” case','case');return;}openCase(i);});}
+function openCase(i){CS.id=CASES[i].id;CS.mxo=null;SV.mode=store.get('mode','teach');setEditor(false);loadGas(CASES[i].abg,{type:'case',i});$('#solveTitle').textContent='Case '+(i+1)+': '+CASES[i].title;showScreen('solve');try{history.replaceState(null,'','#solve');}catch(e){}}
+function caseTail(i){const c=CASES[i];CS.mxo=CS.mxo&&CS.mxi===i?CS.mxo:shuffle(c.mx.o.map((t,k)=>({t,ok:k===0})));CS.mxi=i;
+  return `<div style="background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;margin-top:12px"><b>More results:</b><ul style="margin:6px 0 0;padding-left:20px">${c.tests.map(t=>`<li>${t[0]}: ${t[1]}</li>`).join('')}</ul>
+   <p class="qtext" style="font-size:18px">${c.mx.q}</p><div class="opts" id="csMx">${CS.mxo.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div><div class="pearl" id="csLearn" hidden></div></div>`;}
+function wireCaseTail(i){const c=CASES[i];$('#csMx').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=CS.mxo[+b.dataset.j];
+  $('#csMx').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(CS.mxo[+x.dataset.j].ok)x.classList.add('right');});if(!o.ok)b.classList.add('wrong');
+  const s=store.get('cases',{});s[c.id]={mx:o.ok||!!(s[c.id]&&s[c.id].mx)};store.set('cases',s);
+  const l=$('#csLearn');l.hidden=false;l.innerHTML=`<strong>${o.ok?'Correct!':'Not quite.'} Key learning: </strong>${c.learn}`;});}
+
+/* ---------- INIT ---------- */
+
+$('#heroMap').innerHTML=mapSVG(CMAP.dka.v,analyse(CMAP.dka.v));
+$('#sLegend').innerHTML=LEGEND;
+$('#sPick').onchange=e=>{const id=e.target.value;if(id&&locked.gas(id)){e.target.value=SV.src&&SV.src.type==='classic'?SV.src.id:'';proWall(CMAP[id].name,'gas');return;}if(id){$('#solveTitle').textContent='Solve a gas';loadGas(CMAP[e.target.value].v,{type:'classic',id:e.target.value});}};
+$('#sRandom').onclick=()=>{if(locked.own()){proWall('Unlimited random gases','feature');return;}$('#solveTitle').textContent='Solve a gas';randomGas();};
+$('#sEdit').onclick=()=>{if(locked.own()){proWall('Entering your own values','feature');return;}const on=$('#sEditor').hidden;setEditor(on);if(on){SV.src={type:'own'};renderStory();$('#sPick').value='';syncEditor();}};
+$('#sMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;SV.mode=b.dataset.m;store.set('mode',SV.mode);renderLadder();};
+$('#fSize').onclick=e=>{const b=e.target.closest('button');if(b)goTable(+b.dataset.t);};
+buildEditor();
+$('#cTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(locked.drill(b.dataset.v)){proWall('The '+CTY.find(x=>x[0]===b.dataset.v)[1]+' drill','feature');return;}CT.filter=b.dataset.v;newCalc();};
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();checkCalc(false);});
+$('#cShow').onclick=()=>checkCalc(true);$('#cNext').onclick=newCalc;
+window.addEventListener('hashchange',route);
+$('#pX').onclick=$('#pLater').onclick=()=>{$('#pWall').hidden=true;};$('#pWall').addEventListener('click',e=>{if(e.target.id==='pWall')$('#pWall').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pWall').hidden=true;});
+if(PRO_LINK){$('#pGo').href=PRO_LINK;}else{$('#pGo').hidden=true;$('#pSoon').hidden=false;}
+$('#pHdrBtn').onclick=()=>proWall('Everything in ABG Lab','feature');
+refreshLocks();renderStats();route();
+window.__abg={analyse,stepsFor,gen,C,CASES,SV};
+
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ECG Lab</title>
+<title>ECG Lab · Free version</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
@@ -111,17 +111,147 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .info li{margin:4px 0}
 .pearl{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
 .foot{font-size:13px;color:var(--muted);margin-top:22px;max-width:70ch}
+
+[hidden]{display:none !important}
+.modes{position:sticky;top:0;z-index:15;display:flex;gap:6px;overflow-x:auto;margin:0 -14px 14px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.modes button{flex:none;display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.modes button svg{width:18px;height:18px;flex:none}
+.modes button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;padding:6px 0;font-size:14px}
+.hint{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
+.pillstat{display:inline-block;background:var(--surface2);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.scorebar{display:flex;gap:6px;flex-wrap:wrap}
+#builder{margin-bottom:14px}
+.presets{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+.presets button{flex:none;border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 12px;font-size:14px}
+.presets button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.bgrid{display:grid;grid-template-columns:1fr;gap:14px 28px}
+@media(min-width:760px){.bgrid{grid-template-columns:1fr 1fr}}
+.bcol{display:grid;gap:14px;align-content:start}
+.sl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.sl>label{font-size:14px;font-weight:700}
+.sl output{font-variant-numeric:tabular-nums;font-weight:800;font-size:14px;padding:2px 9px;border-radius:8px;background:var(--surface2)}
+.sl input[type=range],.sl .seg{grid-column:1/-1}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+.sl small{grid-column:1/-1;color:var(--muted);font-size:12.5px;line-height:1.3}
+.sl.off{opacity:.45}
+.seg.wrapseg{flex-wrap:wrap}
+.interp{list-style:none;padding:0 !important;display:grid;gap:7px}
+.interp li{display:flex;gap:10px;align-items:flex-start;margin:0 !important}
+.interp li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;background:#1f9d5c}
+.interp li.warn::before{background:#e8890c}.interp li.bad::before{background:var(--accent)}
+.mtypes{margin-bottom:12px}
+.task{background:var(--surface2);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.task b{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;display:block}
+.task p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.mwrap{position:relative;border-radius:12px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.mwrap canvas{display:block}
+#mTop{position:absolute;left:0;top:0}
+.mread{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mread span{background:var(--surface2);border-radius:10px;padding:5px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.mread b{font-weight:800}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;background:var(--surface2)}
+.fb.ok{background:color-mix(in srgb,#1f9d5c 16%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.axisgrid{display:grid;grid-template-columns:1fr;gap:12px;align-items:center}
+@media(min-width:640px){.axisgrid{grid-template-columns:1fr 190px}}
+.hex{width:190px;height:190px;display:block;margin:0 auto;color:var(--ink)}
+.cheat{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.cheat summary{font-weight:700;cursor:pointer}
+.cheat ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.cheat li{margin:4px 0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-weight:700}
+.qbar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:14px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--hl));transition:width .3s}
+.qtext{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(19px,3.6vw,23px);font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:12px}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 13px;font-size:15.5px}
+.opt:hover:not([disabled]){border-color:var(--muted)}
+.opt .k{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface2);font-weight:800;flex:none}
+.opt.right{border-color:#1f9d5c;background:color-mix(in srgb,#1f9d5c 13%,var(--surface))}
+.opt.right .k{background:#1f9d5c;color:#fff}
+.opt.wrong{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.opt.wrong .k{background:var(--accent);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface2)}
+.expl.show{display:block}
+.expl ul{margin:6px 0;padding-left:20px}
+.result{text-align:center;padding:12px 0}
+.result .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:64px;line-height:1;margin:10px 0}
+.locknote{background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ccard{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px;min-height:132px}
+.ccard:hover{border-color:var(--muted)}
+.ccard .cnum{font-size:12.5px;font-weight:800;color:var(--accent)}
+.ccard b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;line-height:1.2}
+.ccard .cwho{color:var(--muted);font-size:14px}
+.ccard .cfoot{margin-top:auto;padding-top:8px;font-weight:700;font-size:14px}
+.ccard.locked{border-style:dashed;opacity:.8}
+.back{border:0;background:none;font-weight:700;padding:6px 0;margin-bottom:8px;font-size:15px}
+.pt{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pt .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--hl));flex:none}
+.pt b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px}
+.pt p{margin:2px 0 0;color:var(--muted)}
+.vit{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.vit span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;min-width:72px}
+.vit small{font-size:11.5px;color:var(--muted)}
+.vit b{font-variant-numeric:tabular-nums}
+.cstep{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+.cstep h3{display:flex;align-items:center;gap:10px;font-size:18px}
+.cstep h3 .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:14px;flex:none}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 12px;font-size:14px}
+.qchips button[disabled]{opacity:.45;cursor:default}
+.qa{display:grid;gap:6px;margin-top:8px}
+.qa:empty{display:none}
+.qai{background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.qai b{display:block;font-size:13px;color:var(--muted)}
+#csWrap{margin-top:10px}
+.resrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.resrow span{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;background:var(--surface2)}
+.resrow .good{background:color-mix(in srgb,#1f9d5c 20%,var(--surface))}
+.resrow .bad{background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.csearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:0 12px;min-height:46px}
+.csearch svg{width:18px;height:18px;color:var(--muted);flex:none}
+.csearch input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:11px 0;outline:none}
+.csearch:focus-within{border-color:var(--ink)}
+
+.prohdr{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.prohdr button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;background:var(--accent);color:var(--accent-ink);font-size:14px}
+.pwall{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.pwall[hidden]{display:none!important}
+@media(min-width:620px){.pwall{align-items:center;padding:20px}}
+.pwall .sheet{background:var(--surface);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+@media(min-width:620px){.pwall .sheet{border-radius:24px}}
+.pwall .lockic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:24px;margin-bottom:8px}
+.pwall h2{font-size:24px;margin:4px 0 6px}
+.pwall p{color:var(--muted);margin:0 0 12px}
+.pwall ul{margin:0 0 14px;padding-left:20px}
+.pwall .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:12px;background:var(--surface2);font-size:18px}
+.pwall .btn{width:100%;justify-content:center;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>ECG Lab</h1>
-    <p class="sub">Pick a condition to see how it changes the ECG. The monitor, the conduction system and the 12‑lead all come from the same simulated heart.</p>
+    <p class="sub" id="sub">Pick a condition to see how it changes the ECG. The monitor, the conduction system and the 12‑lead all come from the same simulated heart.</p>
   </header>
-  <nav class="picker" id="picker" aria-label="Conditions"></nav>
+  <nav class="modes" id="modes" role="tablist" aria-label="Mode"></nav>
+  <nav class="picker" id="picker" aria-label="Conditions"><label class="csearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="cSearch" aria-label="Search conditions"></label><p class="hint" id="cNone" hidden>No condition matches. Try “block”, “STEMI” or “potassium”.</p></nav>
+  <section class="panel" id="builder" hidden>
+    <div class="phead"><h3>Build your own ECG</h3><span>Every view below updates live</span></div>
+    <div class="presets" id="bPresets" role="group" aria-label="Presets"></div>
+    <div class="bgrid"><div class="bcol" id="bCol1"></div><div class="bcol" id="bCol2"></div></div>
+  </section>
 
-  <div class="grid">
+  <div class="grid" id="mainGrid">
     <div class="col">
       <section class="panel mon">
         <div class="phead"><h3 id="monTitle">Monitor</h3><span>25 mm/s, 10 mm/mV</span></div>
@@ -199,6 +329,33 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
       <section class="panel info" id="info" aria-live="polite"></section>
     </div>
   </div>
+  <section id="measureSec" class="panel" hidden>
+    <div class="phead"><h3>Calipers trainer</h3><span class="pillstat" id="mScore">Score 0 / 0</span></div>
+    <div class="seg wrapseg mtypes" id="mTypes" role="group" aria-label="Task type"></div>
+    <div class="task"><b id="mTitle"></b><p id="mHow"></p></div>
+    <div id="mCal"><div class="mwrap" id="mWrap"><canvas id="mBase"></canvas><canvas id="mTop" aria-label="Calipers: drag the orange handles"></canvas></div><div class="mread" id="mRead"></div><p class="hint">Drag the orange handles. Drag between them to slide both together.</p></div>
+    <div id="mAxis" hidden><div class="twwrap" id="axWrap"><canvas id="axCv"></canvas></div><div class="opts two" id="axOpts"></div></div>
+    <div class="fb" id="mFb" hidden></div>
+    <div class="btns"><button class="btn acc" id="mCheck">Check</button><button class="btn ghost" id="mShow">Show answer</button><button class="btn" id="mNext">Next task</button></div>
+    <details class="cheat"><summary>ECG paper cheat sheet</summary><ul>
+      <li>At 25 mm/s: 1 small square = 1 mm = 40 ms; 1 big square = 5 mm = 200 ms.</li>
+      <li>Regular rhythm: rate = 300 ÷ big squares between R waves, or 1500 ÷ small squares.</li>
+      <li>Irregular rhythm: count the QRS complexes in a 10‑second strip and multiply by 6.</li>
+      <li>Normal values: PR 120–200 ms; QRS under 120 ms; QTc under 440 ms (men) or 460 ms (women).</li>
+      <li>Bazett: QTc = QT ÷ √(R–R in seconds).</li>
+      <li>Axis: I and aVF both positive = normal. I positive, aVF negative: check lead II (negative = left axis deviation). I negative, aVF positive = right axis deviation. Both negative = extreme axis.</li>
+    </ul></details>
+  </section>
+  <section id="quizSec" class="panel" hidden>
+    <div class="phead"><h3>Spot diagnosis</h3><span class="pillstat" id="qzBest"></span></div>
+    <div class="seg" id="qzSize" role="group" aria-label="Round length" style="margin-bottom:12px"></div>
+    <p class="locknote" id="qzLock" hidden><span id="qzLockTxt"></span><button class="linkbtn" id="qzUp">Unlock every condition with Pro</button></p>
+    <div id="quizBody"></div>
+  </section>
+  <section id="casesSec" hidden>
+    <div class="panel" style="margin-bottom:10px"><div class="phead" style="margin:0"><h3>Diagnose the patient</h3><span>History, exam, ECG and tests, then decide</span></div></div>
+    <div id="casesBody"></div>
+  </section>
   <p class="foot">Waveforms are simulated to teach typical patterns. Real ECGs vary between patients; always interpret alongside the clinical picture. For learning only.</p>
 </div>
 
@@ -403,18 +560,100 @@ const CONDS=[
  summary:'Ventricular repolarisation is delayed, so the T wave ends late. This leaves a window in which an early beat can set off torsades de pointes.',
  crit:['QTc over 450 ms (men) or 460 ms (women)','QTc over 500 ms: high risk of torsades','Broad or notched T waves'],
  causes:'Drugs (macrolides, fluoroquinolones, antipsychotics, ondansetron, methadone, class Ia and III antiarrhythmics), hypokalaemia, hypomagnesaemia, hypocalcaemia, congenital (Romano–Ward; Jervell and Lange‑Nielsen with deafness).',
- pearl:'Correct the QT for heart rate: Bazett QTc = QT ÷ √(RR interval in seconds).'}
+ pearl:'Correct the QT for heart rate: Bazett QTc = QT ÷ √(RR interval in seconds).'},
+/* ---------- added patterns ---------- */
+{id:'latstemi',group:'Ischaemia and infarction',name:'Lateral STEMI',tag:'Circumflex occlusion',lead:'aVL',r:{type:'sinus',rate:82,pr:.16},diag:{inj:'ant'},
+ mod:M=>{const pat={I:.8,aVL:1,V5:.9,V6:.9,V4:.3,III:-.7,aVF:-.4,II:-.1};for(const L in pat){M[L].st=pat[L]*.25;if(pat[L]>0)M[L].t+=pat[L]*.2;}},
+ read:['82','Regular sinus','160 ms','90 ms','400 ms'],
+ summary:'Occlusion of the left circumflex (or a diagonal branch of the LAD) injures the lateral wall. ST rises in the high lateral leads I and aVL and in V5–V6, with mirror‑image depression in the inferior leads.',
+ crit:['ST elevation in I and aVL (high lateral) and V5–V6 (low lateral)','Reciprocal ST depression in III and aVF','May be subtle: lateral STEMIs are the most often missed'],
+ causes:'Left circumflex occlusion; first diagonal branch of the LAD (high lateral STEMI).',
+ pearl:'Inferior ST depression can be the most obvious sign: always look for the elevation it is mirroring in I and aVL.'},
+{id:'postmi',group:'Ischaemia and infarction',name:'Posterior MI',tag:'Look at V1–V3 in the mirror',lead:'V2',r:{type:'sinus',rate:76,pr:.16},diag:{inj:'inf'},
+ mod:M=>{Object.assign(M.V1,{r:.75,s:-.35,st:-.18,t:.35});Object.assign(M.V2,{r:1.1,s:-.55,st:-.22,t:.45});Object.assign(M.V3,{st:-.14,t:.4});M.II.st=.06;M.III.st=.09;M.aVF.st=.08;},
+ read:['76','Regular sinus','160 ms','90 ms','400 ms'],
+ summary:'No standard lead faces the back of the heart, so a posterior infarct shows up as its mirror image in V1–V3: ST depression instead of elevation, and tall R waves instead of Q waves.',
+ crit:['Horizontal ST depression in V1–V3','Tall, broad R waves in V1–V2 (R/S ratio over 1)','Upright T waves in V1–V3','Posterior leads V7–V9 show ST elevation of 0.5 mm or more'],
+ causes:'Left circumflex or right coronary artery occlusion; often together with an inferior or lateral STEMI.',
+ pearl:'ST depression maximal in V1–V3 with chest pain is a posterior STEMI until proven otherwise: record V7–V9 and treat as a STEMI.'},
+{id:'lafb',group:'Axis and fascicular blocks',name:'Left anterior fascicular block',tag:'Left axis deviation',lead:'II',qrs:.1,r:{type:'sinus',rate:72,pr:.16},
+ mod:M=>applyAxis(M,-60),
+ read:['72','Regular sinus','160 ms','100 ms','400 ms'],
+ summary:'The anterior fascicle of the left bundle is blocked, so the left ventricle activates from the posterior fascicle upwards and to the left. The axis swings to the left.',
+ crit:['Left axis deviation: −45° to −90°','qR in I and aVL','rS in II, III and aVF','QRS under 120 ms'],
+ causes:'Ischaemic heart disease, hypertension, aortic valve disease, degenerative conduction disease.',
+ pearl:'Quick axis check: lead I positive with II and aVF negative means left axis deviation. LAFB is the commonest cause.'},
+{id:'rad',group:'Axis and fascicular blocks',name:'Right axis deviation',tag:'Lead I is negative',lead:'I',r:{type:'sinus',rate:78,pr:.16},
+ mod:M=>applyAxis(M,120),
+ read:['78','Regular sinus','160 ms','90 ms','400 ms'],
+ summary:'The mean QRS vector points to the right of +90°. Lead I turns negative while aVF stays positive.',
+ crit:['QRS axis between +90° and +180°','Lead I mainly negative, aVF positive','Look for clues: tall R in V1 (RVH), S1Q3T3 (PE)'],
+ causes:'Right ventricular hypertrophy, pulmonary embolism, COPD, lateral MI, left posterior fascicular block, dextrocardia; can be normal in tall, thin young adults.',
+ pearl:'Right axis deviation is a clue, not a diagnosis: always ask what is loading the right heart.'},
+{id:'bifasc',group:'Axis and fascicular blocks',name:'Bifascicular block',tag:'RBBB + left anterior fascicular block',lead:'V1',qrs:.14,r:{type:'sinus',rate:72,pr:.16},diag:{xrb:1},
+ mod:M=>{applyAxis(M,-60);CONDS.find(c=>c.id==='rbbb').mod(M);},
+ read:['72','Regular sinus','160 ms','140 ms','400 ms'],
+ summary:'Two of the three fascicles are blocked: the right bundle and the left anterior fascicle. Only the left posterior fascicle still conducts.',
+ crit:['RBBB pattern: rSR′ in V1, slurred S in I and V6','Left axis deviation (−45° to −90°)','Normal PR interval'],
+ causes:'Ischaemic heart disease, hypertension, degenerative conduction disease, after aortic valve replacement.',
+ pearl:'Syncope with bifascicular block suggests intermittent complete heart block: it needs monitoring and often a pacemaker.'},
+{id:'trifasc',group:'Axis and fascicular blocks',name:'Trifascicular block',tag:'Bifascicular block + 1st‑degree block',lead:'II',qrs:.14,r:{type:'sinus',rate:66,pr:.26},diag:{xrb:1},
+ mod:M=>{applyAxis(M,-60);CONDS.find(c=>c.id==='rbbb').mod(M);},
+ read:['66','Regular sinus','260 ms','140 ms','400 ms'],
+ summary:'Bifascicular block with a long PR interval. The delay may sit in the AV node or in the last working fascicle.',
+ crit:['RBBB','Left axis deviation (LAFB)','First‑degree AV block (PR over 200 ms)'],
+ causes:'Degenerative conduction disease, ischaemic heart disease, hyperkalaemia, drugs.',
+ pearl:'High risk of progression to complete heart block, especially with syncope: assess for a pacemaker.'},
+{id:'brugada',group:'Electrolytes and other',name:'Brugada pattern',tag:'Coved ST elevation in V1–V2',lead:'V1',qrs:.11,r:{type:'sinus',rate:74,pr:.17},
+ mod:M=>{Object.assign(M.V1,{r:.2,s:-.5,r2:.45,r2t:.95,r2w:1.6,st:.28,t:-.28});Object.assign(M.V2,{r:.35,s:-.8,r2:.35,r2t:.95,st:.24,t:-.2});},
+ read:['74','Regular sinus','170 ms','110 ms','400 ms'],
+ summary:'An inherited sodium channel disorder. The right ventricular outflow tract repolarises abnormally, giving coved ST elevation in V1–V2 and a risk of VF.',
+ crit:['Type 1: coved ST elevation of 2 mm or more in V1–V2','Followed by a negative T wave','Pseudo‑RBBB appearance','Can be hidden, and unmasked by fever or sodium channel blockers'],
+ causes:'SCN5A sodium channel mutation (autosomal dominant), commoner in young men of South‑East Asian origin.',
+ pearl:'Syncope or a family history of sudden death with this ECG needs a cardiologist: survivors of cardiac arrest get an ICD. Treat fevers promptly.'},
+{id:'pe',group:'Electrolytes and other',name:'Pulmonary embolism (S1Q3T3)',tag:'Tachycardia + right heart strain',lead:'III',r:{type:'sinus',rate:112,pr:.14},
+ mod:M=>{M.I.s=-.4;Object.assign(M.III,{q:-.3,t:-.25});M.aVF.t=-.1;Object.assign(M.V1,{t:-.25,r2:.2,r2t:.88});M.V2.t=-.25;M.V3.t=-.15;},
+ read:['112','Regular sinus','140 ms','90 ms','400 ms'],
+ summary:'A large clot strains the right ventricle. The ECG most often shows only a sinus tachycardia; signs of right heart strain appear with bigger clots.',
+ crit:['Sinus tachycardia (the most common finding)','S wave in I, Q wave and inverted T in III (S1Q3T3)','T‑wave inversion in V1–V4 (right ventricular strain)','Right bundle branch block or right axis deviation'],
+ causes:'Deep vein thrombosis, immobility, surgery, pregnancy, cancer, oral contraceptives, thrombophilia.',
+ pearl:'S1Q3T3 is specific but insensitive: a normal ECG never rules out PE. Use Wells score, D‑dimer and CT pulmonary angiography.'},
+{id:'dig',group:'Electrolytes and other',name:'Digoxin effect',tag:'Reverse tick ST depression',lead:'V5',qtc:.35,r:{type:'sinus',rate:62,pr:.2},
+ mod:M=>{['I','II','aVF','V4','V5','V6'].forEach(L=>Object.assign(M[L],{st:-.13,t:.06,tw1:.09}));},
+ read:['62','Regular sinus','200 ms','90 ms','350 ms'],
+ summary:'Therapeutic digoxin shortens repolarisation and slows the AV node, giving a characteristic sagging ST segment. This is an effect, not toxicity.',
+ crit:['Sagging “reverse tick” ST depression in the lateral leads','Flattened or inverted T waves','Short QT interval','Mildly prolonged PR'],
+ causes:'Digoxin therapy for AF rate control or heart failure.',
+ pearl:'Toxicity causes arrhythmias, not this pattern: atrial tachycardia with block, bidirectional VT, and frequent ectopics. It is worse with hypokalaemia; the antidote is digoxin‑specific antibody (Fab).'},
+{id:'hypoth',group:'Electrolytes and other',name:'Hypothermia',tag:'J (Osborn) waves',lead:'V4',qtc:.48,r:{type:'sinus',rate:44,pr:.22},
+ mod:M=>{['II','III','aVF','V2','V3','V4','V5','V6'].forEach(L=>Object.assign(M[L],{r2:.28,r2t:1.08,r2w:1.5}));},
+ read:['44','Sinus bradycardia','220 ms','90 ms','480 ms'],
+ summary:'Cold slows every part of conduction. A positive hump appears at the junction of the QRS and ST segment: the J or Osborn wave.',
+ crit:['Sinus bradycardia','J (Osborn) waves at the end of the QRS, best in V2–V6 and the inferior leads','Prolonged PR, QRS and QT','Shivering artefact; AF and then VF as the temperature falls'],
+ causes:'Exposure, cold‑water immersion, older age, hypothyroidism, alcohol and sedatives.',
+ pearl:'“Not dead until warm and dead.” Handle gently, as movement can trigger VF, and rewarm.'},
+{id:'dextro',group:'Electrolytes and other',name:'Dextrocardia',tag:'Inverted lead I, falling R waves',lead:'I',r:{type:'sinus',rate:72,pr:.16},
+ mod:M=>{Object.assign(M.I,{p:-.08,q:0,r:.08,s:-.55,t:-.2});
+  Object.assign(M.aVR,{p:.02,q:-.05,r:.3,s:-.2,t:.06});Object.assign(M.aVL,{p:-.11,q:0,r:.12,s:-.7,t:-.25});
+  Object.assign(M.II,{p:.07,q:-.05,r:.55,s:-.15,t:.12});Object.assign(M.III,{p:.15,q:-.05,r:1,s:-.12,t:.3});
+  [['V1',.6,-.5],['V2',.45,-.6],['V3',.3,-.6],['V4',.2,-.5],['V5',.12,-.4],['V6',.08,-.3]].forEach(([L,r,s])=>Object.assign(M[L],{q:0,r,s,t:.08}));},
+ read:['72','Regular sinus','160 ms','90 ms','400 ms'],
+ summary:'The heart lies in the right chest, so the normal electrical vectors point the opposite way: lead I is upside down and the chest leads shrink from V1 to V6.',
+ crit:['Lead I inverted: negative P, QRS and T','aVR positive','No R‑wave progression: voltages fall from V1 to V6','Arm‑lead reversal looks similar, but then the chest leads are normal'],
+ causes:'Congenital; situs inversus, including Kartagener syndrome (with bronchiectasis and sinusitis).',
+ pearl:'Repeat the ECG with the arm leads reversed and the chest leads placed on the right side of the chest.'}
+
 ];
 
 /* ---------- plan lock (used only inside Aarambh) ---------- */
-const FREE_GROUPS=['Normal and sinus','Ischaemia and infarction'];
+const FREE_GROUPS=['Normal and sinus','Supraventricular','Ischaemia and infarction'];
 let LOCK=false,UPG=null;
-const isLocked=c=>LOCK&&!FREE_GROUPS.includes(c.group);
+const isLocked=c=>LOCK&&!!c.group&&!FREE_GROUPS.includes(c.group);
 function decorateChips(){
   document.querySelectorAll('.chip').forEach(b=>{const c=CONDS.find(x=>x.id===b.dataset.id);const l=isLocked(c);b.textContent=(l?'🔒 ':'')+c.name;b.classList.toggle('locked',l);});
   document.querySelectorAll('.grp-label').forEach(s=>{const g=s.dataset.g;s.innerHTML=g+(LOCK?`<span class="lk">${FREE_GROUPS.includes(g)?'Free':'Pro'}</span>`:'');});
 }
-window.aarambhLock=function(pro,upg){LOCK=!pro;UPG=upg||null;decorateChips();if(isLocked(S.cond))setCond('normal');};
+window.aarambhLock=function(pro,upg){LOCK=!pro;UPG=upg||null;decorateChips();if(isLocked(S.cond))setCond('normal');if(typeof onLockChange==='function')onLockChange();};
 
 /* ---------- state ---------- */
 const S={cond:CONDS[0],lead:'II',speed:1,playing:true,beep:false};
@@ -500,6 +739,7 @@ function sig(L,t){
 /* ---------- drawing helpers ---------- */
 const cssv=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
 function grid(g,W,H,pxmm){
+  if(!(pxmm>0)||!(W>0))return;
   g.fillStyle=cssv('--paper');g.fillRect(0,0,W,H);
   const c1=cssv('--grid1'),c2=cssv('--grid2');g.lineWidth=1;
   for(let i=0,x=0;x<=W;i++,x=i*pxmm){if(i%5===0)continue;g.strokeStyle=c1;g.beginPath();g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,H);g.stroke();}
@@ -589,7 +829,7 @@ function updateDiag(t){
 
 /* ---------- beat anatomy ---------- */
 function drawBeat(){
-  const c=S.cond,L=S.lead,wrap=$('.beatwrap'),W=wrap.clientWidth;
+  const c=S.cond,L=S.lead,wrap=$('.beatwrap'),W=wrap.clientWidth;if(!W)return;
   const pxmm=Math.min(9,W/(1.1*25)),win=W/(pxmm*25),H=Math.round(pxmm*10*2.3+70);
   const g=setupCanvas($('#beatCv'),W,H);$('#beatCv').style.width='100%';
   grid(g,W,H,pxmm);
@@ -635,9 +875,10 @@ function drawBeat(){
 }
 
 /* ---------- 12 lead ---------- */
-function draw12(){
-  const wrap=$('#twWrap'),pxmm=Math.max(3,wrap.clientWidth/262),Wmm=262,Hmm=128;
-  const W=Wmm*pxmm,H=Hmm*pxmm,g=setupCanvas($('#twCv'),W,H);
+function draw12(cv,wrap){
+  cv=cv||$('#twCv');wrap=wrap||$('#twWrap');
+  const pxmm=Math.max(3,wrap.clientWidth/262),Wmm=262,Hmm=128;
+  const W=Wmm*pxmm,H=Hmm*pxmm,g=setupCanvas(cv,W,H);
   grid(g,W,H,pxmm);
   const rows=[['I','aVR','V1','V4'],['II','aVL','V2','V5'],['III','aVF','V3','V6']];
   const T0=1.2,left=10,ink=cssv('--ink');
@@ -671,14 +912,18 @@ function setLead(L){
   $('#monLead').textContent=L;const cv=$('#monTrace');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);mon.px=null;mon.lastT=Math.max(0,simT-mon.win*.98);drawMon();drawBeat();
 }
 function setCond(id){
-  const c=CONDS.find(x=>x.id===id);S.cond=c;
+  const c=CONDS.find(x=>x.id===id);lastExplore=id;
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
-  [MORPH,VM]=buildMorph(c);RH=genRhythm(c);
+  loadCond(c);
+}
+function loadCond(c,keep){
+  S.cond=c;[MORPH,VM]=buildMorph(c);RH=genRhythm(c);
   $('#monTitle').textContent=c.name;
   const lbl=['Rate (bpm)','Rhythm','PR','QRS','QTc'];
   $('#readout').innerHTML=c.read.map((v,i)=>`<div><dt>${lbl[i]}</dt><dd>${v}</dd></div>`).join('');
-  $('#info').innerHTML=`<h2>${c.name}</h2><span class="tag">${c.tag}</span><p>${c.summary}</p><h3>Key ECG features</h3><ul>${c.crit.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Common causes</h3><p>${c.causes}</p><div class="pearl"><strong>Clinical pearl: </strong>${c.pearl}</div>`;
-  setupDiag();resetMon();setLead(c.lead);draw12();
+  $('#info').innerHTML=c.infoHTML||`<h2>${c.name}</h2><span class="tag">${c.tag}</span><p>${c.summary}</p><h3>Key ECG features</h3><ul>${c.crit.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Common causes</h3><p>${c.causes}</p><div class="pearl"><strong>Clinical pearl: </strong>${c.pearl}</div>`;
+  setupDiag();
+  if(keep){drawBeat();draw12();}else{resetMon();setLead(c.lead);draw12();}
 }
 
 /* ---------- audio beep ---------- */
@@ -710,13 +955,515 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+/* ================= NEXT LEVEL: shared ================= */
+let lastExplore='normal',MODE='explore';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const store={get(k,d){try{const v=localStorage.getItem('ecglab-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('ecglab-'+k,JSON.stringify(v));}catch(e){}}};
+function makeModel(c){const mv=buildMorph(c);return {M:mv[0],V:mv[1],RH:genRhythm(c)};}
+function withModel(m,fn){const sv=[MORPH,VM,RH];MORPH=m.M;VM=m.V;RH=m.RH;try{return fn();}finally{MORPH=sv[0];VM=sv[1];RH=sv[2];}}
+const MCACHE={};
+const condModel=id=>MCACHE[id]||(MCACHE[id]=makeModel(CONDS.find(c=>c.id===id)));
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+/* ================= modes ================= */
+const SUBS={
+ explore:'Pick a condition to see how it changes the ECG. The monitor, the conduction system and the 12‑lead all come from the same simulated heart.',
+ build:'Build your own ECG: change the rhythm, intervals, potassium, ST segment and more, and watch every view update live.',
+ measure:'Use calipers like on a ward round: measure PR, QRS, QT and rate, and work out the axis. You get instant feedback.',
+ quiz:'Spot diagnosis: read an unknown 12‑lead and name it. Ten ECGs per round.',
+ cases:'Diagnose the patient: take a history, examine, record the ECG and order tests, then choose the diagnosis and treatment.'};
+const MODEICON={
+ explore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 10 3-13 2 8h6"/></svg>',
+ build:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ measure:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg>',
+ quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ cases:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></svg>'};
+const MODENAME={explore:'Explore',build:'Build',measure:'Measure',quiz:'Spot diagnosis',cases:'Patient cases'};
+function setMode(m){
+  const prev=MODE;MODE=m;document.body.dataset.mode=m;
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+  $('#picker').hidden=m!=='explore';$('#builder').hidden=m!=='build';$('#mainGrid').hidden=!(m==='explore'||m==='build');
+  $('#measureSec').hidden=m!=='measure';$('#quizSec').hidden=m!=='quiz';$('#casesSec').hidden=m!=='cases';
+  $('#sub').textContent=SUBS[m];
+  if(m==='build')applyBuild(false);
+  else if(m==='explore'&&prev==='build')setCond(lastExplore);
+  requestAnimationFrame(redrawMode);
+}
+function redrawMode(){
+  if(MODE==='explore'||MODE==='build'){sizeMon();drawBeat();draw12();}
+  else if(MODE==='measure'){if(!MT.task)newTask();else drawMeasure();}
+  else if(MODE==='quiz'){if(!QZ.round.length)startQuiz();else drawQuizEcg();}
+  else if(MODE==='cases'){if(CS.id)drawCaseEcg();else renderCaseList();}
+}
+
+/* ================= BUILD ================= */
+const BDEF={rhythm:'sinus',rate:72,pr:160,qrs:90,qtc:400,axis:60,k:4.5,terr:'none',st:2,bbb:'none',wpw:false,lvh:false};
+let B=Object.assign({},BDEF);
+const ANG={I:0,II:60,III:120,aVR:-150,aVL:-30,aVF:90};
+function applyAxis(M,deg){for(const L in ANG){const p=Math.cos((deg-ANG[L])*Math.PI/180),m=M[L];
+  m.r=.1+Math.max(0,p)*1.05;m.s=-(.08+Math.max(0,-p)*1.05);m.q=p>.4?-.06:0;m.t=.06+.26*p;m.p=.15*Math.cos((60-ANG[L])*Math.PI/180);}}
+const STP={
+ ant:{V1:.45,V2:.9,V3:1,V4:.8,V5:.3,I:.15,aVL:.2,II:-.3,III:-.35,aVF:-.3},
+ inf:{II:.75,III:1,aVF:.9,I:-.3,aVL:-.55,V2:-.25,V1:-.15},
+ lat:{I:.8,aVL:1,V5:.9,V6:.9,V4:.3,III:-.7,aVF:-.4,II:-.1},
+ sub:{V3:-.4,V4:-.9,V5:-1,V6:-.8,I:-.4,II:-.6,aVF:-.5,III:-.2,aVR:.5}};
+const CMOD=id=>CONDS.find(c=>c.id===id).mod;
+function effective(P){let pr=P.pr/1000,qrs=P.qrs/1000;
+  if(P.bbb==='rbbb')qrs=Math.max(qrs,.14);if(P.bbb==='lbbb')qrs=Math.max(qrs,.15);
+  if(P.wpw){pr=Math.min(pr,.1);qrs=Math.max(qrs,.12);}
+  pr+=.06*clamp((P.k-6)/2,0,1);qrs+=.06*clamp((P.k-6.5)/1.5,0,1);return {pr,qrs};}
+function buildCustom(P,name){
+  const e=effective(P),hk=clamp((P.k-5)/3,0,1),lk=clamp((3.5-P.k)/1.5,0,1),pf=clamp((P.k-6.5)/1.5,0,1);
+  const r=P.rhythm==='af'?{type:'af'}:P.rhythm==='chb'?{type:'chb',atrial:P.rate,vent:38}:{type:'sinus',rate:P.rate,pr:e.pr};
+  const diag={};if(P.rhythm==='af')diag.af=1;if(P.rhythm==='chb'){diag.xav=1;diag.blockAt='av';diag.ect=1;}
+  if(P.bbb==='rbbb')diag.xrb=1;if(P.bbb==='lbbb')diag.xlb=1;if(P.wpw)diag.acc=1;if(P.lvh)diag.lvh=1;
+  if(P.terr!=='none'&&P.st>0)diag.inj=P.terr==='inf'?'inf':P.terr==='sub'?'sub':'ant';
+  const mod=M=>{
+    if(P.axis!=null)applyAxis(M,P.axis);
+    if(P.lvh)CMOD('lvh')(M);
+    if(P.bbb==='rbbb')CMOD('rbbb')(M);if(P.bbb==='lbbb')CMOD('lbbb')(M);
+    if(P.wpw)CMOD('wpw')(M);
+    if(P.terr!=='none'&&P.st>0){const pat=STP[P.terr],a=P.st/10;for(const L in pat){const m=M[L],v=pat[L]*a;m.st=(m.st||0)+v;if(P.terr==='sub')m.t+=Math.min(0,v)*1.2;else if(v>0)m.t+=v*.8;}}
+    each(M,(m,L)=>{
+      if(hk>0){m.t=m.t>0?m.t*(1+2.2*hk)+.12*hk:m.t*(1+hk);m.tw1=(m.tw1||.06)-.028*hk;m.tw2=(m.tw2||.042)-.014*hk;m.p*=1-.9*pf;}
+      if(lk>0){const up=m.t>0;m.t*=1-.8*lk;m.u=(L==='V2'||L==='V3'?.17:.1)*lk;if(up)m.st=(m.st||0)-.06*lk;}
+    });
+  };
+  return {id:'custom',name:name||'Your ECG',r,qrs:e.qrs,qtc:P.qtc/1000,lead:S.lead,diag,mod};
+}
+function axisClass(d){d=((d+180)%360+360)%360-180;
+  if(d>=-30&&d<=90)return['normal','Normal axis'];if(d<-30&&d>=-90)return['lad','Left axis deviation'];
+  if(d>90)return['rad','Right axis deviation'];return['ext','Extreme (northwest) axis'];}
+function interpret(P){
+  const e=effective(P),o=[],ms=x=>Math.round(x*1000)+' ms',K=P.k.toFixed(1);
+  if(P.rhythm==='af')o.push(['bad','Atrial fibrillation: no P waves, irregularly irregular rhythm']);
+  else if(P.rhythm==='chb')o.push(['bad','Complete heart block: P waves at '+P.rate+'/min and QRS at 38/min with no relationship']);
+  else o.push([P.rate<60||P.rate>100?'warn':'ok',P.rate<60?'Sinus bradycardia, '+P.rate+'/min':P.rate>100?'Sinus tachycardia, '+P.rate+'/min':'Sinus rhythm, '+P.rate+'/min']);
+  if(P.rhythm==='sinus'){
+    if(P.wpw)o.push(['bad','Wolff–Parkinson–White: short PR ('+ms(e.pr)+') with a delta wave']);
+    else if(e.pr>.2)o.push(['warn','First‑degree AV block: PR '+ms(e.pr)]);
+    else if(e.pr<.12)o.push(['warn','Short PR interval ('+ms(e.pr)+')']);}
+  if(P.bbb==='rbbb')o.push(['warn','Right bundle branch block: rSR′ in V1, slurred S in V6']);
+  else if(P.bbb==='lbbb')o.push(['bad','Left bundle branch block: broad QS in V1, broad notched R in V6']);
+  else if(e.qrs>=.12&&!P.wpw)o.push(['bad','Broad QRS: '+ms(e.qrs)+(P.k>=6.5?' (from hyperkalaemia)':'')]);
+  const ax=axisClass(P.axis);if(ax[0]!=='normal'&&P.bbb==='none'&&!P.lvh)o.push(['warn',ax[1]+' ('+P.axis+'°)']);
+  if(P.lvh)o.push(['warn','Left ventricular hypertrophy with strain']);
+  if(P.terr!=='none'&&P.st>0){
+    const nm={ant:'Anterior STEMI pattern (LAD): ST elevation in V1–V4',inf:'Inferior STEMI pattern (RCA): ST elevation in II, III and aVF',lat:'Lateral STEMI pattern (circumflex): ST elevation in I, aVL, V5–V6',sub:'Widespread ST depression: subendocardial ischaemia'}[P.terr];
+    o.push([P.terr==='sub'||P.st>=1?'bad':'warn',nm+', '+P.st+' mm'+(P.terr!=='sub'&&P.st<1?' (below the 1 mm threshold)':'')+(P.bbb==='lbbb'&&P.terr!=='sub'?'. With LBBB, use the Sgarbossa criteria':'')]);}
+  if(P.k>=6.5)o.push(['bad','Severe hyperkalaemia (K '+K+'): peaked T, flat P, broad QRS. An emergency']);
+  else if(P.k>=5.5)o.push(['warn','Hyperkalaemia (K '+K+'): tall, peaked T waves']);
+  else if(P.k<=3)o.push(['bad','Hypokalaemia (K '+K+'): flat T, prominent U waves, ST depression']);
+  else if(P.k<3.5)o.push(['warn','Mild hypokalaemia (K '+K+'): flattening T waves']);
+  if(P.qtc>=500)o.push(['bad','Long QTc, '+P.qtc+' ms: high risk of torsades']);else if(P.qtc>460)o.push(['warn','Prolonged QTc, '+P.qtc+' ms']);
+  if(o.length===1&&o[0][0]==='ok')o.push(['ok','No abnormality: this is a normal ECG']);
+  return o;}
+function buildTip(){
+  if(B.k<5.5&&B.k>=3.5)return 'Drag potassium above 7 and watch the T waves peak, the P waves fade and the QRS widen.';
+  if(B.terr==='none')return 'Choose Inferior and raise the ST to 3 mm: look for the mirror‑image depression in I and aVL.';
+  if(B.bbb==='none')return 'Add LBBB on top of a STEMI: see how LBBB distorts the ST segments.';
+  return 'Tap a preset to compare your ECG with a classic pattern, or tap Normal to start again.';}
+function applyBuild(keep){
+  const c=buildCustom(B),e=effective(B);
+  c.read=[B.rhythm==='af'?'~80, varies':B.rhythm==='chb'?'38':String(B.rate),
+    B.rhythm==='af'?'Irregularly irregular':B.rhythm==='chb'?'AV dissociation':'Regular sinus',
+    B.rhythm==='sinus'?Math.round(e.pr*1000)+' ms':B.rhythm==='af'?'No P waves':'No relation',
+    Math.round(e.qrs*1000)+' ms',B.k<3.5?B.qtc+' ms (QU)':B.qtc+' ms'];
+  c.infoHTML=`<h2>Your ECG</h2><span class="tag">Built by you</span><h3>How it reads</h3><ul class="interp">${interpret(B).map(([k,t])=>`<li class="${k}">${t}</li>`).join('')}</ul><div class="pearl"><strong>Try this: </strong>${buildTip()}</div>`;
+  loadCond(c,keep);
+}
+const SL={rate:['Heart rate',40,160,1,v=>v+' bpm'],pr:['PR interval',80,400,10,v=>v+' ms'],qrs:['QRS width',70,180,10,v=>v+' ms'],qtc:['QTc',360,600,10,v=>v+' ms'],axis:['QRS axis',-180,180,5,v=>(v>0?'+':'')+v+'°'],k:['Potassium',2,8,.1,v=>(+v).toFixed(1)+' mmol/L'],st:['ST shift',0,5,.5,v=>v+' mm']};
+const SLHINT={rate:'Normal 60–100 bpm',pr:'Normal 120–200 ms',qrs:'Normal under 120 ms',qtc:'Normal under 440 ms (men) or 460 ms (women)',axis:'Normal −30° to +90°',k:'Normal 3.5–5.0 mmol/L',st:'STEMI: 1 mm or more in two leads (2 mm in V2–V3)'};
+const PRESETS=[['Normal',{}],['Hyperkalaemia',{k:7.2}],['Hypokalaemia',{k:2.6}],['Anterior STEMI',{terr:'ant',st:3,rate:88}],['Inferior STEMI',{terr:'inf',st:3,rate:58}],['Lateral STEMI',{terr:'lat',st:2.5}],['LBBB',{bbb:'lbbb'}],['RBBB',{bbb:'rbbb'}],['WPW',{wpw:true}],['1st‑degree block',{pr:280,rate:66}],['Long QT',{qtc:540,rate:62}],['LVH',{lvh:true}],['Left axis',{axis:-50}],['Right axis',{axis:130}],['AF',{rhythm:'af'}],['Complete block',{rhythm:'chb',rate:80}]];
+function slHTML(k){const s=SL[k];return `<div class="sl" id="w_${k}"><label for="b_${k}">${s[0]}</label><output id="o_${k}"></output><input type="range" id="b_${k}" min="${s[1]}" max="${s[2]}" step="${s[3]}"><small id="h_${k}">${SLHINT[k]}</small></div>`;}
+function segHTML(id,label,opts){return `<div class="sl"><label>${label}</label><span></span><div class="seg wrapseg" id="${id}">${opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`;}
+let bRaf=0;
+function buildBuilder(){
+  $('#bPresets').innerHTML=PRESETS.map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('');
+  $('#bCol1').innerHTML=segHTML('bRhythm','Rhythm',[['sinus','Sinus'],['af','Atrial fibrillation'],['chb','Complete heart block']])+slHTML('rate')+slHTML('pr')+slHTML('qrs')+slHTML('qtc')+slHTML('axis');
+  $('#bCol2').innerHTML=slHTML('k')+segHTML('bTerr','ST change',[['none','None'],['ant','Anterior'],['inf','Inferior'],['lat','Lateral'],['sub','Depression']])+slHTML('st')+segHTML('bBbb','Bundle branch',[['none','None'],['rbbb','RBBB'],['lbbb','LBBB']])+segHTML('bExtra','Extras',[['wpw','WPW (delta wave)'],['lvh','LVH']]);
+  const go=()=>{syncBuilder();cancelAnimationFrame(bRaf);bRaf=requestAnimationFrame(()=>applyBuild(true));};
+  Object.keys(SL).forEach(k=>$('#b_'+k).addEventListener('input',e=>{B[k]=+e.target.value;go();}));
+  $('#bRhythm').onclick=e=>{const b=e.target.closest('button');if(b){B.rhythm=b.dataset.v;go();}};
+  $('#bTerr').onclick=e=>{const b=e.target.closest('button');if(b){B.terr=b.dataset.v;if(B.terr!=='none'&&!B.st)B.st=2;go();}};
+  $('#bBbb').onclick=e=>{const b=e.target.closest('button');if(b){B.bbb=b.dataset.v;go();}};
+  $('#bExtra').onclick=e=>{const b=e.target.closest('button');if(b){B[b.dataset.v]=!B[b.dataset.v];go();}};
+  $('#bPresets').onclick=e=>{const b=e.target.closest('button');if(!b)return;B=Object.assign({},BDEF,PRESETS[+b.dataset.i][1]);
+    document.querySelectorAll('#bPresets button').forEach(x=>x.setAttribute('aria-pressed',x===b));syncBuilder();applyBuild(true);};
+  syncBuilder();
+}
+function syncBuilder(){
+  Object.keys(SL).forEach(k=>{const inp=$('#b_'+k);if(+inp.value!==B[k])inp.value=B[k];$('#o_'+k).textContent=SL[k][4](B[k]);});
+  const pr=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  pr('bRhythm',B.rhythm);pr('bTerr',B.terr);pr('bBbb',B.bbb);
+  document.querySelectorAll('#bExtra button').forEach(b=>b.setAttribute('aria-pressed',!!B[b.dataset.v]));
+  const off=(k,o)=>{$('#w_'+k).classList.toggle('off',o);$('#b_'+k).disabled=o;};
+  off('pr',B.rhythm!=='sinus'||B.wpw);off('st',B.terr==='none');off('rate',B.rhythm==='af');
+  $('#w_rate').querySelector('label').textContent=B.rhythm==='chb'?'Atrial rate':'Heart rate';
+  $('#h_rate').textContent=B.rhythm==='chb'?'The ventricles escape at 38/min whatever the atrial rate':B.rhythm==='af'?'AF sets its own irregular rate':SLHINT.rate;
+  $('#h_pr').textContent=B.wpw?'WPW shortens the PR (under 120 ms)':B.rhythm!=='sinus'?'No fixed PR in this rhythm':SLHINT.pr;
+  const e=effective(B),kx=[];if(B.k>=6)kx.push('PR +'+Math.round((e.pr-(B.wpw?Math.min(B.pr/1000,.1):B.pr/1000))*1000)+' ms');if(B.k>=6.5)kx.push('QRS widening');
+  $('#h_k').textContent=SLHINT.k+(kx.length?'. Now: '+kx.join(', '):'');
+  $('#h_axis').textContent=SLHINT.axis+' · '+axisClass(B.axis)[1]+(B.bbb!=='none'||B.lvh?' (bundle branch block and LVH reshape the limb leads)':'');
+}
+
+/* ================= MEASURE ================= */
+const MT={task:null,ta:null,tb:null,score:0,n:0,checked:false,filter:'all',last:null,geo:null,drag:null,reveal:false};
+const MTYPES=[['all','Mixed'],['pr','PR'],['qrs','QRS'],['qt','QT'],['rate','Rate'],['axis','Axis']];
+const MINFO={pr:['Measure the PR interval','Put one caliper at the start of the P wave and the other at the start of the QRS.'],
+ qrs:['Measure the QRS duration','Put the calipers at the very start and the very end of the QRS complex.'],
+ qt:['Measure the QT interval','From the start of the QRS to the end of the T wave.'],
+ rate:['Work out the heart rate','Put the calipers on the peaks of two neighbouring R waves. Rate = 60,000 ÷ the R–R interval in ms.'],
+ axis:['Work out the QRS axis','Look at whether the QRS is mainly up or down in leads I and aVF (and lead II), then choose the axis.']};
+const AXOPTS=[['normal','Normal axis','−30° to +90°'],['lad','Left axis deviation','−30° to −90°'],['rad','Right axis deviation','+90° to +180°'],['ext','Extreme axis','−90° to ±180°']];
+const AXEXP={normal:'Leads I and aVF are both mainly positive.',lad:'Lead I is positive but aVF is negative, and lead II is negative too.',rad:'Lead I is negative while aVF is positive.',ext:'Leads I and aVF are both negative.'};
+const AXCAUSE={normal:'The normal range is −30° to +90°.',lad:'Causes: left anterior fascicular block, inferior MI, LVH, LBBB, WPW.',rad:'Causes: right ventricular hypertrophy, pulmonary embolism, lateral MI, left posterior fascicular block. It can be normal in tall, thin young adults.',ext:'Causes: ventricular rhythms such as VT, severe hyperkalaemia, or lead reversal.'};
+const RND=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;
+function fixParams(P){
+  for(let i=0;i<4;i++){const rr=60/P.rate,qt=P.qtc/1000*Math.sqrt(rr),pr=P.pr/1000,qrs=P.qrs/1000;
+    if(qt<qrs+.27)P.qtc=Math.ceil((qrs+.27)/Math.sqrt(rr)*100)*10;
+    const qt2=P.qtc/1000*Math.sqrt(rr);if(rr<pr+qt2+.18)P.rate=Math.max(45,Math.floor(60/(pr+qt2+.18)));}
+  return P;}
+function measureTruth(model,v){
+  const strip=extra=>{const m={M:{},V:model.V,RH:model.RH};for(const L in model.M)m.M[L]=Object.assign({},model.M[L],{t:0,st:0,u:0},extra);return m;};
+  const qm=strip({}),qq=strip({p:0}),f=(m,t)=>withModel(m,()=>sig('II',t));
+  const aT=v.t0-v.pr;let pOn=aT;for(let t=aT-.03;t<aT+.08;t+=.001){if(Math.abs(f(qm,t))>.015){pOn=t;break;}}
+  let qOn=v.t0;for(let t=v.t0-.03;t<v.t0+.06;t+=.001){if(Math.abs(f(qq,t))>.015){qOn=t;break;}}
+  let qOff=v.t0+v.D;for(let t=v.t0+v.D+.06;t>qOn;t-=.001){if(Math.abs(f(qq,t))>.015){qOff=t;break;}}
+  let tEnd=v.t0+v.qt;for(let t=v.t0+v.qt+.14;t>qOff;t-=.001){if(Math.abs(f(model,t))>.02){tEnd=t;break;}}
+  return {pOn,qOn,qOff,tEnd,rp:v.t0+v.D*.42};}
+function newTask(){
+  let type=MT.filter;if(type==='all'){const o=['pr','qrs','qt','rate','axis'].filter(x=>x!==MT.last);type=o[Math.floor(Math.random()*o.length)];}
+  MT.last=type;MT.checked=false;MT.reveal=false;MT.ta=null;MT.tb=null;
+  if(type==='axis'){const bk=[['normal',5,85],['lad',-80,-40],['rad',100,165],['ext',-165,-105]][Math.floor(Math.random()*4)];const deg=RND(bk[1],bk[2],5);
+    MT.task={type,deg,cls:axisClass(deg)[0],model:makeModel(buildCustom(Object.assign({},BDEF,{axis:deg,rate:RND(60,90,1)})))};}
+  else{
+    const P=fixParams(Object.assign({},BDEF,{axis:null,rate:type==='rate'?RND(45,125,1):RND(55,90,1),pr:RND(110,320,10),qrs:Math.round(RND(70,150,10)/.78),qtc:RND(380,540,10)}));
+    const model=makeModel(buildCustom(P)),V=model.RH.V,i=V.findIndex(x=>x.t0>2.5),v=V[i],v2=V[i+1];
+    MT.task={type,model,v,v2,tr:measureTruth(model,v),P};}
+  renderTask();
+}
+function renderTask(){
+  const T=MT.task,[ti,how]=MINFO[T.type];$('#mTitle').textContent=ti;$('#mHow').textContent=how;$('#mFb').hidden=true;
+  const ax=T.type==='axis';$('#mCal').hidden=ax;$('#mAxis').hidden=!ax;$('#mCheck').hidden=ax;
+  document.querySelectorAll('#mTypes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===MT.filter));
+  if(ax){$('#axOpts').innerHTML=AXOPTS.map(([k,n,r],i)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCD'[i]}</span><span><b>${n}</b><br><small style="color:var(--muted)">${r}</small></span></button>`).join('');
+    $('#axOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerAxis(b.dataset.k));}
+  updMScore();drawMeasure();
+}
+function updMScore(){$('#mScore').textContent='Score '+MT.score+' / '+MT.n;}
+function drawMeasure(){
+  const T=MT.task;if(!T)return;if(T.type==='axis'){drawAxisTask();return;}
+  const wrap=$('#mWrap'),W=wrap.clientWidth;if(!W)return;
+  const need=T.type==='rate'?(T.v2.t0-T.v.t0)+.75:(T.v.pr+T.v.qt+.5);
+  const pxmm=clamp(W/(need*25),3.5,10),H=Math.round(pxmm*10*2.3+56),t0=T.type==='rate'?T.v.t0-.35:T.v.t0-T.v.pr-.22;
+  MT.geo={W,H,pxmm,t0,mid:Math.round(pxmm*12+30)};
+  const g=setupCanvas($('#mBase'),W,H);setupCanvas($('#mTop'),W,H);$('#mBase').style.width='100%';$('#mTop').style.width='100%';
+  grid(g,W,H,pxmm);
+  g.strokeStyle=cssv('--trace');g.lineWidth=2;g.lineJoin='round';g.beginPath();
+  withModel(T.model,()=>{for(let x=0;x<=W;x++){const t=t0+x/(25*pxmm),y=MT.geo.mid-sig('II',t)*10*pxmm;x?g.lineTo(x,y):g.moveTo(x,y);}});
+  g.stroke();
+  g.fillStyle=cssv('--ink');g.font="800 13px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.fillText('II',8,12);
+  g.fillStyle=cssv('--muted');g.font="12px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textAlign='right';g.fillText('1 small square = 40 ms',W-8,12);g.textAlign='left';
+  if(MT.ta==null){MT.ta=t0+(W*.3)/(25*pxmm);MT.tb=t0+(W*.56)/(25*pxmm);}
+  drawCalipers();
+}
+function truthTimes(){const T=MT.task,tr=T.tr;
+  return T.type==='pr'?[tr.pOn,tr.qOn]:T.type==='qrs'?[tr.qOn,tr.qOff]:T.type==='qt'?[tr.qOn,tr.tEnd]:[tr.rp,T.v2.t0+T.v2.D*.42];}
+function drawCalipers(){
+  const G0=MT.geo;if(!G0)return;const cv=$('#mTop'),g=cv.getContext('2d'),dpr=cv.width/G0.W;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,G0.W,G0.H);
+  const X=t=>(t-G0.t0)*25*G0.pxmm,xa=X(MT.ta),xb=X(MT.tb),hl=cssv('--hl'),lo=Math.min(xa,xb),hi=Math.max(xa,xb),hy=G0.H-16;
+  if(MT.reveal){const [a,b]=truthTimes();g.strokeStyle='#1f9d5c';g.lineWidth=2;g.setLineDash([5,4]);[a,b].forEach(t=>{g.beginPath();g.moveTo(X(t),24);g.lineTo(X(t),G0.H-30);g.stroke();});g.setLineDash([]);}
+  g.fillStyle=hl;g.globalAlpha=.13;g.fillRect(lo,24,hi-lo,G0.H-54);g.globalAlpha=1;
+  [xa,xb].forEach(x=>{g.strokeStyle=hl;g.lineWidth=2;g.beginPath();g.moveTo(x,24);g.lineTo(x,hy-11);g.stroke();
+    g.fillStyle=hl;g.beginPath();g.arc(x,hy,12,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(x-3,hy-5);g.lineTo(x-3,hy+5);g.moveTo(x+3,hy-5);g.lineTo(x+3,hy+5);g.stroke();});
+  const ms=Math.round(Math.abs(MT.tb-MT.ta)*1000);
+  g.strokeStyle=hl;g.lineWidth=2;g.beginPath();g.moveTo(lo,30);g.lineTo(hi,30);g.stroke();
+  const txt=ms+' ms';g.font="800 13px 'Atkinson Hyperlegible',system-ui,sans-serif";const tw=g.measureText(txt).width+14,lx=clamp((lo+hi)/2-tw/2,2,G0.W-tw-2);
+  g.fillStyle=hl;g.fillRect(lx,33,tw,21);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,lx+7,44);
+  const parts=[`<span>Interval <b>${ms} ms</b></span>`,`<span><b>${(ms/40).toFixed(1)}</b> small squares</span>`,`<span><b>${(ms/200).toFixed(2)}</b> big squares</span>`];
+  if(MT.task.type==='rate'&&ms>0)parts.push(`<span>Rate ≈ <b>${Math.round(60000/ms)} bpm</b></span>`);
+  $('#mRead').innerHTML=parts.join('');
+}
+function mX(e){const r=$('#mTop').getBoundingClientRect();return (e.clientX-r.left)*(MT.geo.W/r.width);}
+function wireCalipers(){
+  const top=$('#mTop');
+  top.addEventListener('pointerdown',e=>{if(!MT.geo)return;const G0=MT.geo,x=mX(e),X=t=>(t-G0.t0)*25*G0.pxmm,xa=X(MT.ta),xb=X(MT.tb),da=Math.abs(x-xa),db=Math.abs(x-xb);
+    let mode;if(Math.min(da,db)<32)mode=da<=db?'a':'b';else if(x>Math.min(xa,xb)&&x<Math.max(xa,xb))mode='both';else mode=da<=db?'a':'b';
+    MT.drag={mode,x0:x,ta:MT.ta,tb:MT.tb};if(mode!=='both')MT[mode==='a'?'ta':'tb']=G0.t0+x/(25*G0.pxmm);
+    try{top.setPointerCapture(e.pointerId);}catch(_){}drawCalipers();});
+  top.addEventListener('pointermove',e=>{if(!MT.drag)return;const G0=MT.geo,x=clamp(mX(e),0,G0.W),d=(x-MT.drag.x0)/(25*G0.pxmm),lo=G0.t0,hi=G0.t0+G0.W/(25*G0.pxmm);
+    if(MT.drag.mode==='both'){const sh=clamp(d,lo-Math.min(MT.drag.ta,MT.drag.tb),hi-Math.max(MT.drag.ta,MT.drag.tb));MT.ta=MT.drag.ta+sh;MT.tb=MT.drag.tb+sh;}
+    else MT[MT.drag.mode==='a'?'ta':'tb']=G0.t0+x/(25*G0.pxmm);
+    drawCalipers();e.preventDefault();});
+  const end=()=>{MT.drag=null;};top.addEventListener('pointerup',end);top.addEventListener('pointercancel',end);
+}
+function judge(){
+  const T=MT.task,tr=T.tr,ms=Math.abs(MT.tb-MT.ta)*1000,rr=(T.v2.t0-T.v.t0)*1000;let ok,body;
+  if(T.type==='rate'){const tRate=60000/rr,uRate=ms>0?60000/ms:0;ok=Math.abs(uRate-tRate)<=Math.max(4,tRate*.06);
+    body=`R–R ≈ <b>${Math.round(rr)} ms</b> (${(rr/200).toFixed(1)} big squares), so the rate = 60,000 ÷ ${Math.round(rr)} ≈ <b>${Math.round(tRate)} bpm</b>. Quick check: 300 ÷ ${(rr/200).toFixed(1)} ≈ ${Math.round(300/(rr/200))}. ${tRate<60?'This is a bradycardia.':tRate>100?'This is a tachycardia.':'This is within the normal range.'}`;}
+  else{const truth=T.type==='pr'?(tr.qOn-tr.pOn)*1000:T.type==='qrs'?(tr.qOff-tr.qOn)*1000:(tr.tEnd-tr.qOn)*1000,tol={pr:25,qrs:20,qt:30}[T.type],R=Math.round(truth);ok=Math.abs(ms-truth)<=tol;
+    if(T.type==='pr')body=`PR ≈ <b>${R} ms</b> → ${truth>200?'first‑degree AV block (over 200 ms)':truth<120?'short PR (under 120 ms): think WPW':'normal (120–200 ms)'}.`;
+    if(T.type==='qrs')body=`QRS ≈ <b>${R} ms</b> → ${truth>=120?'broad (120 ms or more): think bundle branch block, ventricular rhythm or hyperkalaemia':truth>=110?'borderline (110–119 ms)':'narrow (under 120 ms)'}.`;
+    if(T.type==='qt'){const qtc=truth/Math.sqrt(rr/1000);body=`QT ≈ <b>${R} ms</b>. With R–R ${Math.round(rr)} ms, Bazett QTc = ${R} ÷ √${(rr/1000).toFixed(2)} ≈ <b>${Math.round(qtc)} ms</b> → ${qtc>=500?'markedly prolonged: high torsades risk':qtc>460?'prolonged':'normal'}.`;}}
+  return {ok,ms:Math.round(ms),body};}
+function checkTask(){
+  const r=judge();if(!MT.checked){MT.n++;if(r.ok)MT.score++;MT.checked=true;updMScore();}
+  const fb=$('#mFb');fb.className='fb '+(r.ok?'ok':'no');fb.hidden=false;
+  fb.innerHTML=`<strong>${r.ok?'Correct!':'Not quite.'}</strong> You measured ${r.ms} ms${MT.task.type==='rate'&&r.ms?' ('+Math.round(60000/r.ms)+' bpm)':''}. ${r.body}${r.ok?'':' Adjust the calipers and check again, or tap Show answer.'}`;}
+function showTask(){
+  const T=MT.task;if(T.type==='axis'){answerAxis(null);return;}
+  if(!MT.checked){MT.n++;MT.checked=true;updMScore();}
+  MT.reveal=true;const [a,b]=truthTimes();MT.ta=a;MT.tb=b;drawCalipers();
+  const r=judge();const fb=$('#mFb');fb.className='fb';fb.hidden=false;fb.innerHTML=`<strong>Answer:</strong> the green dashed lines mark the correct points. ${r.body}`;}
+function drawAxisTask(){
+  const T=MT.task,wrap=$('#axWrap'),W=wrap.clientWidth;if(!W)return;
+  const pxmm=clamp(W/(1.8*25),3.5,7),rowH=Math.round(pxmm*10*2),H=rowH*3,g=setupCanvas($('#axCv'),W,H);$('#axCv').style.width='100%';grid(g,W,H,pxmm);
+  const v=T.model.RH.V.find(x=>x.t0>2.5),t0=v.t0-.45;
+  g.lineJoin='round';g.font="800 14px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';
+  withModel(T.model,()=>{['I','II','aVF'].forEach((L,r)=>{const mid=r*rowH+rowH*.56;g.strokeStyle=cssv('--trace');g.lineWidth=1.9;g.beginPath();
+    for(let x=0;x<=W;x++){const t=t0+x/(25*pxmm),y=mid-sig(L,t)*10*pxmm;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    g.fillStyle=cssv('--ink');g.fillText(L,8,r*rowH+14);if(r){g.strokeStyle=cssv('--grid2');g.lineWidth=2;g.beginPath();g.moveTo(0,r*rowH);g.lineTo(W,r*rowH);g.stroke();}});});
+}
+function hexSVG(deg){
+  const c=95,r=72,pt=(a,rr)=>[(c+rr*Math.cos(a*Math.PI/180)).toFixed(1),(c+rr*Math.sin(a*Math.PI/180)).toFixed(1)];
+  const wedge=(a1,a2,col)=>{const [x1,y1]=pt(a1,r),[x2,y2]=pt(a2,r);return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${a2-a1>180?1:0} 1 ${x2},${y2} Z" fill="${col}" opacity=".2"/>`;};
+  const leads=[[0,'I'],[60,'II'],[120,'III'],[-150,'aVR'],[-30,'aVL'],[90,'aVF']];
+  const [ax,ay]=pt(deg,r-6);
+  return `<svg class="hex" viewBox="0 0 190 190" aria-label="Hexaxial diagram showing the axis at ${deg} degrees">${wedge(-30,90,'#1f9d5c')}${wedge(-90,-30,'#3b6fd6')}${wedge(90,180,'#e8890c')}${wedge(-180,-90,'#c8323c')}
+   ${leads.map(([a,n])=>{const [x1,y1]=pt(a,r),[x2,y2]=pt(a+180,r),[lx,ly]=pt(a,r+13);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 3"/><text x="${lx}" y="${ly}" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="currentColor">${n}</text>`;}).join('')}
+   <line x1="${c}" y1="${c}" x2="${ax}" y2="${ay}" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><circle cx="${ax}" cy="${ay}" r="5" fill="var(--accent)"/><circle cx="${c}" cy="${c}" r="3" fill="currentColor"/></svg>`;}
+function answerAxis(k){
+  const T=MT.task,ok=k===T.cls;if(!MT.checked){MT.n++;if(ok)MT.score++;MT.checked=true;updMScore();}
+  $('#axOpts').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===T.cls)b.classList.add('right');else if(b.dataset.k===k)b.classList.add('wrong');});
+  const fb=$('#mFb');fb.className='fb '+(k==null?'':ok?'ok':'no');fb.hidden=false;
+  fb.innerHTML=`<div class="axisgrid"><div><strong>${k==null?'Answer:':ok?'Correct!':'Not quite.'}</strong> The axis is <b>${T.deg>0?'+':''}${T.deg}°</b>: ${axisClass(T.deg)[1].toLowerCase()}. ${AXEXP[T.cls]}<p style="margin:8px 0 0">${AXCAUSE[T.cls]}</p></div>${hexSVG(T.deg)}</div>`;}
+function buildMeasure(){
+  $('#mTypes').innerHTML=MTYPES.map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('');
+  $('#mTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;MT.filter=b.dataset.v;newTask();};
+  $('#mCheck').onclick=checkTask;$('#mShow').onclick=showTask;$('#mNext').onclick=newTask;wireCalipers();
+}
+
+/* ================= SPOT DIAGNOSIS ================= */
+const QZ={round:[],i:0,score:0,streak:0,answered:false,opts:[],size:store.get('quizSize',20)};
+function startQuiz(){const pool=CONDS.filter(c=>!isLocked(c));const size=LOCK?10:QZ.size;QZ.round=shuffle(pool.slice()).slice(0,Math.min(size,pool.length));QZ.i=0;QZ.score=0;QZ.streak=0;renderQuiz();
+  document.querySelectorAll('#qzSize button').forEach(b=>{const n=+b.dataset.n,lk=LOCK&&n>10;b.setAttribute('aria-pressed',n===size);b.textContent=(lk?'🔒 ':'')+n+' ECGs';});
+  $('#qzLock').hidden=!LOCK;$('#qzLockTxt').textContent='Free plan: rounds of 10 ECGs from the normal, supraventricular and ischaemic conditions. ';}
+function quizOpts(c){const same=shuffle(CONDS.filter(x=>x.group===c.group&&x.id!==c.id)),other=shuffle(CONDS.filter(x=>x.group!==c.group));
+  const d=same.slice(0,2).concat(other).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);return shuffle([c].concat(d));}
+const bestKey=()=>'quizBest'+QZ.round.length;
+function updQzBest(){$('#qzBest').textContent='Best: '+store.get(bestKey(),0)+'/'+QZ.round.length;}
+function renderQuiz(){
+  const box=$('#quizBody');updQzBest();
+  if(QZ.i>=QZ.round.length){const n=QZ.round.length,best=Math.max(store.get(bestKey(),0),QZ.score),p=QZ.score/n;store.set(bestKey(),best);updQzBest();
+    box.innerHTML=`<div class="result"><h2>Round complete</h2><div class="big">${QZ.score}/${n}</div><p>${p>=.9?'Outstanding: ward‑round ready.':p>=.7?'Strong reading. Review the ones you missed in Explore.':p>=.5?'Good start. Revisit the key features and go again.':'Keep going: study each pattern in Explore, then try another round.'}</p><div class="btns" style="justify-content:center"><button class="btn acc" id="qzAgain">Play another round</button></div></div>`;
+    $('#qzAgain').onclick=startQuiz;return;}
+  const c=QZ.round[QZ.i];QZ.opts=quizOpts(c);QZ.answered=false;
+  box.innerHTML=`<div class="qhead"><span>ECG ${QZ.i+1} of ${QZ.round.length}</span><span class="scorebar"><span class="pillstat" id="qzS">Score ${QZ.score}</span><span class="pillstat" id="qzSt">🔥 Streak ${QZ.streak}</span></span></div>
+  <div class="qbar"><i style="width:${QZ.i/QZ.round.length*100}%"></i></div>
+  <p class="qtext">What does this ECG show?</p>
+  <div class="twwrap" id="qzWrap"><canvas id="qzCv"></canvas></div>
+  <p class="hint" style="margin-top:6px">Swipe sideways to see all 12 leads. The long strip at the bottom is lead II.</p>
+  <button class="linkbtn" id="qzHint">Need a hint?</button><p class="hint" id="qzHintTxt" hidden>Hint: ${c.crit[0]}</p>
+  <div class="opts two">${QZ.opts.map((o,i)=>`<button class="opt" data-id="${o.id}"><span class="k">${'ABCD'[i]}</span><span>${o.name}</span></button>`).join('')}</div>
+  <div class="expl" id="qzExpl"></div>
+  <div class="btns" id="qzNav" hidden><button class="btn acc" id="qzNext">${QZ.i+1<QZ.round.length?'Next ECG':'See my score'}</button><button class="btn ghost" id="qzOpen">Study it in Explore</button></div>`;
+  drawQuizEcg();
+  $('#qzHint').onclick=()=>{$('#qzHintTxt').hidden=false;$('#qzHint').hidden=true;};
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(QZ.answered)return;QZ.answered=true;const ok=b.dataset.id===c.id;
+    if(ok){QZ.score++;QZ.streak++;}else QZ.streak=0;$('#qzS').textContent='Score '+QZ.score;$('#qzSt').textContent='🔥 Streak '+QZ.streak;
+    box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.id===c.id)x.classList.add('right');});if(!ok)b.classList.add('wrong');
+    const ex=$('#qzExpl');ex.innerHTML=`<strong>${ok?'Correct!':'Not quite.'}</strong> This is <b>${c.name}</b>.<ul>${c.crit.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul><div class="pearl" style="margin-top:8px"><strong>Pearl: </strong>${c.pearl}</div>`;ex.classList.add('show');
+    $('#qzNav').hidden=false;$('#qzNext').focus({preventScroll:true});});
+  $('#qzNext').onclick=()=>{QZ.i++;renderQuiz();$('#quizSec').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#qzOpen').onclick=()=>{setMode('explore');setCond(c.id);window.scrollTo({top:0,behavior:'smooth'});};
+}
+function drawQuizEcg(){const c=QZ.round[QZ.i],cv=$('#qzCv');if(!c||!cv)return;withModel(condModel(c.id),()=>draw12(cv,$('#qzWrap')));}
+
+/* ================= CASES ================= */
+const CASES=[
+ {id:'ant',free:true,cond:'antstemi',title:'Crushing chest pain',who:'Rajesh, 54, male',complaint:'Heavy central chest pain for 1 hour, spreading to the left arm and jaw.',
+  vitals:{HR:'78',BP:'142/88',RR:'20',SpO2:'96%',Temp:'36.9 °C'},
+  history:[['When did it start?','Suddenly, an hour ago, while climbing stairs. It has not eased with rest.'],['Any risk factors?','Smokes 20 cigarettes a day, type 2 diabetes for 10 years, father had a heart attack at 52.'],['Other symptoms?','Sweating, nausea and breathlessness.'],['Does breathing or position change it?','No. It feels like a heavy weight on his chest.']],
+  exam:[['General','Anxious, pale and sweating.'],['Pulse','78/min, regular, equal in both arms.'],['Heart','S1 and S2 normal. No murmur or rub.'],['Chest','Clear lung fields.']],
+  tests:[['Troponin I','Raised: 3.2 ng/mL (normal under 0.04).'],['Potassium','4.2 mmol/L (normal).'],['Chest X‑ray','Normal heart size, clear lungs, normal mediastinum.']],
+  dx:{opts:['Anterior STEMI (LAD occlusion)','Acute pericarditis','Inferior STEMI (RCA occlusion)','Aortic dissection']},
+  mx:{q:'What is the best next step?',opts:['Primary PCI as soon as possible, with aspirin and a P2Y12 inhibitor','Repeat the troponin in 6 hours before deciding','NSAIDs and colchicine','IV adenosine']},
+  learn:'ST elevation in V1–V4 with reciprocal depression in the inferior leads points to the LAD. Aim for primary PCI within 90 minutes of first medical contact; if PCI cannot happen within 120 minutes, give fibrinolysis.'},
+ {id:'inf',free:true,cond:'infstemi',title:'Chest pain and dizziness',who:'Suresh, 62, male',complaint:'Heavy chest pain for 2 hours with sweating; now feels faint.',
+  vitals:{HR:'62',BP:'92/58',RR:'18',SpO2:'97%',Temp:'36.8 °C'},
+  history:[['When did it start?','It woke him from sleep two hours ago.'],['Any risk factors?','Hypertension and high cholesterol. Ex‑smoker.'],['Other symptoms?','Nausea; vomited once.'],['Has he taken anything?','A neighbour gave him a nitroglycerin tablet. He felt much dizzier afterwards.']],
+  exam:[['General','Sweating, cool hands and feet.'],['Neck veins','JVP raised.'],['Heart','Normal heart sounds.'],['Chest','Clear lungs.']],
+  tests:[['Troponin I','Raised: 1.8 ng/mL.'],['Right‑sided ECG (V4R)','1.5 mm ST elevation in V4R: right ventricular involvement.'],['Potassium','4.0 mmol/L.']],
+  dx:{opts:['Inferior STEMI with right ventricular infarction','Anterior STEMI','Acute pericarditis','Pulmonary embolism']},
+  mx:{q:'What is the best management?',opts:['Primary PCI; avoid nitrates and give IV fluids for the low blood pressure','More sublingual nitrates and IV furosemide','NSAIDs and colchicine','Thrombolyse, then discharge once the pain settles']},
+  learn:'ST elevation in II, III and aVF with reciprocal change in I and aVL is an inferior STEMI, usually the RCA. Low BP, raised JVP and clear lungs suggest RV infarction: the RV depends on preload, so nitrates and diuretics can drop the BP sharply. Give fluids and reperfuse.'},
+ {id:'peri',cond:'peric',title:'Sharp chest pain after a cold',who:'Arjun, 24, male',complaint:'Sharp chest pain for 2 days, worse when lying flat.',
+  vitals:{HR:'92',BP:'124/78',RR:'18',SpO2:'99%',Temp:'37.9 °C'},
+  history:[['Does anything ease it?','Sitting up and leaning forward.'],['Any recent illness?','A cold with fever about a week ago.'],['Does breathing affect it?','Yes, it is worse on deep breaths.'],['Any risk factors?','None. Non‑smoker, fit and well.']],
+  exam:[['General','Uncomfortable, sitting forward.'],['Heart','Scratchy friction rub at the left sternal edge.'],['Neck veins','JVP normal; no pulsus paradoxus.'],['Chest','Clear lungs.']],
+  tests:[['CRP','Raised: 48 mg/L.'],['Troponin I','Normal.'],['Echocardiogram','Small pericardial effusion, normal wall motion, no tamponade.']],
+  dx:{opts:['Acute pericarditis','Anterior STEMI','Pulmonary embolism','Costochondritis']},
+  mx:{q:'What is the best treatment?',opts:['An NSAID (such as ibuprofen) plus colchicine, with rest','Primary PCI','Thrombolysis','Urgent pericardiocentesis']},
+  learn:'Widespread saddle‑shaped ST elevation with PR depression and no reciprocal change (except in aVR) is pericarditis. Treat with an NSAID plus colchicine, which also cuts recurrences. Pericardiocentesis is only for tamponade.'},
+ {id:'hk',cond:'hyperk',title:'Weakness on new tablets',who:'Kamla, 68, female',complaint:'Weakness and tingling in her limbs for 2 days.',
+  vitals:{HR:'70',BP:'150/90',RR:'18',SpO2:'97%',Temp:'36.7 °C'},
+  history:[['Medical history?','Chronic kidney disease stage 4, heart failure and hypertension.'],['Which medicines?','Ramipril, spironolactone and potassium supplements.'],['Passing urine normally?','Less than usual for 3 days, after a bout of diarrhoea.'],['Any palpitations?','Occasional skipped beats.']],
+  exam:[['General','Tired and mildly dehydrated.'],['Nervous system','Mild symmetrical limb weakness; reflexes reduced.'],['Heart','Normal heart sounds.']],
+  tests:[['Potassium','Very high: 7.1 mmol/L (normal 3.5–5.0). The sample is not haemolysed.'],['Creatinine','Raised: 4.8 mg/dL (her usual is 3.1).'],['Blood gas','pH 7.29, bicarbonate 16: metabolic acidosis.']],
+  dx:{opts:['Hyperkalaemia','Hypokalaemia','Anterior STEMI','Hypocalcaemia']},
+  mx:{q:'What should be given first?',opts:['IV calcium gluconate now, then insulin with dextrose and salbutamol nebulisers','An oral potassium binder, recheck tomorrow','IV potassium chloride','IV furosemide alone']},
+  learn:'Peaked T waves, flat P waves and a widening QRS with potassium above 6.5 is an emergency. Calcium gluconate protects the heart within minutes but does not lower potassium; insulin with dextrose and salbutamol shift it into cells; then remove it (binders or dialysis). Stop the ACE inhibitor, spironolactone and supplements.'},
+ {id:'af',cond:'af',title:'Irregular palpitations',who:'Meena, 72, female',complaint:'Palpitations and breathlessness for 3 days.',
+  vitals:{HR:'~84, irregular',BP:'146/88',RR:'20',SpO2:'95%',Temp:'36.8 °C'},
+  history:[['How do the palpitations feel?','Fast and irregular, “like a fish flapping in my chest”.'],['Medical history?','Hypertension and type 2 diabetes. A minor stroke 2 years ago.'],['Any thyroid symptoms?','No weight loss, tremor or heat intolerance.'],['Alcohol?','Never.']],
+  exam:[['Pulse','Irregularly irregular, about 84/min. The apex rate is higher than the radial rate (pulse deficit).'],['Heart','First heart sound varies in loudness. No murmur.'],['Chest','Fine crackles at both bases.']],
+  tests:[['Thyroid function','Normal.'],['Echocardiogram','Enlarged left atrium, normal LV function, no valve disease.'],['CHA₂DS₂‑VASc','Score 6: age 65–74 (1), female (1), hypertension (1), diabetes (1), previous stroke (2).']],
+  dx:{opts:['Atrial fibrillation','Atrial flutter with 4:1 block','Multifocal atrial tachycardia','Sinus arrhythmia']},
+  mx:{q:'What is the best plan?',opts:['Rate control (for example a beta‑blocker) and start an anticoagulant','Aspirin alone for stroke prevention','IV adenosine to restore sinus rhythm','No treatment needed at this rate']},
+  learn:'No P waves and an irregularly irregular rhythm is AF. Score stroke risk with CHA₂DS₂‑VASc: 2 or more in men, or 3 or more in women, means anticoagulate (a DOAC or warfarin). Aspirin is not adequate stroke prevention.'},
+ {id:'chb',cond:'chb',title:'Fainting at 78',who:'Harish, 78, male',complaint:'Two blackouts today and constant dizziness.',
+  vitals:{HR:'38',BP:'104/60',RR:'16',SpO2:'96%',Temp:'36.6 °C'},
+  history:[['What happened during the blackouts?','He collapsed without warning and came round within a minute. No fits.'],['Which medicines?','Amlodipine for blood pressure only.'],['Any chest pain?','No.'],['Previous heart problems?','Told he had a “slow pulse” a year ago.']],
+  exam:[['Pulse','38/min, regular, large volume.'],['Neck veins','Intermittent large cannon a waves in the JVP.'],['Heart','The first heart sound varies in loudness.']],
+  tests:[['Potassium','4.3 mmol/L.'],['Troponin I','Normal.'],['Echocardiogram','Normal valves, mildly reduced LV function.']],
+  dx:{opts:['Third‑degree (complete) heart block','Second‑degree AV block, Mobitz I','Sinus bradycardia','First‑degree AV block']},
+  mx:{q:'What does he need?',opts:['Temporary pacing (transcutaneous or transvenous), then a permanent pacemaker','Observe and review in a month','IV adenosine','Start a beta‑blocker']},
+  learn:'P waves and QRS complexes march independently with a slow escape rhythm: complete heart block. Cannon a waves come from the atria contracting against a closed tricuspid valve. Symptomatic complete block needs pacing; atropine rarely helps a broad escape.'},
+ {id:'svt',cond:'svt',title:'Racing heart while studying',who:'Priya, 26, female',complaint:'Sudden racing heartbeat for the last 30 minutes.',
+  vitals:{HR:'180',BP:'116/74',RR:'18',SpO2:'99%',Temp:'36.9 °C'},
+  history:[['How did it start?','Suddenly, like a switch, while studying late with lots of coffee.'],['Has this happened before?','A few short episodes that stopped on their own.'],['Chest pain or fainting?','Mild chest tightness only. No fainting.']],
+  exam:[['General','Alert, well perfused.'],['Pulse','180/min, regular.'],['Heart','Rapid, regular, no murmur.']],
+  tests:[['Potassium','4.1 mmol/L.'],['Thyroid function','Normal.'],['Troponin I','Normal.']],
+  dx:{opts:['Supraventricular tachycardia (AVNRT)','Sinus tachycardia','Ventricular tachycardia','Atrial fibrillation']},
+  mx:{q:'She is stable. What first?',opts:['Vagal manoeuvres (modified Valsalva), then IV adenosine if it continues','Immediate DC cardioversion','IV amiodarone first','An oral beta‑blocker, then discharge']},
+  learn:'A regular narrow‑complex tachycardia at 150–250 bpm with hidden P waves is SVT. If stable, try the modified Valsalva first, then adenosine as a rapid push with a flush (warn her about a brief sense of doom). Cardiovert only if unstable.'},
+ {id:'vt',cond:'vt',title:'Palpitations and confusion',who:'Mohan, 65, male',complaint:'Palpitations, chest pain and confusion for 20 minutes.',
+  vitals:{HR:'170',BP:'78/48',RR:'26',SpO2:'92%',Temp:'36.6 °C'},
+  history:[['Heart history?','A large heart attack 3 years ago.'],['Any chest pain?','Yes, with breathlessness.'],['Which medicines?','Aspirin, atorvastatin and ramipril.']],
+  exam:[['General','Drowsy, cold and clammy.'],['Pulse','170/min, regular, weak.'],['Chest','Crackles at both lung bases.']],
+  tests:[['Potassium','3.9 mmol/L.'],['Magnesium','0.85 mmol/L (normal).'],['Troponin I','Sent; result pending.']],
+  dx:{opts:['Ventricular tachycardia','SVT with aberrant conduction','Sinus tachycardia','Atrial flutter with 2:1 block']},
+  mx:{q:'What does he need now?',opts:['Synchronised DC cardioversion under sedation, now','IV adenosine','Oral amiodarone','Wait for the troponin result']},
+  learn:'A regular broad‑complex tachycardia after an old MI is VT until proven otherwise. Low BP, confusion, chest pain and heart failure are adverse features, so he needs synchronised DC cardioversion. If pulseless, defibrillate.'},
+ {id:'lqt',cond:'lqt',title:'Blackouts on new medicines',who:'Fatima, 45, female',complaint:'Two brief blackouts since starting new medicines.',
+  vitals:{HR:'62',BP:'122/76',RR:'16',SpO2:'98%',Temp:'36.9 °C'},
+  history:[['Which medicines?','Azithromycin for a chest infection and ondansetron for vomiting, started 3 days ago.'],['Still vomiting?','Yes, several times a day.'],['Family history?','No sudden deaths in the family.'],['Any deafness?','No.']],
+  exam:[['General','Well between episodes.'],['Heart','Normal heart sounds.']],
+  tests:[['Potassium','Low: 3.1 mmol/L.'],['Magnesium','Low: 0.6 mmol/L.'],['Telemetry','Short runs of polymorphic VT that twist around the baseline.']],
+  dx:{opts:['Drug‑induced long QT syndrome','Wolff–Parkinson–White syndrome','First‑degree AV block','Brugada syndrome']},
+  mx:{q:'What is the right plan?',opts:['Stop azithromycin and ondansetron, replace potassium and give IV magnesium','Add a second macrolide for better cover','Start amiodarone','Give IV adenosine']},
+  learn:'A QTc above 500 ms carries a high risk of torsades de pointes. Stop QT‑prolonging drugs and correct potassium and magnesium; IV magnesium sulphate is first‑line for torsades. Avoid amiodarone, which lengthens the QT further.'}
+];
+const CS={id:null,i:0};
+const caseLocked=cs=>LOCK&&!cs.free;
+function renderCaseList(){
+  CS.id=null;const solved=store.get('cases',{}),done=CASES.filter(c=>solved[c.id]&&solved[c.id].dx&&solved[c.id].mx).length;
+  $('#casesBody').innerHTML=`<p class="hint" style="margin:0 0 10px">Solved ${done} of ${CASES.length}</p><div class="clist">${CASES.map((cs,i)=>{const lk=caseLocked(cs),s=solved[cs.id];
+    return `<button class="ccard${lk?' locked':''}" data-i="${i}"><span class="cnum">Case ${i+1}</span><b>${cs.title}</b><span class="cwho">${cs.who}</span><span class="cfoot">${lk?'🔒 Pro case':s?(s.dx&&s.mx?'✓ Solved · play again':'↺ Try again'):'Start case →'}</span></button>`;}).join('')}</div>`;
+  $('#casesBody').querySelectorAll('.ccard').forEach(b=>b.onclick=()=>{const cs=CASES[+b.dataset.i];if(caseLocked(cs)){if(UPG)UPG('The “'+cs.title+'” case','case');return;}openCase(+b.dataset.i);});
+}
+function stepHTML(k,n,title,hint,items){return `<div class="cstep"><h3><span class="n">${n}</span>${title}</h3><p class="hint">${hint}</p><div class="qchips" data-k="${k}">${items.map((it,j)=>`<button data-j="${j}">${it[0]}</button>`).join('')}</div><div class="qa" id="qa_${k}"></div></div>`;}
+function openCase(i){
+  const cs=CASES[i];Object.assign(CS,{id:cs.id,i,rev:{h:0,e:0,t:0},ecg:false,dx:null,mx:null});
+  CS.dxo=shuffle(cs.dx.opts.map((t,k)=>({t,ok:k===0})));CS.mxo=shuffle(cs.mx.opts.map((t,k)=>({t,ok:k===0})));
+  const opt=(arr,id)=>`<div class="opts" id="${id}">${arr.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span>${o.t}</span></button>`).join('')}</div>`;
+  $('#casesBody').innerHTML=`<button class="back" id="csBack">‹ All cases</button>
+   <div class="pt"><div class="av">${cs.who[0]}</div><div><b>${cs.who}</b><p>${cs.complaint}</p></div></div>
+   <div class="vit">${Object.entries(cs.vitals).map(([k,v])=>`<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>
+   ${stepHTML('h',1,'Take a history','Tap a question to ask it.',cs.history)}
+   ${stepHTML('e',2,'Examine the patient','Tap to examine.',cs.exam)}
+   <div class="cstep"><h3><span class="n">3</span>Record the ECG</h3><button class="btn acc" id="csEcgBtn" style="margin-top:8px">Record a 12‑lead ECG</button><div class="twwrap" id="csWrap" hidden><canvas id="csCv"></canvas></div><p class="hint" id="csEcgHint" hidden>Swipe sideways to see all 12 leads. The long strip at the bottom is lead II.</p></div>
+   ${stepHTML('t',4,'Order investigations','Tap a test to see the result.',cs.tests)}
+   <div class="cstep"><h3><span class="n">5</span>What is the diagnosis?</h3><p class="hint" id="csDxLock">Record the ECG first.</p><div id="csDxBox" hidden>${opt(CS.dxo,'csDxOpts')}</div><div class="expl" id="csDxEx"></div></div>
+   <div class="cstep" id="csMx" hidden><h3><span class="n">6</span>${cs.mx.q}</h3>${opt(CS.mxo,'csMxOpts')}<div class="expl" id="csMxEx"></div></div>
+   <div class="cstep" id="csRes" hidden></div>`;
+  $('#csBack').onclick=()=>{renderCaseList();$('#casesSec').scrollIntoView({block:'start'});};
+  document.querySelectorAll('#casesBody .qchips').forEach(box=>{const k=box.dataset.k,items=k==='h'?cs.history:k==='e'?cs.exam:cs.tests;
+    box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;CS.rev[k]++;const it=items[+b.dataset.j];
+      $('#qa_'+k).insertAdjacentHTML('beforeend',`<div class="qai"><b>${it[0]}</b>${it[1]}</div>`);};});
+  $('#csEcgBtn').onclick=()=>{CS.ecg=true;$('#csEcgBtn').hidden=true;$('#csWrap').hidden=false;$('#csEcgHint').hidden=false;$('#csDxLock').hidden=true;$('#csDxBox').hidden=false;drawCaseEcg();};
+  const answer=(boxId,arr,key,exId,after)=>{$('#'+boxId).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(CS[key]!==null)return;const o=arr[+b.dataset.j];CS[key]=o.ok;
+    $('#'+boxId).querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(arr[+x.dataset.j].ok)x.classList.add('right');});if(!o.ok)b.classList.add('wrong');
+    const right=arr.find(x=>x.ok).t,ex=$('#'+exId);ex.innerHTML=o.ok?'<strong>Correct!</strong>':`<strong>Not quite.</strong> The answer is: ${right}.`;ex.classList.add('show');after();});};
+  answer('csDxOpts',CS.dxo,'dx','csDxEx',()=>{$('#csMx').hidden=false;$('#csMx').scrollIntoView({behavior:'smooth',block:'nearest'});});
+  answer('csMxOpts',CS.mxo,'mx','csMxEx',()=>finishCase());
+  $('#casesSec').scrollIntoView({block:'start'});
+}
+function finishCase(){
+  const cs=CASES[CS.i],tot=cs.history.length+cs.exam.length+cs.tests.length,got=CS.rev.h+CS.rev.e+CS.rev.t;
+  const solved=store.get('cases',{}),prev=solved[cs.id]||{};solved[cs.id]={dx:CS.dx||!!prev.dx,mx:CS.mx||!!prev.mx};store.set('cases',solved);
+  const r=$('#csRes');r.hidden=false;
+  r.innerHTML=`<h3>Case summary</h3><div class="resrow"><span class="${CS.dx?'good':'bad'}">${CS.dx?'✓':'✗'} Diagnosis</span><span class="${CS.mx?'good':'bad'}">${CS.mx?'✓':'✗'} Management</span><span>🔎 Information gathered ${got}/${tot}</span></div>
+   <p style="margin:6px 0"><b>Diagnosis:</b> ${cs.dx.opts[0]}</p><div class="pearl"><strong>Key learning: </strong>${cs.learn}</div>
+   <div class="btns"><button class="btn acc" id="csNext">Next case</button><button class="btn ghost" id="csStudy">Study this ECG in Explore</button></div>`;
+  $('#csNext').onclick=()=>{for(let k=1;k<=CASES.length;k++){const j=(CS.i+k)%CASES.length;if(!caseLocked(CASES[j])){openCase(j);return;}}renderCaseList();};
+  $('#csStudy').onclick=()=>{setMode('explore');setCond(cs.cond);window.scrollTo({top:0,behavior:'smooth'});};
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function drawCaseEcg(){if(!CS.id||!CS.ecg)return;const cs=CASES[CS.i];withModel(condModel(cs.cond),()=>draw12($('#csCv'),$('#csWrap')));}
+
+/* ================= lock + init ================= */
+function onLockChange(){
+  $('#qzLock').hidden=!LOCK;
+  if(QZ.round.length&&(QZ.round.some(c=>isLocked(c))||(!LOCK&&QZ.round.length<QZ.size)||(LOCK&&QZ.round.length>10)))startQuiz();
+  if(!CS.id||caseLocked(CASES[CS.i]))renderCaseList();
+}
+function initNext(){
+  $('#modes').innerHTML=Object.keys(MODENAME).map(m=>`<button data-m="${m}" role="tab" aria-selected="${m==='explore'}">${MODEICON[m]}${MODENAME[m]}</button>`).join('');
+  $('#modes').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m);};
+  buildBuilder();buildMeasure();renderCaseList();
+  $('#qzUp').onclick=()=>{if(UPG)UPG('All '+CONDS.length+' conditions in the quiz','quiz');};
+  $('#qzSize').innerHTML=[10,20,30].map(n=>`<button data-n="${n}">${n} ECGs</button>`).join('');
+  $('#qzSize').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(LOCK&&+b.dataset.n>10){if(UPG)UPG('Rounds of '+b.dataset.n+' ECGs','quiz');return;}QZ.size=+b.dataset.n;store.set('quizSize',QZ.size);startQuiz();};
+  const cs=$('#cSearch');cs.placeholder='Search '+CONDS.length+' conditions: AF, STEMI, potassium…';
+  cs.addEventListener('input',()=>{const q=cs.value.trim().toLowerCase();let any=false;
+    document.querySelectorAll('#picker .grp').forEach(g=>{let n=0;g.querySelectorAll('.chip').forEach(ch=>{const c=CONDS.find(x=>x.id===ch.dataset.id),hit=!q||(c.name+' '+c.tag+' '+c.group).toLowerCase().includes(q);ch.hidden=!hit;if(hit)n++;});g.hidden=!n;if(n)any=true;});
+    $('#cNone').hidden=any;});
+  document.body.dataset.mode='explore';
+  const h=(location.hash||'').slice(1);if(MODENAME[h]&&h!=='explore')setMode(h);
+}
+
 buildUI();buildDots();
 setCond('normal');
 sizeMon();drawBeat();draw12();
+initNext();
 let rt=null;
-new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{sizeMon();drawBeat();draw12();},120);}).observe(document.body);
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{sizeMon();drawBeat();draw12();});
+const onRs=()=>{clearTimeout(rt);rt=setTimeout(redrawMode,120);};
+new ResizeObserver(onRs).observe(document.body);
+window.addEventListener('resize',onRs);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawMode);
 requestAnimationFrame(frame);
+</script>
+<div class="pwall" id="pWall" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="sheet">
+  <button class="x" id="pX" aria-label="Close">✕</button>
+  <div class="lockic">🔒</div>
+  <h2 id="pTitle"></h2><p id="pSub"></p>
+  <ul><li>All 37 ECG conditions, including blocks, ventricular rhythms and electrolytes</li><li>All 9 patient cases</li><li>Spot‑diagnosis rounds of 20 and 30 ECGs</li></ul>
+  <a class="btn acc" id="pGo" target="_blank" rel="noopener">Get Pro</a>
+  <p id="pSoon" style="text-align:center;margin:10px 0 0;font-size:14px" hidden>Pro is launching soon. Ask us about early access.</p>
+  <button class="btn ghost" id="pLater">Maybe later</button>
+</div></div>
+<script>
+{
+/* Set this to your payment or sign-up page, e.g. a Razorpay link, your website or a WhatsApp link */
+const PRO_LINK='';
+const W=document.getElementById('pWall'),close=()=>{W.hidden=true;};
+const go=document.getElementById('pGo');
+if(PRO_LINK){go.href=PRO_LINK;}else{go.hidden=true;document.getElementById('pSoon').hidden=false;}
+function proWall(name,kind){
+  document.getElementById('pTitle').textContent=name+(kind==='case'?' is a Pro case':kind==='quiz'?' need Pro':' is a Pro condition');
+  document.getElementById('pSub').textContent='Free: Build, Measure, normal, supraventricular and ischaemic ECGs, 2 patient cases and 10‑ECG quiz rounds. Pro unlocks everything:';
+  W.hidden=false;}
+document.getElementById('pX').onclick=close;document.getElementById('pLater').onclick=close;
+W.addEventListener('click',e=>{if(e.target===W)close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+const hdr=document.querySelector('header');
+hdr.insertAdjacentHTML('beforeend','<div class="prohdr">Free version <button id="pHdr">Unlock Pro</button></div>');
+document.getElementById('pHdr').onclick=()=>proWall('Everything in ECG Lab','');
+window.aarambhLock(false,proWall);
+}
 </script>
 </body>
 </html>
