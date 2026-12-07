@@ -157,13 +157,13 @@ const sendViaSmtp = async ({ to, subject, html }) => {
 };
 
 /**
- * Send an email, trying each configured provider in order (Resend, then Brevo's
- * HTTP API, then generic SMTP). Falls back to console logging when none is
- * configured or all fail.
+ * Send an email, trying each configured provider in order (Brevo's HTTP API,
+ * then generic SMTP — which is the Brevo SMTP relay — then Resend). Falls back
+ * to console logging when none is configured or all fail.
  * @returns {Promise<boolean>} true if any provider accepted the email
  */
 export const sendEmail = async ({ to, subject, html }) => {
-  const providers = [sendViaResend, sendViaBrevo, sendViaSmtp];
+  const providers = [sendViaBrevo, sendViaSmtp, sendViaResend];
   for (const send of providers) {
     // eslint-disable-next-line no-await-in-loop
     if (await send({ to, subject, html })) return true;
