@@ -1,7 +1,17 @@
 import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM = process.env.EMAIL_FROM || 'Aarambh Learning <onboarding@resend.dev>';
+
+// Split an RFC-5322-ish "Name <email@host>" (or a bare address) into its parts.
+// Brevo's API wants the sender name and email as separate fields, unlike
+// Resend which takes the combined string, so we parse FROM once here.
+const parseSender = (from) => {
+  const match = /^\s*(.*?)\s*<\s*([^>]+)\s*>\s*$/.exec(from);
+  if (match) return { name: match[1] || 'Aarambh', email: match[2] };
+  return { name: 'Aarambh', email: from.trim() };
+};
 
 const layout = (title, body) => `
   <div style="font-family: Arial, sans-serif; padding: 24px; background-color: #f4f6f8;">
@@ -50,25 +60,117 @@ export const emailTemplates = {
 };
 
 /**
- * Send an email via Resend. Falls back to console logging when RESEND_API_KEY is not set.
- * @returns {Promise<boolean>} true if delivered to the provider
+ * Try Resend. Returns true only on a confirmed hand-off to the provider.
+ * Any missing key, API error or exception returns false so the caller can
+ * move on to the next provider in the chain.
  */
-export const sendEmail = async ({ to, subject, html }) => {
-  if (!resend) {
-    console.log(`📧 [EMAIL LOG] (RESEND_API_KEY not set) To: ${to} | Subject: ${subject}`);
-    return false;
-  }
-
+const sendViaResend = async ({ to, subject, html }) => {
+  if (!resend) return false;
   try {
     const { error } = await resend.emails.send({ from: FROM, to, subject, html });
     if (error) {
       console.error('[Resend Error]:', error.message || error);
       return false;
     }
-    console.log(`[Email Sent Successfully] to ${to}`);
+    console.log(`[Email Sent via Resend] to ${to}`);
     return true;
   } catch (err) {
     console.error('[Resend Service Exception]:', err.message);
     return false;
   }
+};
+
+/**
+ * Fallback provider: Brevo (ex-Sendinblue) transactional email API.
+ * Enabled when BREVO_API_KEY is set. The sender address must be a verified
+ * sender/domain in the Brevo account, otherwise Brevo rejects the send.
+ */
+const sendViaBrevo = async ({ to, subject, html }) => {
+  if (!process.env.BREVO_API_KEY) return false;
+  const sender = parseSender(process.env.BREVO_SENDER || FROM);
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+      }),
+    });
+    if (!response.ok) {
+      let detail = '';
+      try {
+        detail = JSON.stringify(await response.json());
+      } catch {
+        detail = `HTTP ${response.status}`;
+      }
+      console.error('[Brevo Error]:', detail);
+      return false;
+    }
+    console.log(`[Email Sent via Brevo] to ${to}`);
+    return true;
+  } catch (err) {
+    console.error('[Brevo Service Exception]:', err.message);
+    return false;
+  }
+};
+
+/**
+ * Fallback provider: generic SMTP via nodemailer. Works with Brevo's SMTP
+ * relay (host smtp-relay.brevo.com, the "Login" email as SMTP_USER and the
+ * xsmtpsib-... SMTP key as SMTP_PASS) or any other SMTP server. The transport
+ * is built once and reused. The From address (SMTP_FROM, else EMAIL_FROM) must
+ * be a sender/domain the SMTP provider has verified, or the send is rejected.
+ */
+let smtpTransport = null;
+const getSmtpTransport = () => {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
+  if (!smtpTransport) {
+    const port = Number(process.env.SMTP_PORT) || 587;
+    smtpTransport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465, // 465 = implicit TLS; 587 = STARTTLS
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    });
+  }
+  return smtpTransport;
+};
+
+const sendViaSmtp = async ({ to, subject, html }) => {
+  const transport = getSmtpTransport();
+  if (!transport) return false;
+  try {
+    await transport.sendMail({ from: process.env.SMTP_FROM || FROM, to, subject, html });
+    console.log(`[Email Sent via SMTP] to ${to}`);
+    return true;
+  } catch (err) {
+    console.error('[SMTP Error]:', err.message);
+    return false;
+  }
+};
+
+/**
+ * Send an email, trying each configured provider in order (Resend, then Brevo's
+ * HTTP API, then generic SMTP). Falls back to console logging when none is
+ * configured or all fail.
+ * @returns {Promise<boolean>} true if any provider accepted the email
+ */
+export const sendEmail = async ({ to, subject, html }) => {
+  const providers = [sendViaResend, sendViaBrevo, sendViaSmtp];
+  for (const send of providers) {
+    // eslint-disable-next-line no-await-in-loop
+    if (await send({ to, subject, html })) return true;
+  }
+
+  console.log(
+    `📧 [EMAIL LOG] (no provider delivered — set RESEND_API_KEY, BREVO_API_KEY or SMTP_* ) To: ${to} | Subject: ${subject}`
+  );
+  return false;
 };
