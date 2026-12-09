@@ -21,8 +21,18 @@ const BRAND_SVG = `<svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0"
 const HERO_SVG = `<svg viewBox="0 0 420 240"><defs><pattern id="gp" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#18272e" stroke-width="1"/></pattern><radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#8e1f2c"/></radialGradient></defs><rect width="420" height="240" fill="url(#gp)"/><path d="M110,190 C40,140 30,80 70,62 C92,52 106,64 110,76 C114,64 128,52 150,62 C190,80 180,140 110,190Z" fill="url(#hg)"/><path d="M96,70 C92,50 104,36 120,34" fill="none" stroke="#ff8a96" stroke-width="9" stroke-linecap="round"/><path d="M0,150 H190 L200,150 L206,140 L212,150 L222,150 L228,160 L236,80 L244,172 L252,150 L272,150 Q284,128 296,150 H330 L336,140 L342,150 H352 L358,160 L366,80 L374,172 L382,150 H420" fill="none" stroke="#3ee08f" stroke-width="3" stroke-linejoin="round"/><text x="236" y="210" fill="#ffc24b" font-size="14">lub</text><text x="292" y="210" fill="#4cc9f0" font-size="14">dub</text></svg>`;
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Tiro+Devanagari+Hindi&display=swap';
+// White WhatsApp glyph, shown on the green floating action button.
+const WHATSAPP_SVG = `<svg viewBox="0 0 32 32"><path fill="#fff" d="M16.04 4C9.9 4 4.92 8.98 4.92 15.12c0 2.17.63 4.19 1.72 5.9L4.5 28l7.16-2.08a11.06 11.06 0 0 0 4.38.9h.01c6.14 0 11.12-4.98 11.12-11.12C27.17 8.98 22.18 4 16.04 4zm0 20.3h-.01c-1.37 0-2.71-.37-3.88-1.06l-.28-.17-4.25 1.23 1.14-4.14-.18-.29a9.1 9.1 0 0 1-1.4-4.88c0-5.03 4.1-9.12 9.13-9.12 2.44 0 4.73.95 6.45 2.68a9.06 9.06 0 0 1 2.67 6.45c0 5.03-4.1 9.12-9.13 9.12zm5.01-6.83c-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.62.14-.18.27-.71.89-.87 1.07-.16.18-.32.2-.59.07-.27-.14-1.16-.43-2.2-1.36-.81-.72-1.36-1.62-1.52-1.89-.16-.27-.02-.42.12-.55.12-.12.27-.32.41-.48.14-.16.18-.27.27-.46.09-.18.05-.34-.02-.48-.07-.14-.62-1.49-.85-2.04-.22-.53-.45-.46-.62-.47l-.53-.01c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.29 0 1.35.98 2.65 1.12 2.84.14.18 1.94 2.96 4.7 4.15.66.28 1.17.45 1.57.58.66.21 1.26.18 1.73.11.53-.08 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.11-.25-.18-.52-.32z"/></svg>`;
 const CONTACT_EMAIL = 'mailto:aggarwal7m@gmail.com?subject=Aarambh%20institute%20licence';
+// WhatsApp support line for feedback / queries. The number is a 10-digit Indian
+// mobile, so wa.me needs the 91 country code prefixed. The prefilled text lands
+// in the user's WhatsApp compose box when the chat opens.
+const WHATSAPP_NUMBER = '918708320417';
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  'Hi Aarambh team, I have a feedback / query:'
+)}`;
 const CONTACT_LINKS = [
+  { key: 'whatsapp', glyph: 'WA', label: 'WhatsApp', value: 'Feedback & queries', url: WHATSAPP_URL },
   { key: 'instagram', glyph: 'IG', label: 'Instagram', value: '@chale_mukul', url: 'https://www.instagram.com/chale_mukul?stkn=MWZtaG83OG9qNHVqcw==' },
   { key: 'youtube', glyph: 'YT', label: 'YouTube', value: '@chale_mukul7', url: 'https://youtube.com/@chale_mukul7?si=fNWGKMVEPmeBu_rw' },
   { key: 'email', glyph: '@', label: 'Email', value: 'aggarwal7m@gmail.com', url: 'mailto:aggarwal7m@gmail.com' },
@@ -59,7 +69,10 @@ export default function ModelsHomeScreen({ navigation }) {
     offsets.current[key] = e.nativeEvent.layout.y;
   };
 
-  const plan = usePlanSheets({ onSeePlans: () => scrollTo('pricing') });
+  const plan = usePlanSheets({
+    onSeePlans: () => scrollTo('pricing'),
+    onNeedAuth: (mode) => navigation.navigate(mode === 'signup' ? 'Signup' : 'Login'),
+  });
   const { isPro } = plan;
 
   useFocusEffect(
@@ -115,7 +128,7 @@ export default function ModelsHomeScreen({ navigation }) {
                 <PlanBadge pro={isPro} />
               </Pressable>
             ) : (
-              <Pressable onPress={() => plan.openAuth()} style={[s.loginbtn, { backgroundColor: c.ink }]}>
+              <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, { backgroundColor: c.ink }]}>
                 <Text style={{ color: c.bg, fontWeight: '700', fontSize: 15, fontFamily: FONTS.body }}>Log in</Text>
               </Pressable>
             )}
@@ -126,7 +139,9 @@ export default function ModelsHomeScreen({ navigation }) {
       {menuOpen && user ? (
         <View style={[s.menu, { backgroundColor: c.surface, borderColor: c.line }]}>
           <Text style={D({ fontSize: 18, fontWeight: '700' })}>{user.name}</Text>
-          <Text style={{ color: c.muted }}>{user.phone ? `+91 ${user.phone}` : user.email}</Text>
+          <Text style={{ color: c.muted }}>
+            {user.phone ? (user.phone.startsWith('+') ? user.phone : `+91 ${user.phone}`) : user.email}
+          </Text>
           <View style={{ marginTop: 8 }}>
             <PlanBadge pro={isPro} long={isPro ? 'Pro plan' : 'Free plan'} />
           </View>
@@ -281,7 +296,7 @@ export default function ModelsHomeScreen({ navigation }) {
                 variant="dark"
                 full
                 style={{ marginTop: 'auto' }}
-                onPress={() => (user ? scrollTo('models') : plan.openAuth('Create your free account. No card needed.'))}
+                onPress={() => (user ? scrollTo('models') : navigation.navigate('Signup'))}
               />
             </View>
             <LinearGradient
@@ -397,8 +412,31 @@ export default function ModelsHomeScreen({ navigation }) {
         </View>
       </ScrollView>
 
+      <WhatsAppFab compact={xs} />
+
       {plan.elements}
     </View>
+  );
+}
+
+// Floating WhatsApp button for feedback / queries. Tapping opens a chat with
+// the Aarambh support number — the WhatsApp app on mobile, or WhatsApp Web /
+// the app on desktop. Fixed to the bottom-right so it stays in view while the
+// page scrolls.
+function WhatsAppFab({ compact }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(WHATSAPP_URL)}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      accessibilityRole="button"
+      accessibilityLabel="Chat with us on WhatsApp"
+      style={[s.waFab, hover && s.waFabHover]}
+    >
+      <SvgXml xml={WHATSAPP_SVG} width={26} height={26} />
+      {!compact ? <Text style={s.waFabText}>Feedback / Query</Text> : null}
+    </Pressable>
   );
 }
 
@@ -632,6 +670,27 @@ const s = StyleSheet.create({
   whyItem: { padding: 16, borderRadius: 18, flexGrow: 1 },
   about: { gap: 18, borderWidth: 1, borderRadius: 26, padding: 24 },
   aboutWide: { flexDirection: 'row', padding: 32 },
+  waFab: {
+    position: Platform.OS === 'web' ? 'fixed' : 'absolute',
+    right: 20,
+    bottom: 20,
+    zIndex: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#25D366',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    shadowColor: '#0b3d22',
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
+    ...Platform.select({ web: { cursor: 'pointer' }, default: {} }),
+  },
+  waFabHover: { backgroundColor: '#1ebe5b' },
+  waFabText: { color: '#fff', fontSize: 15, fontWeight: '800', fontFamily: FONTS.body },
   footer: { borderTopWidth: 1, paddingTop: 28, paddingBottom: 40 },
   footRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 10, justifyContent: 'space-between' },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

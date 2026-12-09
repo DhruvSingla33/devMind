@@ -10,7 +10,8 @@
     "seed": "node src/seeders/aarambh.seeder.js",
     "seed:books": "node src/seeders/addSubjectBooks.js",
     "reset:content": "node scripts/reset-content.mjs",
-    "import:questions": "node scripts/import-questions.mjs"
+    "import:questions": "node scripts/import-questions.mjs",
+    "create:admin": "node scripts/create_super_admin.mjs"
   },
   "keywords": [
     "nodejs",

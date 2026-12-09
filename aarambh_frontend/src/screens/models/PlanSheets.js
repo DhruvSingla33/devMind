@@ -18,7 +18,11 @@ const DEFAULT_WHY = 'Log in or create a free account to save your progress.';
 
 // One controller for the design's auth, payment and paywall overlays.
 // Usage: const plan = usePlanSheets({ onSeePlans }); then render {plan.elements}.
-export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
+// `onNeedAuth(mode)` is an optional hook the host screen passes so that any
+// "please log in first" moment navigates to the real Login/Signup screens
+// (mode is 'signup' when the action implies creating an account, else 'login').
+// When it's not provided we fall back to the inline AuthSheet modal.
+export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAuth } = {}) {
   const { user, isAuthenticated, refreshUser } = useAuth();
   const planState = usePlanState();
   const isPro = isProUser(user);
@@ -33,6 +37,13 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel } = {}) {
   const [wall, setWall] = useState({ open: false, mode: 'model', name: '', model: null });
 
   const openAuth = (why, then) => {
+    // Prefer navigating to the full auth screens when the host wired it up.
+    // The deferred action (`then`) can't survive a screen change, so the user
+    // simply repeats it after logging in (e.g. tap "Get Pro" again).
+    if (onNeedAuth) {
+      onNeedAuth(then ? 'signup' : 'login');
+      return;
+    }
     afterLogin.current = then || null;
     setAuth({ open: true, why: why || DEFAULT_WHY });
   };

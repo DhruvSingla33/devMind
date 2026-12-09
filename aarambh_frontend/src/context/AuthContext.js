@@ -6,6 +6,7 @@ import { GOOGLE_CLIENT_ID } from '../api/config';
 import * as authApi from '../api/auth.api';
 import { saveTokens, clearTokens, getAccessToken } from '../utils/tokenStorage';
 import { setSessionExpiredHandler } from '../api/client';
+import { trackVisit } from '../utils/visitor';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -62,6 +63,14 @@ export function AuthProvider({ children }) {
     setSessionExpiredHandler(() => setUser(null));
   }, []);
 
+  // Record a site visit on load and whenever auth state changes. Logged-out
+  // visits are anonymous; once a token exists the ping marks the visitor
+  // "converted" (see utils/visitor + Aarambh-Backend /track/visit). This is how
+  // the admin dashboard counts visitors who browse but never sign up.
+  useEffect(() => {
+    trackVisit();
+  }, [user]);
+
   useEffect(() => {
     if (response?.type === 'success' && response.params?.id_token) {
       (async () => {
@@ -92,8 +101,22 @@ export function AuthProvider({ children }) {
     return result.user;
   }, []);
 
-  const signup = useCallback(async (name, email, phone, classLevel, password) => {
-    const result = await authApi.signup({ name, email, phone, classLevel, password });
+  // Signup step 1: email an OTP for the name/phone/email (no account yet).
+  const requestSignupOtp = useCallback(
+    (payload) => authApi.signupRequestOtp(payload),
+    []
+  );
+
+  // Signup step 2: verify that OTP (no account yet) so we can then ask for the
+  // password.
+  const verifySignupOtp = useCallback(
+    (email, otpCode) => authApi.signupVerifyOtp({ email, otpCode }),
+    []
+  );
+
+  // Signup step 3: submit the password, create the account and start the session.
+  const completeSignup = useCallback(async (payload) => {
+    const result = await authApi.signupVerify(payload);
     await saveTokens(result);
     setUser(result.user);
     return result.user;
@@ -148,7 +171,9 @@ export function AuthProvider({ children }) {
       isAuthenticated: !!user,
       isBootstrapping,
       loginWithPassword,
-      signup,
+      requestSignupOtp,
+      verifySignupOtp,
+      completeSignup,
       requestOtp,
       confirmOtp,
       resetPassword,
@@ -164,7 +189,9 @@ export function AuthProvider({ children }) {
       user,
       isBootstrapping,
       loginWithPassword,
-      signup,
+      requestSignupOtp,
+      verifySignupOtp,
+      completeSignup,
       requestOtp,
       confirmOtp,
       resetPassword,

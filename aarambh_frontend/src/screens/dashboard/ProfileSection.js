@@ -173,9 +173,9 @@ export default function ProfileSection({ user, onBack }) {
                 label="Mobile Number"
                 value={form.phone}
                 onChangeText={(t) => setField('phone', t)}
-                placeholder="10-digit mobile"
+                placeholder="e.g. +9198765 43210"
                 keyboardType="phone-pad"
-                maxLength={10}
+                maxLength={16}
               />
               <SelectField
                 label="Current Class"
