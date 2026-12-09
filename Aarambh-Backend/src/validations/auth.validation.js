@@ -89,8 +89,10 @@ export const updateProfileSchema = Joi.object({
   .messages({ 'object.min': 'Provide at least one field to update' });
 
 export const resetPasswordSchema = Joi.object({
-  target: Joi.string().trim().required().messages({
-    'any.required': 'Email or mobile number is required',
+  // Reset/set-up codes are emailed only, so the target must be an email address.
+  target: Joi.string().trim().email().required().messages({
+    'string.email': 'Must be a valid email address',
+    'any.required': 'Email address is required',
   }),
   otpCode: Joi.string().length(6).required().messages({
     'string.length': 'OTP must be a 6-digit code',

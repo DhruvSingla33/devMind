@@ -10,7 +10,22 @@ import { notify } from '../../utils/alert';
 import { spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
 
-function useResetPasswordLogic(navigation, target, otpCode) {
+// Headings and success copy differ for a first-time password setup (old
+// OTP-only accounts) vs a normal forgot-password reset.
+const COPY = {
+  reset: {
+    title: 'Reset Password',
+    subtitle: 'Set a new password for your account.',
+    done: 'Your password has been reset. Please log in with your new password.',
+  },
+  setup: {
+    title: 'Create your password',
+    subtitle: 'Set a password so you can log in with your email and password.',
+    done: 'Your password has been set. Please log in with your email and password.',
+  },
+};
+
+function useResetPasswordLogic(navigation, target, otpCode, mode) {
   const { resetPassword } = useAuth();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -30,7 +45,8 @@ function useResetPasswordLogic(navigation, target, otpCode) {
     setIsSubmitting(true);
     try {
       await resetPassword(target, otpCode, newPassword);
-      notify('Password reset', 'Your password has been reset. Please log in with your new password.');
+      const copy = COPY[mode] || COPY.reset;
+      notify(copy.title, copy.done);
       navigation.navigate('Login');
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -42,7 +58,7 @@ function useResetPasswordLogic(navigation, target, otpCode) {
   return { newPassword, setNewPassword, confirmPassword, setConfirmPassword, isSubmitting, error, handleSubmit };
 }
 
-function WebResetPassword({ navigation, target, otpCode }) {
+function WebResetPassword({ navigation, target, otpCode, mode }) {
   const {
     newPassword,
     setNewPassword,
@@ -51,10 +67,11 @@ function WebResetPassword({ navigation, target, otpCode }) {
     isSubmitting,
     error,
     handleSubmit,
-  } = useResetPasswordLogic(navigation, target, otpCode);
+  } = useResetPasswordLogic(navigation, target, otpCode, mode);
+  const copy = COPY[mode] || COPY.reset;
 
   return (
-    <AuthCard title="Reset Password" subtitle="Set a new password for your account.">
+    <AuthCard title={copy.title} subtitle={copy.subtitle}>
       <AuthField label="New password" value={newPassword} onChangeText={setNewPassword} secureEntry placeholder="At least 6 characters" />
       <AuthField
         label="Confirm new password"
@@ -71,7 +88,7 @@ function WebResetPassword({ navigation, target, otpCode }) {
   );
 }
 
-function NativeResetPassword({ navigation, target, otpCode }) {
+function NativeResetPassword({ navigation, target, otpCode, mode }) {
   const { typography } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const {
@@ -82,13 +99,14 @@ function NativeResetPassword({ navigation, target, otpCode }) {
     isSubmitting,
     error,
     handleSubmit,
-  } = useResetPasswordLogic(navigation, target, otpCode);
+  } = useResetPasswordLogic(navigation, target, otpCode, mode);
+  const copy = COPY[mode] || COPY.reset;
 
   return (
     <ScreenContainer>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Text style={typography.h2}>Reset Password</Text>
-        <Text style={[typography.bodyMuted, styles.subtitle]}>Set a new password for your account.</Text>
+        <Text style={typography.h2}>{copy.title}</Text>
+        <Text style={[typography.bodyMuted, styles.subtitle]}>{copy.subtitle}</Text>
 
         <TextField
           label="New password"
@@ -120,10 +138,11 @@ function NativeResetPassword({ navigation, target, otpCode }) {
 export default function ResetPasswordScreen({ navigation, route }) {
   const target = route.params?.target ?? '';
   const otpCode = route.params?.otpCode ?? '';
+  const mode = route.params?.mode === 'setup' ? 'setup' : 'reset';
   if (Platform.OS === 'web') {
-    return <WebResetPassword navigation={navigation} target={target} otpCode={otpCode} />;
+    return <WebResetPassword navigation={navigation} target={target} otpCode={otpCode} mode={mode} />;
   }
-  return <NativeResetPassword navigation={navigation} target={target} otpCode={otpCode} />;
+  return <NativeResetPassword navigation={navigation} target={target} otpCode={otpCode} mode={mode} />;
 }
 
 const makeStyles = ({ colors }) => StyleSheet.create({

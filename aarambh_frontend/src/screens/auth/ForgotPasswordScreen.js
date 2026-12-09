@@ -9,7 +9,7 @@ import { extractErrorMessage } from '../../api/client';
 import { spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
 
-function useForgotPasswordLogic(navigation) {
+function useForgotPasswordLogic(navigation, mode) {
   const { requestOtp } = useAuth();
   const [target, setTarget] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -17,14 +17,20 @@ function useForgotPasswordLogic(navigation) {
 
   const handleSubmit = async () => {
     setError(null);
-    if (!target.trim()) {
-      setError('Enter your email or mobile number.');
+    const email = target.trim();
+    // OTPs are delivered by email only, so the reset / set-up-password flow
+    // accepts an email address — not a mobile number.
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setError('Enter the email address associated with your account.');
       return;
     }
     setIsSubmitting(true);
     try {
-      await requestOtp(target.trim(), 'reset_password');
-      navigation.navigate('ResetOtp', { target: target.trim() });
+      // Both "forgot password" and first-time "set up password" (old accounts
+      // created via OTP with no password) use the same OTP verification: the
+      // reset endpoint sets the password whether or not one already exists.
+      await requestOtp(email, 'reset_password');
+      navigation.navigate('ResetOtp', { target: email, mode });
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -35,13 +41,28 @@ function useForgotPasswordLogic(navigation) {
   return { target, setTarget, isSubmitting, error, handleSubmit };
 }
 
-function WebForgotPassword({ navigation }) {
-  const { target, setTarget, isSubmitting, error, handleSubmit } = useForgotPasswordLogic(navigation);
+// Copy shown at the top of the entry screen, depending on how the user got here.
+const COPY = {
+  reset: {
+    title: 'Forgot Password?',
+    subtitle:
+      "Don't worry! It happens. Enter the email address associated with your account and we'll send you a one-time code.",
+  },
+  setup: {
+    title: 'Set up your password',
+    subtitle:
+      "Signed up with OTP? Enter your account email. We'll send a one-time code to verify it, then you can create a password.",
+  },
+};
+
+function WebForgotPassword({ navigation, mode }) {
+  const { target, setTarget, isSubmitting, error, handleSubmit } = useForgotPasswordLogic(navigation, mode);
+  const copy = COPY[mode] || COPY.reset;
 
   return (
     <AuthCard
-      title="Forgot Password?"
-      subtitle="Don't worry! It happens. Please enter the email or mobile number associated with your account."
+      title={copy.title}
+      subtitle={copy.subtitle}
       onLogoPress={() => navigation.navigate('Models')}
       footer={
         <AuthFooterLink
@@ -52,11 +73,12 @@ function WebForgotPassword({ navigation }) {
       }
     >
       <AuthField
-        label="Email ID / Mobile number"
+        label="Email address"
         value={target}
         onChangeText={setTarget}
         autoCapitalize="none"
-        placeholder="you@example.com or 9876543210"
+        keyboardType="email-address"
+        placeholder="you@example.com"
       />
 
       {error ? <AuthMessage>{error}</AuthMessage> : null}
@@ -66,26 +88,25 @@ function WebForgotPassword({ navigation }) {
   );
 }
 
-function NativeForgotPassword({ navigation }) {
+function NativeForgotPassword({ navigation, mode }) {
   const { typography } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { target, setTarget, isSubmitting, error, handleSubmit } = useForgotPasswordLogic(navigation);
+  const { target, setTarget, isSubmitting, error, handleSubmit } = useForgotPasswordLogic(navigation, mode);
+  const copy = COPY[mode] || COPY.reset;
 
   return (
     <ScreenContainer>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Text style={typography.h2}>Forgot Password?</Text>
-        <Text style={[typography.bodyMuted, styles.subtitle]}>
-          Don't worry! It happens. Please enter the email or mobile number associated with your
-          account.
-        </Text>
+        <Text style={typography.h2}>{copy.title}</Text>
+        <Text style={[typography.bodyMuted, styles.subtitle]}>{copy.subtitle}</Text>
 
         <TextField
-          label="Email ID / Mobile number"
+          label="Email address"
           value={target}
           onChangeText={setTarget}
           autoCapitalize="none"
-          placeholder="you@example.com or 9876543210"
+          keyboardType="email-address"
+          placeholder="you@example.com"
         />
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -102,11 +123,14 @@ function NativeForgotPassword({ navigation }) {
   );
 }
 
-export default function ForgotPasswordScreen({ navigation }) {
+export default function ForgotPasswordScreen({ navigation, route }) {
+  // 'setup' when an OTP-only account is creating its first password; otherwise
+  // the normal "forgot password" reset. Both share the same OTP reset flow.
+  const mode = route?.params?.mode === 'setup' ? 'setup' : 'reset';
   if (Platform.OS === 'web') {
-    return <WebForgotPassword navigation={navigation} />;
+    return <WebForgotPassword navigation={navigation} mode={mode} />;
   }
-  return <NativeForgotPassword navigation={navigation} />;
+  return <NativeForgotPassword navigation={navigation} mode={mode} />;
 }
 
 const makeStyles = ({ colors }) => StyleSheet.create({

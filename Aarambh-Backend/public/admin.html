@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aarambh · Admin Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #171b21; --panel2: #1e242c; --line: #2a313b;
+    --ink: #e8ecf1; --muted: #93a0b0; --brand: #ff7a1a; --brand2: #ff4f6d;
+    --green: #27c281; --red: #ef5a6f; --amber: #f0b429; --blue: #4cc9f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--blue); }
+  .hidden { display: none !important; }
+
+  /* ---- Login ---- */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .login-card { width: 100%; max-width: 380px; padding: 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); }
+  .brand-name { font-size: 22px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--ink); font-size: 14px; }
+  input:focus, select:focus { outline: none; border-color: var(--brand); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 14px;
+    background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #fff; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn-ghost { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .msg { font-size: 13px; margin-top: 12px; min-height: 16px; }
+  .msg.err { color: var(--red); }
+  .full { width: 100%; margin-top: 20px; }
+
+  /* ---- App shell ---- */
+  .topbar { display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 10; }
+  .who { font-size: 13px; color: var(--muted); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 22px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--muted); cursor: pointer; font-weight: 600; font-size: 14px; }
+  .tab.active { background: var(--panel2); color: var(--ink); border-color: var(--brand); }
+
+  /* ---- Stat cards ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .stat { padding: 16px 18px; }
+  .stat .k { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 27px; font-weight: 800; margin-top: 6px; }
+  .stat .d { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .section-title { font-size: 15px; font-weight: 700; margin: 26px 0 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; }
+
+  /* ---- Filters ---- */
+  .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px; }
+  .filters label { margin: 0 0 6px; }
+  .filters .f-actions { display: flex; gap: 8px; }
+
+  /* ---- Table ---- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 760px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--panel2); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pill.paid, .pill.pro, .pill.yes { background: rgba(39,194,129,.16); color: var(--green); }
+  .pill.failed, .pill.no { background: rgba(239,90,111,.16); color: var(--red); }
+  .pill.created, .pill.free { background: rgba(240,180,41,.16); color: var(--amber); }
+  .pill.admin { background: rgba(255,122,26,.18); color: var(--brand); }
+  .pill.mentor { background: rgba(76,201,240,.16); color: var(--blue); }
+  .pill.student { background: var(--panel2); color: var(--muted); }
+  .muted { color: var(--muted); }
+  .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
+  .pager .count { color: var(--muted); font-size: 13px; }
+  .center { text-align: center; padding: 28px; color: var(--muted); }
+
+  /* ---- Bar chart (signups) ---- */
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 14px 16px 0; }
+  .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+  .chart .bar { width: 70%; min-height: 2px; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--brand), var(--brand2)); }
+  .chart .bar.zero { background: var(--panel2); }
+  .chart .clabel { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .chart .cval { font-size: 11px; font-weight: 700; }
+
+  /* ---- Row action + modal ---- */
+  .row-btn { padding: 5px 10px; font-size: 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--ink); cursor: pointer; font-weight: 600; }
+  .row-btn:hover { border-color: var(--brand); }
+  .modal-wrap { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; overflow-y: auto; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); }
+  .modal { position: relative; width: 100%; max-width: 680px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; z-index: 101; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .modal-title { font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+  .modal-body { padding: 20px; text-align: left; overflow-y: auto; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .kv .box { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .kv .box .k { color: var(--muted); font-size: 11.5px; }
+  .kv .box .v { font-size: 16px; font-weight: 800; margin-top: 3px; word-break: break-word; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="login-wrap">
+  <div class="card login-card">
+    <div class="brand"><div class="brand-mark"></div><div class="brand-name">Aarambh</div></div>
+    <p class="sub">Super-admin dashboard</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" placeholder="superadmin@aarambh.com" autofocus />
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+      <button class="btn full" id="loginBtn" type="button">Sign in</button>
+      <div class="msg err" id="loginMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand"><div class="brand-mark"></div><div class="brand-name" style="font-size:18px">Aarambh Admin</div></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="who" id="who"></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="tabs">
+      <div class="tab active" data-tab="overview">Overview</div>
+      <div class="tab" data-tab="users">Users</div>
+      <div class="tab" data-tab="payments">Payments</div>
+      <div class="tab" data-tab="visitors">Visitors</div>
+    </div>
+
+    <!-- Overview -->
+    <div id="view-overview">
+      <div id="ovBody" class="center">Loading…</div>
+    </div>
+
+    <!-- Users -->
+    <div id="view-users" class="hidden">
+      <div class="filters">
+        <div><label>Search</label><input id="u-search" placeholder="name / email / phone" /></div>
+        <div><label>Role</label><select id="u-role"><option value="">All</option><option value="student">Student</option><option value="mentor">Mentor</option><option value="admin">Admin</option></select></div>
+        <div><label>Plan</label><select id="u-plan"><option value="">All</option><option value="free">Free</option><option value="pro">Pro</option></select></div>
+        <div><label>Auth</label><select id="u-auth"><option value="">All</option><option value="local">Email/Password</option><option value="google">Google</option><option value="phone">Phone OTP</option></select></div>
+        <div><label>Email verified</label><select id="u-verified"><option value="">All</option><option value="true">Yes</option><option value="false">No</option></select></div>
+        <div><label>From</label><input id="u-from" type="date" /></div>
+        <div><label>To</label><input id="u-to" type="date" /></div>
+        <div class="f-actions"><button class="btn btn-sm" id="u-apply">Apply</button><button class="btn btn-ghost btn-sm" id="u-reset">Reset</button><button class="btn btn-ghost btn-sm" id="u-export">Export CSV</button></div>
+      </div>
+      <div class="table-wrap">
+        <table id="u-table">
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Plan</th>
+            <th>Auth</th><th>Verified</th><th>Signed up</th><th>Last login</th><th></th>
+          </tr></thead>
+          <tbody><tr><td colspan="10" class="center">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="count" id="u-count"></span>
+        <div><button class="btn btn-ghost btn-sm" id="u-prev">Prev</button>
+             <span id="u-page" class="muted" style="margin:0 10px"></span>
+             <button class="btn btn-ghost btn-sm" id="u-next">Next</button></div>
+      </div>
+    </div>
+
+    <!-- Payments -->
+    <div id="view-payments" class="hidden">
+      <div class="filters">
+        <div><label>Search</label><input id="p-search" placeholder="email / phone / order id" /></div>
+        <div><label>Status</label><select id="p-status"><option value="">All</option><option value="paid">Paid</option><option value="created">Pending</option><option value="failed">Failed</option></select></div>
+        <div><label>Type</label><select id="p-type"><option value="">All</option><option value="pro">Pro</option><option value="batch">Batch</option></select></div>
+        <div><label>Method</label><select id="p-method"><option value="">All</option><option value="upi">UPI</option><option value="card">Card</option><option value="netbanking">Netbanking</option><option value="wallet">Wallet</option></select></div>
+        <div><label>From</label><input id="p-from" type="date" /></div>
+        <div><label>To</label><input id="p-to" type="date" /></div>
+        <div class="f-actions"><button class="btn btn-sm" id="p-apply">Apply</button><button class="btn btn-ghost btn-sm" id="p-reset">Reset</button><button class="btn btn-ghost btn-sm" id="p-export">Export CSV</button></div>
+      </div>
+      <div id="p-revenue" class="section-title" style="margin-top:0"></div>
+      <div class="table-wrap">
+        <table id="p-table">
+          <thead><tr>
+            <th>Date</th><th>User</th><th>Email</th><th>Type</th><th>Item</th>
+            <th>Amount</th><th>Method</th><th>Status</th><th>Order ID</th>
+          </tr></thead>
+          <tbody><tr><td colspan="9" class="center">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="count" id="p-count"></span>
+        <div><button class="btn btn-ghost btn-sm" id="p-prev">Prev</button>
+             <span id="p-page" class="muted" style="margin:0 10px"></span>
+             <button class="btn btn-ghost btn-sm" id="p-next">Next</button></div>
+      </div>
+    </div>
+
+    <!-- Visitors -->
+    <div id="view-visitors" class="hidden">
+      <div class="filters">
+        <div><label>Search</label><input id="v-search" placeholder="visitor id / path / device" /></div>
+        <div><label>Status</label><select id="v-converted"><option value="">All</option><option value="false">Not signed up</option><option value="true">Signed up</option></select></div>
+        <div><label>From</label><input id="v-from" type="date" /></div>
+        <div><label>To</label><input id="v-to" type="date" /></div>
+        <div class="f-actions"><button class="btn btn-sm" id="v-apply">Apply</button><button class="btn btn-ghost btn-sm" id="v-reset">Reset</button><button class="btn btn-ghost btn-sm" id="v-export">Export CSV</button></div>
+      </div>
+      <div class="table-wrap">
+        <table id="v-table">
+          <thead><tr>
+            <th>Visitor</th><th>First seen</th><th>Last seen</th><th>Visits</th>
+            <th>Signed up?</th><th>Account</th><th>Last page</th>
+          </tr></thead>
+          <tbody><tr><td colspan="7" class="center">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="count" id="v-count"></span>
+        <div><button class="btn btn-ghost btn-sm" id="v-prev">Prev</button>
+             <span id="v-page" class="muted" style="margin:0 10px"></span>
+             <button class="btn btn-ghost btn-sm" id="v-next">Next</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User detail drawer -->
+  <div id="modal" class="modal-wrap hidden">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal card">
+      <div class="modal-head">
+        <div id="modal-title" class="modal-title">User</div>
+        <button class="btn btn-ghost btn-sm" id="modal-close">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body center">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

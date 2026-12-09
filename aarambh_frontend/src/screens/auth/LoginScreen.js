@@ -121,9 +121,9 @@ function WebLogin({ navigation }) {
       <Button title="Continue" onPress={handleLogin} loading={isSubmitting} />
 
       <Button
-        title="Use phone / email OTP instead"
+        title="Signed up with OTP? Set up a password"
         variant="ghost"
-        onPress={() => navigation.navigate('Otp')}
+        onPress={() => navigation.navigate('ForgotPassword', { mode: 'setup' })}
         style={styles.webGhost}
       />
     </AuthCard>
@@ -191,9 +191,9 @@ function NativeLogin({ navigation }) {
         />
 
         <Button
-          title="Use phone / email OTP instead"
+          title="Signed up with OTP? Set up a password"
           variant="ghost"
-          onPress={() => navigation.navigate('Otp')}
+          onPress={() => navigation.navigate('ForgotPassword', { mode: 'setup' })}
           style={styles.spaced}
         />
 

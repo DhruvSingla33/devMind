@@ -71,6 +71,7 @@ export const loginUser = async ({ email, password }) => {
   const refreshToken = generateRefreshToken(user);
 
   user.refreshToken = refreshToken;
+  user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
 
   return {
@@ -132,6 +133,7 @@ export const googleAuthService = async ({ idToken }) => {
   const refreshToken = generateRefreshToken(user);
 
   user.refreshToken = refreshToken;
+  user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
 
   return {

@@ -82,6 +82,12 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Timestamp of the user's most recent successful sign-in (password, Google
+    // or OTP). Surfaced in the admin dashboard as "last login".
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
     refreshToken: {
       type: String,
       select: false,

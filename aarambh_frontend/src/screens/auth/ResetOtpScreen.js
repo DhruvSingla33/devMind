@@ -10,7 +10,7 @@ import { notify } from '../../utils/alert';
 import { spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
 
-function useResetOtpLogic(navigation, target) {
+function useResetOtpLogic(navigation, target, mode) {
   const { requestOtp } = useAuth();
   const [otpCode, setOtpCode] = useState('');
   const [isResending, setIsResending] = useState(false);
@@ -22,7 +22,7 @@ function useResetOtpLogic(navigation, target) {
       setError('Enter the 6-digit code sent to you.');
       return;
     }
-    navigation.navigate('ResetPasswordOtp', { target, otpCode: otpCode.trim() });
+    navigation.navigate('ResetPasswordOtp', { target, otpCode: otpCode.trim(), mode });
   };
 
   const handleResend = async () => {
@@ -41,10 +41,11 @@ function useResetOtpLogic(navigation, target) {
   return { otpCode, setOtpCode, isResending, error, handleContinue, handleResend };
 }
 
-function WebResetOtp({ navigation, target }) {
+function WebResetOtp({ navigation, target, mode }) {
   const { otpCode, setOtpCode, isResending, error, handleContinue, handleResend } = useResetOtpLogic(
     navigation,
-    target
+    target,
+    mode
   );
 
   return (
@@ -66,12 +67,13 @@ function WebResetOtp({ navigation, target }) {
   );
 }
 
-function NativeResetOtp({ navigation, target }) {
+function NativeResetOtp({ navigation, target, mode }) {
   const { typography } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { otpCode, setOtpCode, isResending, error, handleContinue, handleResend } = useResetOtpLogic(
     navigation,
-    target
+    target,
+    mode
   );
 
   return (
@@ -108,10 +110,11 @@ function NativeResetOtp({ navigation, target }) {
 
 export default function ResetOtpScreen({ navigation, route }) {
   const target = route.params?.target ?? '';
+  const mode = route.params?.mode === 'setup' ? 'setup' : 'reset';
   if (Platform.OS === 'web') {
-    return <WebResetOtp navigation={navigation} target={target} />;
+    return <WebResetOtp navigation={navigation} target={target} mode={mode} />;
   }
-  return <NativeResetOtp navigation={navigation} target={target} />;
+  return <NativeResetOtp navigation={navigation} target={target} mode={mode} />;
 }
 
 const makeStyles = ({ colors }) => StyleSheet.create({

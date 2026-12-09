@@ -127,6 +127,16 @@ export const sendOtpService = async ({ target, purpose = OTP_PURPOSE.LOGIN }) =>
   }
 
   const isEmail = target.includes('@');
+
+  // OTP delivery is email-only. Password reset / set-up codes must go to an
+  // email address — we never send them over SMS.
+  if (!isEmail && purpose === OTP_PURPOSE.RESET_PASSWORD) {
+    throw new ApiError(
+      HTTP_STATUS.BAD_REQUEST,
+      'Password reset codes can only be sent to an email address.'
+    );
+  }
+
   const normalizedTarget = target.trim().toLowerCase();
   const otpCode = generate6DigitOtp();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes expiry
@@ -300,6 +310,7 @@ export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.
   const refreshToken = generateRefreshToken(user);
 
   user.refreshToken = refreshToken;
+  user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
 
   return {

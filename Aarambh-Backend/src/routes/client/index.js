@@ -16,6 +16,7 @@ import bookmarkRoutes from '../bookmark.routes.js';
 import statsRoutes from '../stats.routes.js';
 import paymentRoutes from '../payment.routes.js';
 import progressRoutes from '../progress.routes.js';
+import trackRoutes from '../track.routes.js';
 import { checkDbConnection } from '../../config/db.js';
 import { authenticateJWT } from '../../middlewares/auth.middleware.js';
 import { cacheMiddleware } from '../../middlewares/cache.middleware.js';
@@ -28,6 +29,9 @@ const router = Router();
 
 // Client Auth Endpoints (Signup, Login, Phone OTP, Google OAuth)
 router.use('/auth', checkDbConnection, authRoutes);
+
+// Anonymous visit tracking (public; optional auth marks conversions).
+router.use('/track', checkDbConnection, trackRoutes);
 
 // Client Utility Tools & Media Viewer
 router.use('/tools', predictorRoutes);

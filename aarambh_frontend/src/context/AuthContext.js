@@ -6,6 +6,7 @@ import { GOOGLE_CLIENT_ID } from '../api/config';
 import * as authApi from '../api/auth.api';
 import { saveTokens, clearTokens, getAccessToken } from '../utils/tokenStorage';
 import { setSessionExpiredHandler } from '../api/client';
+import { trackVisit } from '../utils/visitor';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -61,6 +62,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setSessionExpiredHandler(() => setUser(null));
   }, []);
+
+  // Record a site visit on load and whenever auth state changes. Logged-out
+  // visits are anonymous; once a token exists the ping marks the visitor
+  // "converted" (see utils/visitor + Aarambh-Backend /track/visit). This is how
+  // the admin dashboard counts visitors who browse but never sign up.
+  useEffect(() => {
+    trackVisit();
+  }, [user]);
 
   useEffect(() => {
     if (response?.type === 'success' && response.params?.id_token) {
