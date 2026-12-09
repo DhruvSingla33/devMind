@@ -51,7 +51,14 @@ export function AuthProvider({ children }) {
           setUser(me);
         }
       } catch (error) {
-        await clearTokens();
+        // Only drop the session on a real auth failure — by this point the API
+        // client has already tried (and failed) to refresh the access token, so
+        // a 401 here means the session is genuinely dead. For transient/network
+        // errors we keep the tokens so the next reload can retry, instead of
+        // forcing the user to log in again.
+        if (error?.response?.status === 401) {
+          await clearTokens();
+        }
       } finally {
         setIsBootstrapping(false);
       }
