@@ -113,6 +113,18 @@
     }).join("");
     return '<div class="card"><div class="chart">' + bars + "</div></div>";
   }
+  function modelTable(title, rows) {
+    var h = '<div class="section-title">' + esc(title) + "</div>";
+    if (!rows || !rows.length) {
+      return h + '<div class="card" style="padding:16px;color:var(--muted)">No model usage yet.</div>';
+    }
+    var body = rows.map(function (m, i) {
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(m.name) + "</td><td>" +
+        (m.users || 0) + "</td><td>" + (m.plays || 0) + "</td></tr>";
+    }).join("");
+    return h + '<div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th>Users</th><th>Plays</th></tr></thead><tbody>' +
+      body + "</tbody></table></div>";
+  }
   function loadOverview() {
     api("/admin/dashboard/overview").then(function (d) {
       var u = d.users, p = d.payments, e = d.engagement || {}, rt = p.revenueByType || {};
@@ -158,6 +170,10 @@
       html += statCard("Mentor bookings", e.mentorBookings || 0, "");
       html += statCard("3D model plays", e.modelPlays || 0, "");
       html += "</div>";
+
+      var models = d.models || {};
+      html += modelTable("Most used models", models.top);
+      html += modelTable("Models used by Pro users", models.proUsers);
 
       $("ovBody").innerHTML = html;
     }).catch(function (e) { $("ovBody").innerHTML = '<div class="center">' + esc(e.message) + "</div>"; });

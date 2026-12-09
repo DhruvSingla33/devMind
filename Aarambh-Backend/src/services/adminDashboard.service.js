@@ -28,6 +28,25 @@ const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 // search term like "a.b+c" can't act as a regular expression.
 const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Friendly names for the interactive models/labs (ids match modelsData.js in
+// aarambh_frontend). Falls back to the raw id for anything not listed.
+const MODEL_NAMES = {
+  'cardiac-cycle': 'Cardiac Cycle Lab',
+  'heart-sounds': 'Heart Murmur Lab',
+  'diagnose-the-patient': 'Diagnose the Patient',
+  ecg: 'ECG Lab',
+  inguinal: 'Inguinal Canal 3D',
+  'liver-usg': 'Liver USG Simulator',
+  abg: 'ABG Lab',
+  lung: 'Lung Sounds Lab',
+  fetal: 'Fetal Circulation',
+  ctg: 'CTG Lab',
+  eye: 'Visual Pathway',
+  nerve: 'Brachial Plexus',
+  jvp: 'JVP Lab',
+};
+const modelName = (id) => MODEL_NAMES[id] || id;
+
 const clampInt = (value, fallback, min, max) => {
   const n = parseInt(value, 10);
   if (Number.isNaN(n)) return fallback;
@@ -161,6 +180,35 @@ export const getOverview = async () => {
 
   const visitors = await getVisitorStats();
 
+  // Most-used models overall, and the models that Pro subscribers use (a proxy
+  // for "which model drives Pro"). `users` = how many distinct users played the
+  // model (one ModelProgress row per user+model); `plays` = total completions.
+  const proUserIds = await User.find({
+    plan: 'pro',
+    $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: now } }],
+  }).distinct('_id');
+
+  const [topModelsAgg, proModelsAgg] = await Promise.all([
+    ModelProgress.aggregate([
+      { $group: { _id: '$modelId', users: { $sum: 1 }, plays: { $sum: '$completedCount' } } },
+      { $sort: { users: -1, plays: -1 } },
+      { $limit: 8 },
+    ]),
+    proUserIds.length
+      ? ModelProgress.aggregate([
+          { $match: { userId: { $in: proUserIds } } },
+          { $group: { _id: '$modelId', users: { $sum: 1 }, plays: { $sum: '$completedCount' } } },
+          { $sort: { users: -1, plays: -1 } },
+          { $limit: 8 },
+        ])
+      : [],
+  ]);
+
+  const shapeModels = (rows) =>
+    rows.map((m) => ({ modelId: m._id, name: modelName(m._id), users: m.users, plays: m.plays }));
+
+  const models = { top: shapeModels(topModelsAgg), proUsers: shapeModels(proModelsAgg) };
+
   return {
     users: {
       total: totalUsers,
@@ -203,6 +251,7 @@ export const getOverview = async () => {
     },
     signups14d,
     visitors,
+    models,
     generatedAt: now,
   };
 };
