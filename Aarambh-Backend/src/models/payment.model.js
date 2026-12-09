@@ -38,6 +38,9 @@ const paymentSchema = new mongoose.Schema(
       index: true,
     },
     failureReason: { type: String, default: null },
+    // Set when an abandoned-payment reminder email has been sent for this order,
+    // so the scheduled job never emails the same user twice for one order.
+    reminderSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

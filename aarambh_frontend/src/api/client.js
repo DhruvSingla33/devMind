@@ -39,9 +39,23 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const { config, response } = error;
-    const isAuthEndpoint = config?.url?.includes('/auth/');
+    // Only the token-issuing endpoints skip the refresh-and-retry flow — a 401
+    // there means bad credentials / an invalid OTP, not an expired access token.
+    // Authenticated endpoints such as /auth/me and /auth/change-password MUST be
+    // allowed to refresh; otherwise a logged-in (e.g. Pro) user whose 1-day
+    // access token has expired gets silently dropped to guest on reload, which
+    // looked like "Pro locks again on refresh until you log out and back in".
+    const skipRefresh = [
+      '/auth/login',
+      '/auth/signup',
+      '/auth/refresh-token',
+      '/auth/google',
+      '/auth/send-otp',
+      '/auth/verify-otp',
+      '/auth/reset-password',
+    ].some((p) => config?.url?.includes(p));
 
-    if (response?.status === 401 && !config._retried && !isAuthEndpoint) {
+    if (response?.status === 401 && !config._retried && !skipRefresh) {
       config._retried = true;
       try {
         refreshPromise = refreshPromise || refreshAccessToken();

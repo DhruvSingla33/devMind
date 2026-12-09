@@ -57,6 +57,16 @@ export const emailTemplates = {
       <p style="font-size: 16px; color: #333;">Your account is ready. Start learning today with Aarambh.</p>
     `),
   }),
+  // Reminder for an order that was created but the payment wasn't completed.
+  abandonedPayment: (name = 'there', label = 'Aarambh Pro', amount = null) => ({
+    subject: `Complete your ${label} purchase`,
+    html: layout('Almost there!', `
+      <p style="font-size: 16px; color: #333;">Hi ${name},</p>
+      <p style="font-size: 16px; color: #333;">You started getting <strong>${label}</strong>${amount ? ` (₹${amount})` : ''} on Aarambh, but the payment didn't go through.</p>
+      <p style="font-size: 16px; color: #333;">Pick up where you left off — open the Aarambh app and complete your purchase in a couple of taps.</p>
+      <p style="font-size: 14px; color: #666;">Faced an issue or have a question? Just reply to this email and we'll help you out.</p>
+    `),
+  }),
 };
 
 /**

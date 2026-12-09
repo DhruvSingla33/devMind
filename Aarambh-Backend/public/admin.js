@@ -22,6 +22,13 @@
     return "₹" + v.toLocaleString("en-IN");
   }
   function pill(text, cls) { return '<span class="pill ' + cls + '">' + esc(text) + "</span>"; }
+  // Build a click-to-chat wa.me link (opens WhatsApp with a prefilled message).
+  function waUrl(phone, text) {
+    var digits = String(phone || "").replace(/\D/g, "");
+    if (!digits) return null;
+    if (digits.length === 10) digits = "91" + digits; // bare Indian 10-digit -> +91
+    return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  }
 
   function api(path) {
     return fetch(API + path, { headers: { Authorization: "Bearer " + token } }).then(function (r) {
@@ -116,14 +123,27 @@
   function modelTable(title, rows) {
     var h = '<div class="section-title">' + esc(title) + "</div>";
     if (!rows || !rows.length) {
-      return h + '<div class="card" style="padding:16px;color:var(--muted)">No model usage yet.</div>';
+      return h + '<div class="card" style="padding:16px;color:var(--muted)">No model usage in this period.</div>';
     }
     var body = rows.map(function (m, i) {
       return "<tr><td>" + (i + 1) + "</td><td>" + esc(m.name) + "</td><td>" +
         (m.users || 0) + "</td><td>" + (m.plays || 0) + "</td></tr>";
     }).join("");
-    return h + '<div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th>Users</th><th>Plays</th></tr></thead><tbody>' +
+    return h + '<div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th>Users</th><th>Completions</th></tr></thead><tbody>' +
       body + "</tbody></table></div>";
+  }
+  // Re-renders both model tables (used on overview load and on period change).
+  function renderModelTables(models) {
+    models = models || {};
+    $("m-tables").innerHTML =
+      modelTable("Most used models", models.top) +
+      modelTable("Models used by Pro users", models.proUsers);
+  }
+  function loadModels(period) {
+    $("m-tables").innerHTML = '<div class="center">Loading…</div>';
+    api("/admin/dashboard/models?period=" + encodeURIComponent(period))
+      .then(function (d) { renderModelTables(d); })
+      .catch(function (e) { $("m-tables").innerHTML = '<div class="center">' + esc(e.message) + "</div>"; });
   }
   function loadOverview() {
     api("/admin/dashboard/overview").then(function (d) {
@@ -171,11 +191,18 @@
       html += statCard("3D model plays", e.modelPlays || 0, "");
       html += "</div>";
 
-      var models = d.models || {};
-      html += modelTable("Most used models", models.top);
-      html += modelTable("Models used by Pro users", models.proUsers);
+      html += '<div class="section-title">Model usage</div>';
+      html += '<div style="margin-bottom:12px"><label style="margin:0 8px 0 0;color:var(--muted);font-size:13px">Period</label>' +
+        '<select id="m-period" style="width:auto;display:inline-block;min-width:150px">' +
+        '<option value="all">All time</option><option value="today">Today</option>' +
+        '<option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div>';
+      html += '<div id="m-tables"></div>';
 
       $("ovBody").innerHTML = html;
+
+      renderModelTables(d.models);
+      var mp = $("m-period");
+      if (mp) mp.addEventListener("change", function () { loadModels(this.value); });
     }).catch(function (e) { $("ovBody").innerHTML = '<div class="center">' + esc(e.message) + "</div>"; });
   }
 
@@ -250,16 +277,27 @@
   var lastPayments = [];
   function loadPayments() {
     var tb = $("p-table").querySelector("tbody");
-    tb.innerHTML = '<tr><td colspan="9" class="center">Loading…</td></tr>';
+    tb.innerHTML = '<tr><td colspan="10" class="center">Loading…</td></tr>';
     api("/admin/dashboard/payments" + payQuery()).then(function (d) {
       lastPayments = d.items || [];
       $("p-revenue").textContent = "Revenue (filtered, paid): " + money(d.filteredRevenue);
-      if (!d.items.length) { tb.innerHTML = '<tr><td colspan="9" class="center">No payments match these filters.</td></tr>'; }
+      if (!d.items.length) { tb.innerHTML = '<tr><td colspan="10" class="center">No payments match these filters.</td></tr>'; }
       else {
         tb.innerHTML = d.items.map(function (p) {
           var user = p.user || {};
           var item = p.type === "batch" ? (p.batch && p.batch.title ? p.batch.title : "Batch")
             : ("Pro" + (p.plan ? " (" + p.plan + ")" : ""));
+          // Only abandoned orders (created, not paid) get a WhatsApp reminder.
+          var remind = '<span class="muted">—</span>';
+          if (p.status === "created") {
+            var phone = user.phone || p.contact || "";
+            var wa = waUrl(phone, "Hi " + (user.name || "there") +
+              ", aapne Aarambh " + (p.type === "batch" ? "batch" : "Pro") +
+              " ka payment start kiya tha par complete nahi hua. Koi dikkat ho to bataiye, main help kar deta hoon 🙏");
+            remind = wa
+              ? '<a class="row-btn" style="text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>'
+              : '<span class="muted">no phone</span>';
+          }
           return "<tr>" +
             "<td>" + fmtDate(p.createdAt) + "</td>" +
             "<td>" + (user.name ? esc(user.name) : '<span class="muted">—</span>') + "</td>" +
@@ -270,6 +308,7 @@
             "<td>" + (p.method ? esc(p.method) : '<span class="muted">—</span>') + "</td>" +
             "<td>" + pill(p.status, p.status) + "</td>" +
             '<td class="muted">' + esc(p.razorpayOrderId || "") + "</td>" +
+            "<td>" + remind + "</td>" +
             "</tr>";
         }).join("");
       }
@@ -277,7 +316,7 @@
       $("p-page").textContent = "Page " + d.page + " / " + d.pages;
       $("p-prev").disabled = d.page <= 1;
       $("p-next").disabled = d.page >= d.pages;
-    }).catch(function (e) { tb.innerHTML = '<tr><td colspan="9" class="center">' + esc(e.message) + "</td></tr>"; });
+    }).catch(function (e) { tb.innerHTML = '<tr><td colspan="10" class="center">' + esc(e.message) + "</td></tr>"; });
   }
   $("p-apply").addEventListener("click", function () { pPage = 1; loadPayments(); });
   $("p-reset").addEventListener("click", function () {

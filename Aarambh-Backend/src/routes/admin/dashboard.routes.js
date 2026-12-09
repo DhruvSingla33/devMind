@@ -5,6 +5,7 @@ import {
   payments,
   userDetail,
   visitors,
+  models,
 } from '../../controllers/adminDashboard.controller.js';
 
 const router = Router();
@@ -33,5 +34,8 @@ router.get('/users/:id', userDetail);
 // GET /api/v1/admin/dashboard/visitors   — anonymous/converted visitor list
 //   ?search=&converted=true|false&from=&to=&page=&limit=
 router.get('/visitors', visitors);
+
+// GET /api/v1/admin/dashboard/models?period=today|7d|30d|all  — most-used models
+router.get('/models', models);
 
 export default router;

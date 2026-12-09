@@ -46,6 +46,52 @@ const MODEL_NAMES = {
   jvp: 'JVP Lab',
 };
 const modelName = (id) => MODEL_NAMES[id] || id;
+const shapeModels = (rows) =>
+  rows.map((m) => ({ modelId: m._id, name: modelName(m._id), users: m.users, plays: m.plays }));
+
+// Cutoff date for a model-usage period filter (by lastPlayedAt). null = all time.
+const modelCutoff = (period) => {
+  const now = Date.now();
+  if (period === 'today') {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+  if (period === '7d') return new Date(now - 7 * 24 * 60 * 60 * 1000);
+  if (period === '30d') return new Date(now - 30 * 24 * 60 * 60 * 1000);
+  return null; // 'all'
+};
+
+/**
+ * Most-used models for a time window (by lastPlayedAt), plus the models Pro
+ * users played in that window. `users` = distinct users who played it in the
+ * period; `plays` = total completions on those rows. period: today | 7d | 30d | all.
+ */
+export const getTopModels = async ({ period } = {}) => {
+  const cutoff = modelCutoff(period);
+  const match = cutoff ? { lastPlayedAt: { $gte: cutoff } } : {};
+  const group = { _id: '$modelId', users: { $sum: 1 }, plays: { $sum: '$completedCount' } };
+  const sort = { users: -1, plays: -1 };
+
+  const proUserIds = await User.find({
+    plan: 'pro',
+    $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: new Date() } }],
+  }).distinct('_id');
+
+  const [topAgg, proAgg] = await Promise.all([
+    ModelProgress.aggregate([{ $match: match }, { $group: group }, { $sort: sort }, { $limit: 8 }]),
+    proUserIds.length
+      ? ModelProgress.aggregate([
+          { $match: { ...match, userId: { $in: proUserIds } } },
+          { $group: group },
+          { $sort: sort },
+          { $limit: 8 },
+        ])
+      : [],
+  ]);
+
+  return { period: period || 'all', top: shapeModels(topAgg), proUsers: shapeModels(proAgg) };
+};
 
 const clampInt = (value, fallback, min, max) => {
   const n = parseInt(value, 10);
@@ -179,35 +225,9 @@ export const getOverview = async () => {
   }
 
   const visitors = await getVisitorStats();
-
-  // Most-used models overall, and the models that Pro subscribers use (a proxy
-  // for "which model drives Pro"). `users` = how many distinct users played the
-  // model (one ModelProgress row per user+model); `plays` = total completions.
-  const proUserIds = await User.find({
-    plan: 'pro',
-    $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: now } }],
-  }).distinct('_id');
-
-  const [topModelsAgg, proModelsAgg] = await Promise.all([
-    ModelProgress.aggregate([
-      { $group: { _id: '$modelId', users: { $sum: 1 }, plays: { $sum: '$completedCount' } } },
-      { $sort: { users: -1, plays: -1 } },
-      { $limit: 8 },
-    ]),
-    proUserIds.length
-      ? ModelProgress.aggregate([
-          { $match: { userId: { $in: proUserIds } } },
-          { $group: { _id: '$modelId', users: { $sum: 1 }, plays: { $sum: '$completedCount' } } },
-          { $sort: { users: -1, plays: -1 } },
-          { $limit: 8 },
-        ])
-      : [],
-  ]);
-
-  const shapeModels = (rows) =>
-    rows.map((m) => ({ modelId: m._id, name: modelName(m._id), users: m.users, plays: m.plays }));
-
-  const models = { top: shapeModels(topModelsAgg), proUsers: shapeModels(proModelsAgg) };
+  // Default to all-time on the overview; the dashboard can re-query by period
+  // via GET /admin/dashboard/models?period=today|7d|30d|all.
+  const models = await getTopModels({ period: 'all' });
 
   return {
     users: {

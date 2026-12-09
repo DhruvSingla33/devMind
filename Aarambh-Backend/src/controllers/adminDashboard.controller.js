@@ -6,6 +6,7 @@ import {
   listUsers,
   listPayments,
   getUserDetail,
+  getTopModels,
 } from '../services/adminDashboard.service.js';
 import { listVisitors } from '../services/visit.service.js';
 
@@ -32,4 +33,9 @@ export const userDetail = asyncHandler(async (req, res) => {
 export const visitors = asyncHandler(async (req, res) => {
   const data = await listVisitors(req.query);
   sendSuccess(res, HTTP_STATUS.OK, data, 'Visitors fetched successfully');
+});
+
+export const models = asyncHandler(async (req, res) => {
+  const data = await getTopModels({ period: req.query.period });
+  sendSuccess(res, HTTP_STATUS.OK, data, 'Top models fetched successfully');
 });

@@ -3,6 +3,7 @@ dotenv.config();
 
 import app from './app.js';
 import { connectDB } from './config/db.js';
+import { startPaymentReminderJob } from './jobs/paymentReminder.job.js';
 
 const PORT = process.env.PORT || 5000;
 
@@ -15,6 +16,8 @@ const server = app.listen(PORT, () => {
   console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   console.log(`📚 Swagger Docs available at http://localhost:${PORT}/api-docs`);
   console.log(`====================================================`);
+  // Background job: email reminders for abandoned (created-but-unpaid) orders.
+  startPaymentReminderJob();
 });
 
 // Unhandled Promise Rejections Handler
