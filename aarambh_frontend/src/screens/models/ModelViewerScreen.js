@@ -26,6 +26,7 @@ export default function ModelViewerScreen({ route, navigation }) {
   const plan = usePlanSheets({
     onSeePlans: goHome,
     onWallClosed: goHome,
+    onNeedAuth: (mode) => navigation.navigate(mode === 'signup' ? 'Signup' : 'Login'),
   });
   const locked = m?.pro && !plan.isPro;
 

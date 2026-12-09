@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
   signup,
+  signupVerifyOtp,
+  signupVerify,
   login,
   googleAuth,
   sendOtp,
@@ -14,7 +16,9 @@ import {
 import { validate } from '../middlewares/validate.middleware.js';
 import { authenticateJWT } from '../middlewares/auth.middleware.js';
 import {
-  signupSchema,
+  signupRequestSchema,
+  signupVerifyOtpSchema,
+  signupVerifySchema,
   loginSchema,
   sendOtpSchema,
   verifyOtpSchema,
@@ -34,7 +38,9 @@ const router = Router();
  *   description: User authentication & profile management (Email/Password, Phone OTP, Google OAuth)
  */
 
-router.post('/signup', validate(signupSchema), signup);
+router.post('/signup', validate(signupRequestSchema), signup);
+router.post('/signup/verify-otp', validate(signupVerifyOtpSchema), signupVerifyOtp);
+router.post('/signup/verify', validate(signupVerifySchema), signupVerify);
 router.post('/login', validate(loginSchema), login);
 router.post('/google', validate(googleAuthSchema), googleAuth);
 

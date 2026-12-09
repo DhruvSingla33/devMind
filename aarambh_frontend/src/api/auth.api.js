@@ -1,8 +1,17 @@
 import apiClient from './client';
 
 // Matches Aarambh-Backend src/validations/auth.validation.js field names exactly.
-export const signup = (payload) =>
+// Signup is three steps: (1) send an email OTP for the name/phone/email, (2)
+// verify that OTP (no account yet), then (3) submit the password to create the
+// account and get session tokens.
+export const signupRequestOtp = (payload) =>
   apiClient.post('/auth/signup', payload).then((res) => res.data.data);
+
+export const signupVerifyOtp = ({ email, otpCode }) =>
+  apiClient.post('/auth/signup/verify-otp', { email, otpCode }).then((res) => res.data.data);
+
+export const signupVerify = (payload) =>
+  apiClient.post('/auth/signup/verify', payload).then((res) => res.data.data);
 
 export const login = (payload) =>
   apiClient.post('/auth/login', payload).then((res) => res.data.data);

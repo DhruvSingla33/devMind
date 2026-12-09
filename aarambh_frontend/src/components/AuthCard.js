@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { radius, shadow, spacing } from '../theme/theme';
 import { useTheme, useThemedStyles } from '../theme/ThemeContext';
+import { useBreakpoint } from '../theme/responsive';
 import Logo from './Logo';
 
 // The floating-card auth layout used by the web variant of Login/Signup/etc.
@@ -11,15 +13,35 @@ import Logo from './Logo';
 
 export function AuthCard({ title, subtitle, children, footer, onLogoPress }) {
   const styles = useThemedStyles(makeStyles);
+  const navigation = useNavigation();
+  const { width } = useBreakpoint();
+  // On phones / narrow windows the floating card reads as a cramped box, so we
+  // let it fill the screen edge-to-edge instead (same 620 breakpoint the models
+  // flow uses). Desktop keeps the centered card.
+  const fullScreen = (width ?? 0) < 620;
   const logo = <Logo size="md" align="column" />;
+
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate('Models');
+  };
 
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[styles.page, fullScreen && styles.pageFull]}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.card}>
+      <View style={[styles.card, fullScreen && styles.cardFull]}>
+        <Pressable
+          onPress={goBack}
+          hitSlop={10}
+          style={styles.back}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Text style={styles.backIcon}>‹</Text>
+        </Pressable>
         {onLogoPress ? (
           <Pressable onPress={onLogoPress} hitSlop={8} style={styles.logoPressable}>
             {logo}
@@ -186,6 +208,14 @@ const makeStyles = ({ colors, isDark }) => {
       paddingVertical: spacing.xxl,
       paddingHorizontal: spacing.md,
     },
+    // Full-screen variant: no outer padding, content starts at the top and the
+    // card stretches to fill the viewport.
+    pageFull: {
+      paddingVertical: 0,
+      paddingHorizontal: 0,
+      justifyContent: 'flex-start',
+      alignItems: 'stretch',
+    },
     card: {
       width: '100%',
       maxWidth: 440,
@@ -197,6 +227,33 @@ const makeStyles = ({ colors, isDark }) => {
       paddingHorizontal: spacing.xl,
       overflow: 'hidden',
       ...shadow.card,
+    },
+    // Full-screen variant: fill width + height, drop the card chrome so it
+    // reads as a full page rather than a floating box.
+    cardFull: {
+      maxWidth: '100%',
+      flexGrow: 1,
+      borderWidth: 0,
+      borderRadius: 0,
+      shadowOpacity: 0,
+      elevation: 0,
+      paddingTop: spacing.xxl,
+    },
+    back: {
+      position: 'absolute',
+      top: spacing.md,
+      left: spacing.md,
+      zIndex: 5,
+      width: 36,
+      height: 36,
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...Platform.select({ web: { cursor: 'pointer' }, default: {} }),
+    },
+    backIcon: {
+      fontSize: 30,
+      lineHeight: 30,
+      color: colors.textPrimary,
     },
     logoPressable: {
       alignSelf: 'center',

@@ -5,6 +5,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { HTTP_STATUS, OTP_PURPOSE, AUTH_PROVIDERS } from '../constants/app.constants.js';
 import { generateAccessToken, generateRefreshToken } from './jwt.service.js';
 import { sendEmail, emailTemplates } from './email.service.js';
+import { phoneCandidates } from '../utils/phone.js';
 
 /**
  * Generate 6-digit numeric OTP
@@ -156,6 +157,92 @@ export const sendOtpService = async ({ target, purpose = OTP_PURPOSE.LOGIN }) =>
     // Return devOtp in response when running locally for easy testing without SMS gateway
     ...(process.env.NODE_ENV === 'development' && { devOtp: otpCode }),
   };
+};
+
+/**
+ * Step 1 of password signup: email-OTP gate. Rejects early if the email or
+ * phone already belongs to an account (so we don't email an OTP to someone who
+ * is effectively already registered), then sends a signup-purpose OTP to the
+ * email. The account itself is NOT created here — that happens only after the
+ * OTP is verified (see assertSignupOtp + registerUser). This keeps existing
+ * users untouched: login never depends on email verification.
+ */
+export const requestSignupOtpService = async ({ email, phone }) => {
+  if (!email) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Email is required');
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const existingEmail = await User.findOne({ email: normalizedEmail });
+  if (existingEmail) {
+    throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this email address already exists');
+  }
+  if (phone) {
+    // Match across stored formats (E.164 and legacy bare 10-digit).
+    const existingPhone = await User.findOne({ phone: { $in: phoneCandidates(phone) } });
+    if (existingPhone) {
+      throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this mobile number already exists');
+    }
+  }
+
+  return sendOtpService({ target: normalizedEmail, purpose: OTP_PURPOSE.SIGNUP });
+};
+
+/**
+ * Mid-step check: confirm the signup OTP for an email is valid, WITHOUT marking
+ * it used — so the UI can verify the email, then still collect the password and
+ * create the account (assertSignupOtp consumes it on that final call). Throws
+ * on an invalid/expired code.
+ */
+export const peekSignupOtp = async ({ email, otpCode }) => {
+  if (!email || !otpCode) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Email and OTP code are required');
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const otpRecord = await Otp.findOne({
+    phoneOrEmail: normalizedEmail,
+    otpCode,
+    purpose: OTP_PURPOSE.SIGNUP,
+    isVerified: false,
+  });
+
+  if (!otpRecord) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
+  }
+  if (new Date() > otpRecord.expiresAt) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+  }
+  return true;
+};
+
+/**
+ * Final gate: verify the signup-purpose OTP for an email and mark it used.
+ * Throws on an invalid/expired code. Does NOT create the user — the caller
+ * (signupVerify controller) calls registerUser right after this passes.
+ */
+export const assertSignupOtp = async ({ email, otpCode }) => {
+  if (!email || !otpCode) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Email and OTP code are required');
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const otpRecord = await Otp.findOne({
+    phoneOrEmail: normalizedEmail,
+    otpCode,
+    purpose: OTP_PURPOSE.SIGNUP,
+    isVerified: false,
+  });
+
+  if (!otpRecord) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
+  }
+  if (new Date() > otpRecord.expiresAt) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+  }
+
+  otpRecord.isVerified = true;
+  await otpRecord.save();
 };
 
 /**

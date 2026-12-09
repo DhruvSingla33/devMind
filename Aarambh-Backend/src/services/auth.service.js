@@ -3,6 +3,7 @@ import { User } from '../models/user.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { HTTP_STATUS, AUTH_PROVIDERS } from '../constants/app.constants.js';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from './jwt.service.js';
+import { phoneCandidates } from '../utils/phone.js';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -15,7 +16,7 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this email address already exists');
   }
 
-  const existingPhone = await User.findOne({ phone });
+  const existingPhone = await User.findOne({ phone: { $in: phoneCandidates(phone) } });
   if (existingPhone) {
     throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this mobile number already exists');
   }
@@ -26,6 +27,9 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     phone,
     classLevel,
     password,
+    // Reached only after the signup email-OTP is verified (see
+    // assertSignupOtp), so the email is confirmed at creation time.
+    isEmailVerified: true,
     authProvider: AUTH_PROVIDERS.LOCAL,
   });
 
@@ -177,7 +181,10 @@ export const updateProfileService = async ({ userId, ...fields }) => {
   const ALLOWED = ['name', 'phone', 'classLevel', 'targetExam', 'targetYear', 'institute'];
 
   if (fields.phone && fields.phone !== user.phone) {
-    const existingPhone = await User.findOne({ phone: fields.phone, _id: { $ne: userId } });
+    const existingPhone = await User.findOne({
+      phone: { $in: phoneCandidates(fields.phone) },
+      _id: { $ne: userId },
+    });
     if (existingPhone) {
       throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this mobile number already exists');
     }

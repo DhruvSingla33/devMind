@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/ScreenContainer';
 import TextField from '../../components/TextField';
-import SelectField from '../../components/SelectField';
+import { PhoneField } from '../../components/CountryPicker';
+import OtpInput from '../../components/OtpInput';
 import Button from '../../components/Button';
 import {
   AuthCard,
   AuthField,
-  AuthSelect,
   AuthDivider,
   GoogleButton,
   AuthFooterLink,
@@ -18,39 +18,67 @@ import { extractErrorMessage } from '../../api/client';
 import { notify } from '../../utils/alert';
 import { spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
+import { DEFAULT_COUNTRY_ISO, getCountry } from '../../constants/countries';
 
-const CLASS_OPTIONS = [
-  { label: '11th', value: '11th' },
-  { label: '12th', value: '12th' },
-  { label: 'Dropper', value: 'dropper' },
-];
-
+// Signup is a single screen that reveals progressively:
+//   form  → name + mobile + email, then "Send verification code"
+//   otp   → 6-digit code, then "Verify code"
+//   password → password + confirm (only after the email is verified), "Create account"
 function useSignupLogic() {
-  const { signup } = useAuth();
-  // Drives the "Continue with Google" buttons below (web + native signup).
-  const { requestGoogleSignIn } = useAuth();
+  const { requestSignupOtp, verifySignupOtp, completeSignup, requestGoogleSignIn } = useAuth();
   const [name, setName] = useState('');
-  const [classLevel, setClassLevel] = useState('');
+  const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO);
   const [mobile, setMobile] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmailRaw] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [phase, setPhase] = useState('form'); // 'form' | 'otp' | 'password'
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [info, setInfo] = useState(null);
 
-  const handleSignup = async () => {
+  // Changing the email invalidates any code already sent, so rewind to the
+  // start of the flow.
+  const setEmail = (value) => {
+    setEmailRaw(value);
+    if (phase !== 'form') {
+      setPhase('form');
+      setOtpCode('');
+      setInfo(null);
+    }
+  };
+
+  // Validate the contact details (everything except the password) and return
+  // them, or null after setting an error.
+  const buildContact = () => {
+    const digits = mobile.replace(/\D/g, '');
+    if (!name.trim() || !digits || !email.trim()) {
+      setError('Please fill in your name, mobile number and email.');
+      return null;
+    }
+    if (digits.length < 4 || digits.length > 14) {
+      setError('Enter a valid mobile number.');
+      return null;
+    }
+    return {
+      name: name.trim(),
+      email: email.trim(),
+      phone: `+${getCountry(countryIso).dial}${digits}`,
+    };
+  };
+
+  const handleSendOtp = async () => {
     setError(null);
-    if (!name.trim() || !classLevel || !mobile.trim() || !email.trim() || !password) {
-      setError('Please fill in all fields.');
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
-      setError('Enter a valid 10-digit mobile number.');
-      return;
-    }
+    setInfo(null);
+    const contact = buildContact();
+    if (!contact) return;
     setIsSubmitting(true);
     try {
-      await signup(name.trim(), email.trim(), mobile.trim(), classLevel, password);
+      await requestSignupOtp(contact);
+      setPhase('otp');
+      setInfo(`We’ve sent a 6-digit code to ${contact.email}.`);
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
@@ -58,8 +86,59 @@ function useSignupLogic() {
     }
   };
 
-  // Opens the Google OAuth flow; AuthContext exchanges the returned id_token
-  // with the backend (/auth/google) and creates/links the account.
+  const handleVerifyOtp = async () => {
+    setError(null);
+    if (otpCode.length < 6) {
+      setError('Enter the 6-digit code we emailed you.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await verifySignupOtp(email.trim(), otpCode);
+      setPhase('password');
+      setInfo('Email verified. Set a password to finish.');
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCreate = async () => {
+    setError(null);
+    const contact = buildContact();
+    if (!contact) return;
+    if (!password || password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      // On success the session is set and the app swaps to the signed-in stack.
+      await completeSignup({ ...contact, password, otpCode });
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError(null);
+    const contact = buildContact();
+    if (!contact) return;
+    try {
+      await requestSignupOtp(contact);
+      setInfo('A new code has been sent.');
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  };
+
   const handleGoogleSignup = async () => {
     setIsGoogleSubmitting(true);
     try {
@@ -77,41 +156,112 @@ function useSignupLogic() {
   return {
     name,
     setName,
-    classLevel,
-    setClassLevel,
+    countryIso,
+    setCountryIso,
     mobile,
     setMobile,
     email,
     setEmail,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    otpCode,
+    setOtpCode,
+    phase,
     isSubmitting,
     isGoogleSubmitting,
     error,
-    handleSignup,
+    info,
+    handleSendOtp,
+    handleVerifyOtp,
+    handleCreate,
+    handleResend,
     handleGoogleSignup,
   };
 }
 
+// The phase-dependent sections (OTP boxes / password fields) and the primary
+// button, shared by the web and native layouts. `Field` is the text-input
+// component for the platform (AuthField on web, TextField on native).
+function SignupSteps({ logic, Field, styles, secureProp }) {
+  const secure = { [secureProp]: true };
+  const {
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    otpCode,
+    setOtpCode,
+    phase,
+    isSubmitting,
+    handleSendOtp,
+    handleVerifyOtp,
+    handleCreate,
+    handleResend,
+  } = logic;
+
+  return (
+    <>
+      {phase === 'otp' ? (
+        <View style={styles.otpBlock}>
+          <Text style={styles.sectionLabel}>Verification code</Text>
+          <OtpInput value={otpCode} onChange={setOtpCode} autoFocus />
+        </View>
+      ) : null}
+
+      {phase === 'password' ? (
+        <>
+          <Field
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            {...secure}
+            placeholder="At least 6 characters"
+          />
+          <Field
+            label="Confirm password"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            {...secure}
+            placeholder="Re-enter your password"
+          />
+        </>
+      ) : null}
+
+      {phase === 'form' ? (
+        <Button title="Send verification code" onPress={handleSendOtp} loading={isSubmitting} />
+      ) : null}
+      {phase === 'otp' ? (
+        <>
+          <Button title="Verify code" onPress={handleVerifyOtp} loading={isSubmitting} />
+          <Button title="Resend code" variant="ghost" onPress={handleResend} style={styles.spaced} />
+        </>
+      ) : null}
+      {phase === 'password' ? (
+        <Button title="Create account" onPress={handleCreate} loading={isSubmitting} />
+      ) : null}
+    </>
+  );
+}
+
 function WebSignup({ navigation }) {
   const styles = useThemedStyles(makeStyles);
+  const logic = useSignupLogic();
   const {
     name,
     setName,
-    classLevel,
-    setClassLevel,
+    countryIso,
+    setCountryIso,
     mobile,
     setMobile,
     email,
     setEmail,
-    password,
-    setPassword,
-    isSubmitting,
     isGoogleSubmitting,
     error,
-    handleSignup,
+    info,
     handleGoogleSignup,
-  } = useSignupLogic();
+  } = logic;
 
   return (
     <AuthCard
@@ -130,20 +280,11 @@ function WebSignup({ navigation }) {
       <AuthDivider />
 
       <AuthField label="Full name" value={name} onChangeText={setName} placeholder="Jane Doe" />
-      <AuthSelect
-        label="Class"
-        value={classLevel}
-        onSelect={setClassLevel}
-        options={CLASS_OPTIONS}
-        placeholder="Select your class"
-      />
-      <AuthField
-        label="Mobile number"
+      <PhoneField
+        countryIso={countryIso}
+        onChangeCountry={setCountryIso}
         value={mobile}
-        onChangeText={setMobile}
-        keyboardType="phone-pad"
-        maxLength={10}
-        placeholder="9876543210"
+        onChangeNumber={setMobile}
       />
       <AuthField
         label="Email address"
@@ -153,17 +294,11 @@ function WebSignup({ navigation }) {
         keyboardType="email-address"
         placeholder="Enter your email address"
       />
-      <AuthField
-        label="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureEntry
-        placeholder="At least 6 characters"
-      />
 
+      {info ? <AuthMessage type="info">{info}</AuthMessage> : null}
       {error ? <AuthMessage>{error}</AuthMessage> : null}
 
-      <Button title="Continue" onPress={handleSignup} loading={isSubmitting} />
+      <SignupSteps logic={logic} Field={AuthField} styles={styles} secureProp="secureEntry" />
 
       <Text style={styles.webTerms}>
         By signing up, you agree to our Terms & Conditions and Privacy Policy.
@@ -175,23 +310,21 @@ function WebSignup({ navigation }) {
 function NativeSignup({ navigation }) {
   const { typography } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const logic = useSignupLogic();
   const {
     name,
     setName,
-    classLevel,
-    setClassLevel,
+    countryIso,
+    setCountryIso,
     mobile,
     setMobile,
     email,
     setEmail,
-    password,
-    setPassword,
-    isSubmitting,
     isGoogleSubmitting,
     error,
-    handleSignup,
+    info,
     handleGoogleSignup,
-  } = useSignupLogic();
+  } = logic;
 
   return (
     <ScreenContainer>
@@ -202,20 +335,11 @@ function NativeSignup({ navigation }) {
         </Text>
 
         <TextField label="Full name" value={name} onChangeText={setName} placeholder="Jane Doe" />
-        <SelectField
-          label="Class"
-          value={classLevel}
-          onSelect={setClassLevel}
-          options={CLASS_OPTIONS}
-          placeholder="Select your class"
-        />
-        <TextField
-          label="Mobile number"
+        <PhoneField
+          countryIso={countryIso}
+          onChangeCountry={setCountryIso}
           value={mobile}
-          onChangeText={setMobile}
-          keyboardType="phone-pad"
-          maxLength={10}
-          placeholder="9876543210"
+          onChangeNumber={setMobile}
         />
         <TextField
           label="Email"
@@ -225,17 +349,11 @@ function NativeSignup({ navigation }) {
           keyboardType="email-address"
           placeholder="you@example.com"
         />
-        <TextField
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="At least 6 characters"
-        />
 
+        {info ? <Text style={styles.info}>{info}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Button title="Create account" onPress={handleSignup} loading={isSubmitting} />
+        <SignupSteps logic={logic} Field={TextField} styles={styles} secureProp="secureTextEntry" />
 
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
@@ -280,6 +398,19 @@ const makeStyles = ({ colors, typography }) => StyleSheet.create({
   subtitle: {
     marginTop: spacing.xs,
     marginBottom: spacing.lg,
+  },
+  otpBlock: {
+    marginBottom: spacing.md,
+  },
+  sectionLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  info: {
+    color: colors.textMuted,
+    marginBottom: spacing.md,
   },
   error: {
     color: colors.danger,

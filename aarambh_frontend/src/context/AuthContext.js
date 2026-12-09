@@ -92,8 +92,22 @@ export function AuthProvider({ children }) {
     return result.user;
   }, []);
 
-  const signup = useCallback(async (name, email, phone, classLevel, password) => {
-    const result = await authApi.signup({ name, email, phone, classLevel, password });
+  // Signup step 1: email an OTP for the name/phone/email (no account yet).
+  const requestSignupOtp = useCallback(
+    (payload) => authApi.signupRequestOtp(payload),
+    []
+  );
+
+  // Signup step 2: verify that OTP (no account yet) so we can then ask for the
+  // password.
+  const verifySignupOtp = useCallback(
+    (email, otpCode) => authApi.signupVerifyOtp({ email, otpCode }),
+    []
+  );
+
+  // Signup step 3: submit the password, create the account and start the session.
+  const completeSignup = useCallback(async (payload) => {
+    const result = await authApi.signupVerify(payload);
     await saveTokens(result);
     setUser(result.user);
     return result.user;
@@ -148,7 +162,9 @@ export function AuthProvider({ children }) {
       isAuthenticated: !!user,
       isBootstrapping,
       loginWithPassword,
-      signup,
+      requestSignupOtp,
+      verifySignupOtp,
+      completeSignup,
       requestOtp,
       confirmOtp,
       resetPassword,
@@ -164,7 +180,9 @@ export function AuthProvider({ children }) {
       user,
       isBootstrapping,
       loginWithPassword,
-      signup,
+      requestSignupOtp,
+      verifySignupOtp,
+      completeSignup,
       requestOtp,
       confirmOtp,
       resetPassword,

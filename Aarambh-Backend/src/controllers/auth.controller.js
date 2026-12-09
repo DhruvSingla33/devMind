@@ -9,9 +9,33 @@ import {
   refreshTokensService,
   updateProfileService,
 } from '../services/auth.service.js';
-import { sendOtpService, verifyOtpService, resetPasswordService } from '../services/otp.service.js';
+import {
+  sendOtpService,
+  verifyOtpService,
+  resetPasswordService,
+  requestSignupOtpService,
+  peekSignupOtp,
+  assertSignupOtp,
+} from '../services/otp.service.js';
 
+// Step 1: validate the signup details, ensure the email/phone are free, and
+// email a verification OTP. No account is created yet.
 export const signup = asyncHandler(async (req, res) => {
+  const result = await requestSignupOtpService(req.body);
+  sendSuccess(res, HTTP_STATUS.OK, result, 'Verification OTP sent to your email');
+});
+
+// Step 2: confirm the emailed OTP (without consuming it) so the client can then
+// collect the password. No account is created here.
+export const signupVerifyOtp = asyncHandler(async (req, res) => {
+  await peekSignupOtp(req.body);
+  sendSuccess(res, HTTP_STATUS.OK, { verified: true }, 'Email verified');
+});
+
+// Step 3: verify the signup OTP, then create the (email-verified) account and
+// return session tokens.
+export const signupVerify = asyncHandler(async (req, res) => {
+  await assertSignupOtp({ email: req.body.email, otpCode: req.body.otpCode });
   const result = await registerUser(req.body);
   sendCreated(res, result, MESSAGES.SIGNUP_SUCCESS);
 });

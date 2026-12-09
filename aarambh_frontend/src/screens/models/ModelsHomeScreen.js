@@ -59,7 +59,10 @@ export default function ModelsHomeScreen({ navigation }) {
     offsets.current[key] = e.nativeEvent.layout.y;
   };
 
-  const plan = usePlanSheets({ onSeePlans: () => scrollTo('pricing') });
+  const plan = usePlanSheets({
+    onSeePlans: () => scrollTo('pricing'),
+    onNeedAuth: (mode) => navigation.navigate(mode === 'signup' ? 'Signup' : 'Login'),
+  });
   const { isPro } = plan;
 
   useFocusEffect(
@@ -115,7 +118,7 @@ export default function ModelsHomeScreen({ navigation }) {
                 <PlanBadge pro={isPro} />
               </Pressable>
             ) : (
-              <Pressable onPress={() => plan.openAuth()} style={[s.loginbtn, { backgroundColor: c.ink }]}>
+              <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, { backgroundColor: c.ink }]}>
                 <Text style={{ color: c.bg, fontWeight: '700', fontSize: 15, fontFamily: FONTS.body }}>Log in</Text>
               </Pressable>
             )}
@@ -126,7 +129,9 @@ export default function ModelsHomeScreen({ navigation }) {
       {menuOpen && user ? (
         <View style={[s.menu, { backgroundColor: c.surface, borderColor: c.line }]}>
           <Text style={D({ fontSize: 18, fontWeight: '700' })}>{user.name}</Text>
-          <Text style={{ color: c.muted }}>{user.phone ? `+91 ${user.phone}` : user.email}</Text>
+          <Text style={{ color: c.muted }}>
+            {user.phone ? (user.phone.startsWith('+') ? user.phone : `+91 ${user.phone}`) : user.email}
+          </Text>
           <View style={{ marginTop: 8 }}>
             <PlanBadge pro={isPro} long={isPro ? 'Pro plan' : 'Free plan'} />
           </View>
@@ -281,7 +286,7 @@ export default function ModelsHomeScreen({ navigation }) {
                 variant="dark"
                 full
                 style={{ marginTop: 'auto' }}
-                onPress={() => (user ? scrollTo('models') : plan.openAuth('Create your free account. No card needed.'))}
+                onPress={() => (user ? scrollTo('models') : navigation.navigate('Signup'))}
               />
             </View>
             <LinearGradient
