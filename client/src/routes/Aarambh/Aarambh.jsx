@@ -173,6 +173,42 @@ export default function Aarambh() {
     return () => window.removeEventListener('hashchange', h);
   }, []);
 
+  /* This landing is a full-viewport fixed overlay. The devMind Header (fixed,
+     non-wrapping horizontal menu) and Footer (Bootstrap row negative margins)
+     render behind it and push the page wider/taller than the viewport, so the
+     body background leaks out as white strips on the right and bottom.
+     While the landing is mounted: hide those chrome elements and lock page
+     scroll so nothing shows around the overlay. */
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = {
+      htmlOverflow: html.style.overflow,
+      bodyOverflow: body.style.overflow,
+      bodyMargin: body.style.margin,
+      bodyBg: body.style.background,
+    };
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    body.style.margin = '0';
+    body.style.background = '#fbf7f2';
+
+    // hide devMind Header + Footer (siblings behind the overlay)
+    const hidden = [];
+    document.querySelectorAll('.navbar-center, .footer1').forEach((el) => {
+      hidden.push([el, el.style.display]);
+      el.style.display = 'none';
+    });
+
+    return () => {
+      html.style.overflow = prev.htmlOverflow;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.margin = prev.bodyMargin;
+      body.style.background = prev.bodyBg;
+      hidden.forEach(([el, d]) => { el.style.display = d; });
+    };
+  }, []);
+
   /* title */
   useEffect(() => {
     document.title = viewing && currentModel ? currentModel.name + ' · Aarambh' : 'Aarambh · A new way of MBBS study';

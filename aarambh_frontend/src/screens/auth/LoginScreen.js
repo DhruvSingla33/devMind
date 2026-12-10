@@ -112,20 +112,18 @@ function WebLogin({ navigation }) {
         placeholder="Enter your password"
       />
 
-      <Pressable onPress={() => navigation.navigate('ForgotPassword')} hitSlop={8}>
-        <Text style={styles.webForgotLink}>Forgot Password?</Text>
-      </Pressable>
+      <View style={styles.webLinkRow}>
+        <Pressable onPress={() => navigation.navigate('ForgotPassword', { mode: 'setup' })} hitSlop={8} style={styles.webLinkShrink}>
+          <Text style={styles.webLink}>Set up a password</Text>
+        </Pressable>
+        <Pressable onPress={() => navigation.navigate('ForgotPassword')} hitSlop={8}>
+          <Text style={styles.webLink}>Forgot Password?</Text>
+        </Pressable>
+      </View>
 
       {error ? <AuthMessage>{error}</AuthMessage> : null}
 
       <Button title="Continue" onPress={handleLogin} loading={isSubmitting} />
-
-      <Button
-        title="Signed up with OTP? Set up a password"
-        variant="ghost"
-        onPress={() => navigation.navigate('ForgotPassword', { mode: 'setup' })}
-        style={styles.webGhost}
-      />
     </AuthCard>
   );
 }
@@ -216,15 +214,20 @@ export default function LoginScreen({ navigation }) {
 }
 
 const makeStyles = ({ colors }) => StyleSheet.create({
-  webGhost: {
-    marginTop: spacing.xs,
+  webLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
-  webForgotLink: {
+  webLinkShrink: {
+    flexShrink: 1,
+  },
+  webLink: {
     color: colors.primary,
     fontSize: 13,
     fontWeight: '600',
-    textAlign: 'right',
-    marginBottom: spacing.md,
   },
   content: {
     paddingTop: spacing.xl,

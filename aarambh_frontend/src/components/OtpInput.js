@@ -67,6 +67,7 @@ const makeStyles = ({ colors }) => StyleSheet.create({
   },
   box: {
     flex: 1,
+    minWidth: 0,
     textAlign: 'center',
     fontSize: 20,
     fontWeight: '700',

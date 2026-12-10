@@ -15,6 +15,19 @@ const generate6DigitOtp = () => {
 };
 
 /**
+ * Dev/localhost master OTP. The code "123456" is accepted everywhere an OTP is
+ * verified (signup, login, password reset), so you can test the full flow
+ * without a real email/SMS provider configured and without reading the server
+ * log. Active only when NODE_ENV === 'development' (set in the local .env), so
+ * it is a strict no-op on any deployed server — including one that forgot to
+ * set NODE_ENV at all — where a genuine OTP is always required.
+ * Override the code with the DEV_MASTER_OTP env var if needed.
+ */
+const DEV_MASTER_OTP = process.env.DEV_MASTER_OTP || '123456';
+const isDevMasterOtp = (otpCode) =>
+  process.env.NODE_ENV === 'development' && otpCode === DEV_MASTER_OTP;
+
+/**
  * Send real SMS using Twilio, Fast2SMS, MSG91, or Console Fallback
  */
 const sendRealSms = async (phoneNumber, otpCode) => {
@@ -210,6 +223,8 @@ export const peekSignupOtp = async ({ email, otpCode }) => {
   }
   const normalizedEmail = email.trim().toLowerCase();
 
+  if (isDevMasterOtp(otpCode)) return true;
+
   const otpRecord = await Otp.findOne({
     phoneOrEmail: normalizedEmail,
     otpCode,
@@ -236,6 +251,8 @@ export const assertSignupOtp = async ({ email, otpCode }) => {
     throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Email and OTP code are required');
   }
   const normalizedEmail = email.trim().toLowerCase();
+
+  if (isDevMasterOtp(otpCode)) return;
 
   const otpRecord = await Otp.findOne({
     phoneOrEmail: normalizedEmail,
@@ -266,6 +283,8 @@ export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.
   const normalizedTarget = target.trim().toLowerCase();
   const isEmail = normalizedTarget.includes('@');
 
+  const devBypass = isDevMasterOtp(otpCode);
+
   const otpRecord = await Otp.findOne({
     phoneOrEmail: normalizedTarget,
     otpCode,
@@ -273,16 +292,19 @@ export const verifyOtpService = async ({ target, otpCode, purpose = OTP_PURPOSE.
     isVerified: false,
   });
 
-  if (!otpRecord) {
-    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
+  if (!devBypass) {
+    if (!otpRecord) {
+      throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
+    }
+    if (new Date() > otpRecord.expiresAt) {
+      throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+    }
   }
 
-  if (new Date() > otpRecord.expiresAt) {
-    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+  if (otpRecord) {
+    otpRecord.isVerified = true;
+    await otpRecord.save();
   }
-
-  otpRecord.isVerified = true;
-  await otpRecord.save();
 
   // Mobile captured alongside email-OTP registration (last 10 digits).
   const cleanPhone = phone ? String(phone).replace(/\D/g, '').slice(-10) : '';
@@ -333,6 +355,8 @@ export const resetPasswordService = async ({ target, otpCode, newPassword }) => 
   const normalizedTarget = target.trim().toLowerCase();
   const isEmail = normalizedTarget.includes('@');
 
+  const devBypass = isDevMasterOtp(otpCode);
+
   const otpRecord = await Otp.findOne({
     phoneOrEmail: normalizedTarget,
     otpCode,
@@ -340,12 +364,13 @@ export const resetPasswordService = async ({ target, otpCode, newPassword }) => 
     isVerified: false,
   });
 
-  if (!otpRecord) {
-    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
-  }
-
-  if (new Date() > otpRecord.expiresAt) {
-    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+  if (!devBypass) {
+    if (!otpRecord) {
+      throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Invalid or expired OTP code');
+    }
+    if (new Date() > otpRecord.expiresAt) {
+      throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'OTP code has expired');
+    }
   }
 
   const query = isEmail ? { email: normalizedTarget } : { phone: normalizedTarget };
@@ -354,8 +379,10 @@ export const resetPasswordService = async ({ target, otpCode, newPassword }) => 
     throw new ApiError(HTTP_STATUS.NOT_FOUND, 'No account found for this email or mobile number');
   }
 
-  otpRecord.isVerified = true;
-  await otpRecord.save();
+  if (otpRecord) {
+    otpRecord.isVerified = true;
+    await otpRecord.save();
+  }
 
   user.password = newPassword;
   await user.save();
