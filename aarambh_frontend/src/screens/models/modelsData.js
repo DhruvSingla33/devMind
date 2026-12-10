@@ -1,5 +1,7 @@
 // Content for the new Aarambh landing page, copied from the aarambh2.html design.
-// Live models load their standalone HTML from /public/models/<id>.html.
+// Live models load their standalone HTML from /public/labs/<id>.html. (Kept out
+// of /models/ so it never collides with the SPA route /models/:id — see
+// ModelFrame.web.js for why.)
 
 export const MODELS = [
   {

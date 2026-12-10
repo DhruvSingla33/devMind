@@ -31,17 +31,24 @@ export default function ModelViewerScreen({ route, navigation }) {
   const locked = m?.pro && !plan.isPro;
 
   // --- Database progress sync (only for signed-in users) ---
-  const { user } = useAuth();
+  const { user, isBootstrapping } = useAuth();
   const [seed, setSeed] = useState(null);
-  // When logged out there is nothing to fetch, so we're "ready" immediately and
-  // the lab just uses its own on-device localStorage.
-  const [seedReady, setSeedReady] = useState(!user);
+  // Start "not ready": we hold the frame back until the session has finished
+  // bootstrapping. Otherwise, on a hard refresh the frame mounts first with
+  // user=null (so unlocked=false → the lab paints its Pro-locked view), then
+  // when the restored session arrives this effect re-runs and unmounts/remounts
+  // the iframe — the visible "flash of the Pro page, then a self-refresh".
+  // Mounting once, after we know who the user is, avoids both.
+  const [seedReady, setSeedReady] = useState(false);
   const saveTimer = useRef(null);
   const pending = useRef(null);
 
   // Fetch this user's saved progress for the model, then let the frame load.
   useEffect(() => {
     if (!m || locked) return undefined;
+    // Wait until the cold-start session restore settles so the frame mounts
+    // exactly once, with the correct locked/unlocked state.
+    if (isBootstrapping) return undefined;
     if (!user) {
       setSeed(null);
       setSeedReady(true);
@@ -66,7 +73,7 @@ export default function ModelViewerScreen({ route, navigation }) {
       alive = false;
       clearTimeout(fallback);
     };
-  }, [m?.id, locked, user]);
+  }, [m?.id, locked, user, isBootstrapping]);
 
   const flushSave = useCallback(() => {
     const payload = pending.current;
@@ -105,10 +112,13 @@ export default function ModelViewerScreen({ route, navigation }) {
   useEffect(() => {
     if (!m) return;
     navigation.setOptions?.({ title: `${m.name} · Aarambh` });
+    // Don't judge locked/unlocked until the session restore has settled, or a
+    // Pro user hard-refreshing a Pro model briefly sees the paywall flash.
+    if (isBootstrapping) return;
     if (locked) plan.showWall(m);
     else markSeen(m.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m?.id, locked]);
+  }, [m?.id, locked, isBootstrapping]);
 
   if (!m) {
     return (

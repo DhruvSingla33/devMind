@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-// Web: the model HTML is served same-origin from /public/models, so the parent
+// Web: the model HTML is served same-origin from /public/labs, so the parent
 // can call into the frame directly (theme + the ECG Lab's aarambhLock hook) and
 // shares its localStorage. Progress sync seeds that shared localStorage with the
 // user's saved state BEFORE the frame loads, then listens for the lab posting
@@ -35,7 +35,12 @@ export default function ModelFrame({
     } catch {
       /* localStorage unavailable */
     }
-    setSrc(`/models/${id}.html`);
+    // NOTE: served from /labs/, NOT /models/. The SPA owns the route
+    // /models/:id; if the lab files also lived at /models/<id>.html, a host
+    // with clean/pretty URLs rewrites /models/<id> -> /models/<id>.html on a
+    // hard refresh and serves the bare standalone lab (dark theme, no back
+    // button, Pro locked) instead of this React screen.
+    setSrc(`/labs/${id}.html`);
   }, [id, seed]);
 
   // Listen for the lab posting its progress out.

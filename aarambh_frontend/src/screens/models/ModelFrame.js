@@ -61,7 +61,7 @@ export default function ModelFrame({
     <WebView
       key={webKey}
       ref={ref}
-      source={{ uri: `${BASE_URL}/models/${id}.html` }}
+      source={{ uri: `${BASE_URL}/labs/${id}.html` }}
       style={{ flex: 1 }}
       originWhitelist={['*']}
       javaScriptEnabled
