@@ -1,0 +1,8 @@
+# Cloudflare Pages / Netlify SPA fallback.
+# Real files (e.g. /labs/*.html, /_expo/*, /assets/*, favicon) are served
+# directly and take precedence over this rule; every other path is handed to
+# the React app so deep links like /models/:id work on a hard refresh instead
+# of 404-ing. This is why the lab HTML lives under /labs/ and NOT /models/:
+# keeping them out of the SPA's /models/:id namespace prevents a hard refresh
+# from serving the bare standalone lab file instead of the app.
+/*    /index.html    200
