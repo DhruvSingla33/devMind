@@ -1,0 +1,17 @@
+# HTML / app routes must always revalidate so a deploy shows up immediately and
+# Cloudflare never pins a stale copy of a model page. (A previous build left
+# /models/:id cached with s-maxage=604800 — 7 days — which survived cache
+# purges; this forces short-lived caching for those routes going forward.)
+/models/*
+  Cache-Control: public, max-age=0, must-revalidate
+/labs/*
+  Cache-Control: public, max-age=0, must-revalidate
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Fingerprinted bundles and assets are safe to cache forever (their URLs change
+# on every build), so keep them fast.
+/_expo/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
