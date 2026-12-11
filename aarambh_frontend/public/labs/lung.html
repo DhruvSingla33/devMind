@@ -1452,7 +1452,7 @@ const PLAY='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 2.5v11l9
 /* ================= PRO LOCK ================= */
 function fnv(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
 function checkKey(k){const m=/^LUNG-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec((k||"").trim().toUpperCase());if(!m)return false;return(fnv(m[1]+m[2]+CONFIG.salt)%1679616).toString(36).toUpperCase().padStart(4,"0")===m[3]}
-const MODE="free";let PRO=MODE==="pro",UPG=null;window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;try{renderLocks()}catch(e){}};if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
+const MODE="free";let PRO=true/*TEMP-FREE: Lung Sounds Lab unlocked for all; revert to MODE==="pro"*/,UPG=null;window.aarambhLock=function(pro,upg){PRO=true/*TEMP-FREE: ignore parent lock; revert to !!pro*/;UPG=upg||null;try{renderLocks()}catch(e){}};if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
 const FREE={d:["normal","pneu","asthma","copd","eff","ptx"],tool:["listen","perc"],alv:["normal","pneu","asthma","emph","eff","ptx"],cases:8,fc:[0,1,2,3,4,5,6,8,9,18,19,20,28,29,38]};
 let mystery=null;
 function locked(kind,id){if(PRO)return false;if(kind==="ctrl"||kind==="test"||kind==="blind")return false;if(mystery&&mystery.i!==undefined&&mystery.i<FREE.cases&&(kind==="tool"||kind==="ctrl"))return false;

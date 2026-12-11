@@ -4,6 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ACCESS_TOKEN_KEY = 'aarambh_access_token';
 const REFRESH_TOKEN_KEY = 'aarambh_refresh_token';
+// Last-known signed-in profile (incl. plan). Cached so a hard refresh knows the
+// user is Pro instantly, without waiting on /me — and so a transient /me failure
+// never downgrades a Pro user to "free" (which would lock every Pro model).
+const USER_KEY = 'aarambh_user';
 
 // expo-secure-store wraps Keychain/Keystore, which don't exist on web — its
 // web shim doesn't implement these methods at all (throws instead of
@@ -27,7 +31,33 @@ export async function getRefreshToken() {
   return getItem(REFRESH_TOKEN_KEY);
 }
 
+// Persist / read / drop the cached profile. The plan flag is only a client-side
+// UI gate (the labs are static HTML; payments are verified server-side), so
+// caching it locally doesn't weaken anything.
+export async function saveUser(user) {
+  try {
+    await setItem(USER_KEY, JSON.stringify(user));
+  } catch {
+    /* quota / serialize */
+  }
+}
+
+export async function getCachedUser() {
+  try {
+    const v = await getItem(USER_KEY);
+    return v ? JSON.parse(v) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearUser() {
+  await deleteItem(USER_KEY);
+}
+
 export async function clearTokens() {
   await deleteItem(ACCESS_TOKEN_KEY);
   await deleteItem(REFRESH_TOKEN_KEY);
+  // Tokens and the cached profile die together.
+  await deleteItem(USER_KEY);
 }

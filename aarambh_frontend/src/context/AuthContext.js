@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Crypto from 'expo-crypto';
 import { GOOGLE_CLIENT_ID } from '../api/config';
 import * as authApi from '../api/auth.api';
-import { saveTokens, clearTokens, getAccessToken } from '../utils/tokenStorage';
+import { saveTokens, clearTokens, getAccessToken, saveUser, getCachedUser, clearUser } from '../utils/tokenStorage';
 import { setSessionExpiredHandler } from '../api/client';
 import { trackVisit } from '../utils/visitor';
 
@@ -46,24 +46,41 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const token = await getAccessToken();
-        if (token) {
+        if (!token) return;
+        // Hydrate instantly from the last-known profile so a hard refresh knows
+        // the user is Pro right away — no blank/locked flash while /me is in
+        // flight, and no downgrade to "free" if /me fails transiently.
+        const cached = await getCachedUser();
+        if (cached) setUser(cached);
+        try {
           const me = await authApi.getMe();
           setUser(me);
-        }
-      } catch (error) {
-        // Only drop the session on a real auth failure — by this point the API
-        // client has already tried (and failed) to refresh the access token, so
-        // a 401 here means the session is genuinely dead. For transient/network
-        // errors we keep the tokens so the next reload can retry, instead of
-        // forcing the user to log in again.
-        if (error?.response?.status === 401) {
-          await clearTokens();
+          await saveUser(me);
+        } catch (error) {
+          // Only drop the session on a real auth failure — by this point the
+          // API client has already tried (and failed) to refresh the access
+          // token, so a 401 here means the session is genuinely dead. For
+          // transient/network errors we keep the tokens AND the cached profile
+          // so the Pro user stays unlocked and the next reload can retry.
+          if (error?.response?.status === 401) {
+            await clearTokens();
+            setUser(null);
+          }
         }
       } finally {
         setIsBootstrapping(false);
       }
     })();
   }, []);
+
+  // Mirror the signed-in profile into storage so the next cold start can hydrate
+  // from it. Skipped during bootstrap so the initial null (before hydration)
+  // never wipes a good cache.
+  useEffect(() => {
+    if (isBootstrapping) return;
+    if (user) saveUser(user);
+    else clearUser();
+  }, [user, isBootstrapping]);
 
   // Log the user out automatically if the refresh token is ever rejected.
   useEffect(() => {
