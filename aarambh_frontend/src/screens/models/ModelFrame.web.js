@@ -17,6 +17,12 @@ export default function ModelFrame({
 }) {
   const ref = useRef(null);
   const [src, setSrc] = useState(null);
+  // Masks the iframe until it has loaded AND the parent has synced theme + lock
+  // state into it. Without this, the raw lab HTML paints first in the system
+  // colour scheme (light-dark()) with the "Unlock Pro" button showing, then
+  // flips to the app's theme + unlocked state once onLoad fires — a visible
+  // white→dark flash. The overlay hides that first frame.
+  const [loaded, setLoaded] = useState(false);
 
   // Seed the shared localStorage with saved progress, then point the iframe at
   // the lab. Delaying src until after seeding guarantees the lab reads the
@@ -40,6 +46,7 @@ export default function ModelFrame({
     // with clean/pretty URLs rewrites /models/<id> -> /models/<id>.html on a
     // hard refresh and serves the bare standalone lab (dark theme, no back
     // button, Pro locked) instead of this React screen.
+    setLoaded(false);
     setSrc(`/labs/${id}.html`);
   }, [id, seed]);
 
@@ -82,14 +89,41 @@ export default function ModelFrame({
 
   useEffect(sync, [sync]);
 
+  // Apply theme + lock FIRST, then reveal — so the frame appears already in the
+  // right theme and unlocked state, with no flash.
+  const handleLoad = useCallback(() => {
+    sync();
+    setLoaded(true);
+  }, [sync]);
+
   return (
-    <iframe
-      ref={ref}
-      src={src || undefined}
-      title={title}
-      onLoad={sync}
-      allow="autoplay; fullscreen"
-      style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
-    />
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <iframe
+        ref={ref}
+        src={src || undefined}
+        title={title}
+        onLoad={handleLoad}
+        allow="autoplay; fullscreen"
+        style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
+      />
+      {!loaded ? (
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: isDark ? '#0c1517' : '#ffffff',
+            color: isDark ? '#9bb3af' : '#4d625f',
+            font: '600 15px "Source Sans 3", system-ui, sans-serif',
+            transition: 'opacity .2s ease',
+          }}
+        >
+          Loading…
+        </div>
+      ) : null}
+    </div>
   );
 }
