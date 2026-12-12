@@ -11,6 +11,7 @@ export default function ModelFrame({
   id,
   isDark,
   unlocked,
+  paidUnlocked = false,
   onLockedFeature,
   onProgress,
   seed,
@@ -33,7 +34,7 @@ export default function ModelFrame({
     window.dispatchEvent(new Event('resize'));
     if (window.aarambhLock) window.aarambhLock(${unlocked ? 'true' : 'false'}, function(name, info){
       window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'locked', name: name, info: info || null }));
-    });
+    }, ${paidUnlocked ? 'true' : 'false'});
   }catch(e){}})(); true;`;
 
   React.useEffect(() => {

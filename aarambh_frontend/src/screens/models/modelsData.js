@@ -33,7 +33,7 @@ export const MODELS = [
     tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'],
   },
   {
-    id: 'inguinal', pro: true, name: 'Inguinal Canal 3D', subj: 'Anatomy · Surgery', thumb: 'inguinal', live: true,
+    id: 'inguinal', pro: true, paid: true, name: 'Inguinal Canal 3D', subj: 'Anatomy · Surgery', thumb: 'inguinal', live: true,
     desc: 'Rotate, peel the layers and watch indirect, direct and femoral hernias form, including the laparoscopic view.',
     feat: ['3D', 'Hernias', 'Dissection'],
     keys: 'inguinal canal hernia indirect direct femoral hesselbach triangle deep ring superficial ring spermatic cord anatomy surgery 3d laparoscopic tep tapp conjoint tendon external oblique cremaster',

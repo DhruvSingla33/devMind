@@ -2,12 +2,12 @@ import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useBreakpoint } from '../../theme/responsive';
-import { createProOrder, verifyPayment } from '../../api/payments.api';
+import { createProOrder, startProTrial, verifyPayment } from '../../api/payments.api';
 import { extractErrorMessage } from '../../api/client';
 import RazorpayCheckout from '../../components/RazorpayCheckout';
 import { FONTS, usePalette } from './aarambhPalette';
 import { PRICE } from './modelsData';
-import { allowTrial, isProUser, usePlanState } from './planStore';
+import { isProUser, setPendingTrial, setPendingUpgrade, trialInfo, usePlanState } from './planStore';
 import { Btn, LockIcon, Segmented, Sheet, useToast } from './ui';
 
 const BILLING_OPTIONS = [
@@ -26,6 +26,10 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
   const { user, isAuthenticated, refreshUser } = useAuth();
   const planState = usePlanState();
   const isPro = isProUser(user);
+  // True while the user's Pro access comes from the free signup trial (not a
+  // payment). Used to keep some premium content locked for trial users even
+  // though they are otherwise Pro — see the liver lab's paid-only patients.
+  const isTrial = isPro && !!user?.isTrialPlan;
   const [toast, toastEl] = useToast();
   const [billing, setBilling] = useState('year');
 
@@ -34,14 +38,41 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
   const [pay, setPay] = useState({ open: false });
   const [order, setOrder] = useState(null); // Razorpay order while Checkout is open
   const [paying, setPaying] = useState(false);
+  const [startingTrial, setStartingTrial] = useState(false);
   const [wall, setWall] = useState({ open: false, mode: 'model', name: '', model: null });
 
-  const openAuth = (why, then) => {
+  // Eligible for the one-time free trial: signed in, not already Pro, and has
+  // never started a trial before (trialStartedAt is set for life once claimed).
+  const canStartTrial = isAuthenticated && !isPro && !user?.trialStartedAt;
+
+  // Claim the one-time 1-day Pro trial, then refresh the user so Pro unlocks
+  // and the trial banner flips to "active" everywhere.
+  const startTrial = async () => {
+    if (!isAuthenticated) {
+      openAuth('Create a free account first to start your free trial.', null);
+      return;
+    }
+    if (!canStartTrial || startingTrial) return;
+    setStartingTrial(true);
+    try {
+      await startProTrial();
+      await refreshUser();
+      toast('Your 1-day Pro trial has started 🎉');
+    } catch (e) {
+      toast(extractErrorMessage(e) || 'Could not start your free trial');
+    } finally {
+      setStartingTrial(false);
+    }
+  };
+
+  const openAuth = (why, then, intent) => {
     // Prefer navigating to the full auth screens when the host wired it up.
     // The deferred action (`then`) can't survive a screen change, so the user
-    // simply repeats it after logging in (e.g. tap "Get Pro" again).
+    // simply repeats it after logging in (e.g. tap "Get Pro" again). `intent`
+    // ('trial' | 'pro') lets the host tailor the Signup screen — e.g. show a
+    // "signup to start your free trial" highlight on the trial path.
     if (onNeedAuth) {
-      onNeedAuth(then ? 'signup' : 'login');
+      onNeedAuth(then ? 'signup' : 'login', intent);
       return;
     }
     afterLogin.current = then || null;
@@ -49,10 +80,19 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
   };
   const openPay = () => {
     if (!isAuthenticated) {
-      openAuth('Create a free account first, then choose your Pro plan.', () => setPay({ open: true }));
+      // Send the user to the real Signup screen (via onNeedAuth) and remember
+      // they were mid-upgrade. Signing up swaps the whole nav stack, which
+      // drops any in-memory continuation, so the freshly-mounted landing screen
+      // reads the pendingUpgrade flag on focus and opens payment — one flow:
+      // sign up → pay. (A host without onNeedAuth falls back to the in-sheet
+      // auth, where the `then` callback opens payment directly instead.)
+      setPendingUpgrade();
+      openAuth('Create your free account, then finish your Pro upgrade.', () => setPay({ open: true }), 'pro');
       return;
     }
-    if (isPro) {
+    // A user on the free trial is flagged Pro but may still upgrade to a paid
+    // plan; only a genuinely paid Pro is told they're already subscribed.
+    if (isPro && !trialInfo(user).isTrial) {
       toast('You’re already on Pro');
       return;
     }
@@ -116,18 +156,24 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
   };
   const wallPro = () => {
     setWall((w) => ({ ...w, open: false }));
-    if (wall.mode === 'feature') openPay();
-    else onSeePlans?.();
+    // Both walls (a Pro model and a Pro condition inside a lab) now behave the
+    // same: head straight for payment. openPay() handles a logged-out visitor
+    // by signing them up inline first, then opening the payment sheet.
+    openPay();
   };
   const wallTry = () => {
     setWall((w) => ({ ...w, open: false }));
-    if (wall.mode === 'feature') {
-      allowTrial('ecg-all');
-      toast('All ECG conditions unlocked for now');
-    } else if (wall.model) {
-      allowTrial(wall.model.id);
-      onTrialModel?.(wall.model);
+    // "Start free trial": sign the user up (via the real Signup screen), then
+    // auto-start the 1-day trial once they're back — and deliberately NOT the
+    // payment sheet. We set pendingTrial, never pendingUpgrade, so no payment
+    // opens after signup. A visitor who is already signed in and eligible just
+    // starts the trial right away.
+    if (!isAuthenticated) {
+      setPendingTrial();
+      openAuth('Create your free account to start your free trial.', () => startTrial(), 'trial');
+      return;
     }
+    startTrial();
   };
 
   const elements = (
@@ -162,12 +208,21 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
           onFailure={onProFailure}
         />
       ) : null}
-      <WallSheet visible={wall.open} mode={wall.mode} name={wall.name} info={wall.info} onClose={closeWall} onPro={wallPro} onTry={wallTry} />
+      <WallSheet
+        visible={wall.open}
+        mode={wall.mode}
+        name={wall.name}
+        info={wall.info}
+        showTrial={!isAuthenticated || canStartTrial}
+        onClose={closeWall}
+        onPro={wallPro}
+        onTry={wallTry}
+      />
       {toastEl}
     </>
   );
 
-  return { isPro, planState, billing, setBilling, openAuth, openPay, showWall, showFeatureWall, toast, elements };
+  return { isPro, isTrial, canStartTrial, startTrial, startingTrial, planState, billing, setBilling, openAuth, openPay, showWall, showFeatureWall, toast, elements };
 }
 
 function useWide() {
@@ -378,7 +433,7 @@ function PaySheet({ visible, billing, setBilling, paying, onClose, onPay }) {
   const wide = useWide();
   const P = PRICE[billing];
   return (
-    <Sheet visible={visible} onClose={onClose} wide={wide}>
+    <Sheet visible={visible} onClose={onClose} wide={wide} fullScreen>
       <View>
         <H2>Upgrade to Pro</H2>
         <Sub>Unlock every model and every new release.</Sub>
@@ -411,7 +466,7 @@ function PaySheet({ visible, billing, setBilling, paying, onClose, onPay }) {
   );
 }
 
-function WallSheet({ visible, mode, name, info, onClose, onPro, onTry }) {
+function WallSheet({ visible, mode, name, info, showTrial, onClose, onPro, onTry }) {
   const wide = useWide();
   const feature = mode === 'feature';
   return (
@@ -427,7 +482,10 @@ function WallSheet({ visible, mode, name, info, onClose, onPro, onTry }) {
           ? 'Free in ECG Lab: normal and sinus rhythms, STEMI, NSTEMI and pericarditis. Pro unlocks arrhythmias, heart blocks, bundle branch blocks, WPW, electrolytes and more.'
           : 'Go Pro to unlock it, along with every model we release next.'}
       </Sub>
-      <Btn title={feature ? 'Upgrade to Pro' : 'See Pro plans'} full onPress={onPro} />
+      <Btn title="Upgrade to Pro" full onPress={onPro} />
+      {showTrial ? (
+        <Btn title="Start free trial" variant="ghost" full style={{ marginTop: 10 }} onPress={onTry} />
+      ) : null}
     </Sheet>
   );
 }

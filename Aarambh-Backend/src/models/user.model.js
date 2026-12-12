@@ -104,6 +104,21 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Complimentary signup trial. `trialStartedAt` records when the 1-day Pro
+    // trial was granted (null = user never got one). `isTrialPlan` is true while
+    // the current Pro access comes from that trial rather than a payment; a
+    // verified payment flips it to false (see grantPro). Clients use these to
+    // show a "trial active / trial ended" banner and to tell trial Pro from paid
+    // Pro. The trial itself is just plan='pro' + planExpiresAt, so expiry is
+    // handled by the toJSON downgrade below like any other plan.
+    trialStartedAt: {
+      type: Date,
+      default: null,
+    },
+    isTrialPlan: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

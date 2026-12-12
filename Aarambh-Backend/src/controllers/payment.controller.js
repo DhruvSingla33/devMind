@@ -6,7 +6,7 @@ import { Batch } from '../models/batch.model.js';
 import { Payment } from '../models/payment.model.js';
 import { User } from '../models/user.model.js';
 import { enrollUser } from '../models/enrollment.model.js';
-import { PRO_PLANS } from '../constants/plans.js';
+import { PRO_PLANS, TRIAL_DAYS, trialExpiry } from '../constants/plans.js';
 import { envConfig } from '../config/env.config.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -44,7 +44,9 @@ const grantPro = async (payment) => {
   if (!user) return;
   const base = user.planExpiresAt && user.planExpiresAt > now ? new Date(user.planExpiresAt) : now;
   base.setMonth(base.getMonth() + months);
-  await User.updateOne({ _id: payment.user }, { plan: 'pro', planExpiresAt: base });
+  // isTrialPlan:false — any remaining trial time is kept (via `base`), but this
+  // is now a paid Pro, so clients stop showing the trial banner.
+  await User.updateOne({ _id: payment.user }, { plan: 'pro', planExpiresAt: base, isTrialPlan: false });
 };
 
 /**
@@ -132,7 +134,15 @@ export const createProOrder = asyncHandler(async (req, res) => {
   const planConfig = PRO_PLANS[plan];
   if (!planConfig) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Choose a monthly or yearly plan');
 
-  if (req.user.plan === 'pro' && req.user.planExpiresAt && req.user.planExpiresAt > new Date()) {
+  // Block only a *paid* active Pro. A user on the free signup trial is still
+  // flagged plan:'pro', but they must be able to upgrade to a real plan — so
+  // trial users (isTrialPlan) are allowed through to pay.
+  if (
+    req.user.plan === 'pro' &&
+    !req.user.isTrialPlan &&
+    req.user.planExpiresAt &&
+    req.user.planExpiresAt > new Date()
+  ) {
     throw new ApiError(HTTP_STATUS.CONFLICT, 'You are already on Aarambh Pro');
   }
 
@@ -165,6 +175,48 @@ export const createProOrder = asyncHandler(async (req, res) => {
       prefill: { name: req.user.name, email: req.user.email, contact: req.user.phone },
     },
     'Order created'
+  );
+});
+
+// POST /payments/pro/trial
+// Starts the one-time complimentary Aarambh Pro trial for the signed-in user.
+// Eligibility (enforced atomically in the update filter so it can't be claimed
+// twice by racing requests): the user has never started a trial before
+// (trialStartedAt is null) and is not currently on an active Pro plan. The
+// trial reuses the normal Pro mechanism, so all gating and the toJSON expiry
+// downgrade apply. New email/password signups already receive this trial at
+// registration; this endpoint is for earlier accounts and other signup methods.
+export const startProTrial = asyncHandler(async (req, res) => {
+  const now = new Date();
+
+  const updated = await User.findOneAndUpdate(
+    {
+      _id: req.user._id,
+      trialStartedAt: null,
+      // Not currently an active Pro (free, or an already-expired Pro).
+      $or: [{ plan: { $ne: 'pro' } }, { planExpiresAt: { $lte: now } }],
+    },
+    {
+      plan: 'pro',
+      planExpiresAt: trialExpiry(now),
+      trialStartedAt: now,
+      isTrialPlan: true,
+    },
+    { new: true }
+  );
+
+  if (!updated) {
+    throw new ApiError(
+      HTTP_STATUS.CONFLICT,
+      'Free trial is not available on this account'
+    );
+  }
+
+  sendSuccess(
+    res,
+    HTTP_STATUS.OK,
+    { user: updated.toJSON() },
+    `Your ${TRIAL_DAYS}-day Aarambh Pro trial has started`
   );
 });
 

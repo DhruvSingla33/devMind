@@ -155,6 +155,7 @@ export const getOverview = async () => {
     User.aggregate([{ $group: { _id: '$authProvider', count: { $sum: 1 } } }]),
     User.countDocuments({
       plan: 'pro',
+      isTrialPlan: { $ne: true },
       $or: [{ planExpiresAt: null }, { planExpiresAt: { $gt: now } }],
     }),
     Payment.aggregate([

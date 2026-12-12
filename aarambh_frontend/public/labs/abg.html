@@ -888,12 +888,15 @@ function renderStats(){const acc=STATS.steps?Math.round(STATS.right/STATS.steps*
 const DEFAULT_PRO=false;
 /* Set this to your payment or sign-up page (Razorpay link, website, WhatsApp) */
 const PRO_LINK='';
-let PRO=DEFAULT_PRO,UPG=null;
+let PRO=DEFAULT_PRO,PAID=false,UPG=null;
 const FREE_GASES=['normal','dka','diarrhoea','vomiting','opioid'],FREE_CASES=4,FREE_CARDS=5,LOCK_DRILLS=['ag','cag'];
-const locked={gas:id=>!PRO&&!FREE_GASES.includes(id),cas:i=>!PRO&&i>=FREE_CASES,drill:t=>!PRO&&LOCK_DRILLS.includes(t),own:()=>!PRO};
+// Paid-only gases: the Mixed disorders group isn't part of the free 1-day trial;
+// it needs a paid Pro plan (PAID=true). Edit this list to change which are paid-only.
+const PAID_GASES=['salicylate','arrest','dkavomit'];
+const locked={gas:id=>PAID_GASES.includes(id)?!PAID:(!PRO&&!FREE_GASES.includes(id)),cas:i=>!PRO&&i>=FREE_CASES,drill:t=>!PRO&&LOCK_DRILLS.includes(t),own:()=>!PRO};
 function proWall(name,kind){if(UPG){UPG(name,kind);return;}
   $('#pwTitle').textContent=name+(kind==='case'?' is a Pro case':kind==='gas'?' is a Pro gas':' is a Pro feature');$('#pWall').hidden=false;}
-window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;refreshLocks();};
+window.aarambhLock=function(pro,upg,paid){PRO=!!pro;PAID=!!paid;UPG=upg||null;refreshLocks();}; // pro = trial or paid; paid = paid plan only (opens paid-only gases)
 const TILE_FREE={solve:'5 free gases',drills:'4 of 6 drills free',ward:'4 of 20 patients free',flash:'1 of 4 tables free',cases:'4 of 20 cases free'};
 function renderTiles(){$('#tiles').innerHTML=TILES.map(([id,t,d,m,col,big])=>`<button class="tile${big?' big':''}" data-go="${id}"><span class="ic" style="background:${col}">${svgI(ICONS[id])}</span><span><b>${t}</b><span class="d">${d}</span><em>${PRO?m:TILE_FREE[id]}</em></span></button>`).join('');
   $('#proHdr').hidden=PRO||!!UPG;}
