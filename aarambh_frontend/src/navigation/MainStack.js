@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AdminStack from './AdminStack';
 import ModelsHomeScreen from '../screens/models/ModelsHomeScreen';
 import ModelViewerScreen from '../screens/models/ModelViewerScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen';
 import { useTheme } from '../theme/ThemeContext';
 
 const Stack = createNativeStackNavigator();
@@ -24,6 +25,9 @@ export default function MainStack() {
     >
       <Stack.Screen name="Models" component={ModelsHomeScreen} options={{ title: 'Aarambh' }} />
       <Stack.Screen name="ModelViewer" component={ModelViewerScreen} />
+      {/* Dedicated account screen, opened from the nav avatar. Header is shown
+          here (the rest of the stack hides it) to give a native back button. */}
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: true, title: 'Profile' }} />
       <Stack.Screen name="Admin" component={AdminStack} />
     </Stack.Navigator>
   );

@@ -23,7 +23,69 @@ export function usePlanState() {
 
 export const isProUser = (user) => user?.plan === 'pro';
 
+// Signup trial status, derived from the server-owned user fields
+// (isTrialPlan + planExpiresAt; plan is downgraded to 'free' by the backend's
+// toJSON once the trial lapses). Returns:
+//   isTrial  - this account was given the 1-day signup trial
+//   active   - trial Pro is currently unlocked (show "trial active" banner)
+//   expired  - trial was given but has run out (show "upgrade" nudge)
+//   msRemaining - time left while active (0 once expired)
+// A verified payment clears isTrialPlan on the backend, so paid users return
+// { isTrial: false, ... } and see no trial banner.
+export function trialInfo(user) {
+  if (!user?.isTrialPlan) {
+    return { isTrial: false, active: false, expired: false, msRemaining: 0 };
+  }
+  const expiresAt = user.planExpiresAt ? new Date(user.planExpiresAt).getTime() : 0;
+  const msRemaining = expiresAt - Date.now();
+  const active = user.plan === 'pro' && msRemaining > 0;
+  return {
+    isTrial: true,
+    active,
+    expired: !active,
+    msRemaining: active ? msRemaining : 0,
+  };
+}
+
+// "6h 12m" / "48m" / "<1m" — compact countdown for the trial banner.
+export function formatRemaining(ms) {
+  const mins = Math.max(0, Math.floor(ms / 60000));
+  if (mins < 1) return '<1m';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
 // Launch trial: unlocks a Pro model (or 'ecg-all') until the app reloads.
 export function allowTrial(key) {
   emit({ allowed: { ...state.allowed, [key]: true } });
+}
+
+// One-shot "resume payment after signup" flag. Set when a logged-out visitor
+// taps "Upgrade to Pro" — we send them to the real Signup screen, and signing
+// up swaps the whole nav stack (dropping any in-memory continuation). The
+// freshly-mounted landing screen reads this once on focus and opens the
+// payment sheet, so the flow stays: sign up → pay.
+let pendingUpgrade = false;
+export function setPendingUpgrade() {
+  pendingUpgrade = true;
+}
+export function consumePendingUpgrade() {
+  if (!pendingUpgrade) return false;
+  pendingUpgrade = false;
+  return true;
+}
+
+// Sibling of pendingUpgrade, set when a logged-out visitor taps "Start free
+// trial": after they sign up, the landing screen auto-starts the 1-day trial
+// instead of opening payment. The two are mutually exclusive — only one is
+// ever set, by whichever button the visitor tapped.
+let pendingTrial = false;
+export function setPendingTrial() {
+  pendingTrial = true;
+}
+export function consumePendingTrial() {
+  if (!pendingTrial) return false;
+  pendingTrial = false;
+  return true;
 }

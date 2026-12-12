@@ -10,6 +10,7 @@ export default function ModelFrame({
   title,
   isDark,
   unlocked,
+  paidUnlocked = false,
   onLockedFeature,
   onProgress,
   seed,
@@ -81,11 +82,13 @@ export default function ModelFrame({
         d.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         w.dispatchEvent(new Event('resize'));
       }
-      if (w?.aarambhLock) w.aarambhLock(unlocked, (name, info) => onLockedFeature?.(name, info));
+      // 3rd arg (paidUnlocked) gates content that trial users shouldn't get;
+      // labs without paid-only content simply ignore it.
+      if (w?.aarambhLock) w.aarambhLock(unlocked, (name, info) => onLockedFeature?.(name, info), paidUnlocked);
     } catch {
       // frame not ready yet
     }
-  }, [isDark, unlocked, onLockedFeature]);
+  }, [isDark, unlocked, paidUnlocked, onLockedFeature]);
 
   useEffect(sync, [sync]);
 

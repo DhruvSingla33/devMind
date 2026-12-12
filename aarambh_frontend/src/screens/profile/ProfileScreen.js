@@ -134,28 +134,9 @@ export default function ProfileScreen({ navigation }) {
         ))}
       </Card>
 
-      <Text style={[typography.caption, styles.sectionLabel]}>EXPLORE</Text>
-      <Card style={styles.card} noPadding>
-        {MORE_LINKS.map((link, index) => (
-          <Pressable
-            key={link.key}
-            onPress={() => navigation.navigate(link.tab, { screen: link.screen })}
-            style={({ pressed }) => [
-              styles.row,
-              index < MORE_LINKS.length - 1 && styles.rowDivider,
-              pressed && { opacity: 0.7 },
-            ]}
-          >
-            <View style={styles.rowLabel}>
-              <View style={[styles.rowIconBadge, { backgroundColor: link.tint }]}>
-                <Text style={styles.rowIcon}>{link.icon}</Text>
-              </View>
-              <Text style={typography.body}>{link.label}</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
-        ))}
-      </Card>
+      {/* EXPLORE section hidden for now — these links point to the old app's
+          tab routes (TextbooksTab/TestsTab/MoreTab) which aren't registered in
+          the current MainStack. Re-enable once those screens are wired up. */}
 
       <Text style={[typography.caption, styles.sectionLabel]}>APPEARANCE</Text>
       <View style={styles.themeRow}>
@@ -187,12 +168,8 @@ export default function ProfileScreen({ navigation }) {
         </>
       ) : null}
 
-      <Button
-        title="Reset password"
-        variant="outline"
-        onPress={() => navigation.navigate('ResetPassword')}
-        style={styles.resetPassword}
-      />
+      {/* Reset password hidden for now — the ResetPassword screen isn't
+          registered in the current MainStack. Re-enable once it's wired up. */}
       <Button title="Log out" variant="outline" onPress={logout} style={styles.logout} />
       </ScrollView>
     </ScreenContainer>

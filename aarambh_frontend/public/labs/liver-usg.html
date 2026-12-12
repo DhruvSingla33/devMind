@@ -505,18 +505,22 @@ function showConsole(){const c=document.querySelector(".console").getBoundingCli
 function groups(){const gs={};DIS.forEach(d=>(gs[d.g]=gs[d.g]||[]).push(d));return gs;}
 /* ---------- free vs Pro ---------- */
 const FREE_DIS=new Set(["normal","stones","chole"]);
+// Paid-only patients: premium cases NOT included in the free 1-day trial. They
+// stay locked until the account is on a PAID Pro plan (PAID=true). Edit this
+// set to choose which patients are paid-only.
+const PAID_DIS=new Set(["hcc","mets"]);
 const PRO_URL="https://aarambhstudy.in/"; // Aarambh site, where Pro is bought
 const PRO_CODE_HASHES=["a384f7fe2dd011bcf00eef99a95fd10fb4223cf18f0e744a4347ed44edaecc92"];
-let PRO=false;
-const locked=id=>!PRO&&!FREE_DIS.has(id);
+let PRO=false,PAID=false;
+// Paid-only cases require PAID; everything else just needs PRO (trial or paid).
+const locked=id=>PAID_DIS.has(id)?!PAID:(!PRO&&!FREE_DIS.has(id));
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-let UPG=null;window.aarambhLock=function(pro,upg){if(pro)PRO=true;UPG=upg||null;try{panel();}catch(e){}}; // Aarambh app: Pro plan unlocks all patients
-function openPaywall(msg){if(UPG){UPG("This patient",{title:"is a Pro case",sub:"Free in Liver USG: normal liver, gallstones and acute cholecystitis. Pro unlocks fatty liver, cirrhosis, ascites, jaundice, liver lesions and the mystery patient quiz."});return;}let el=document.getElementById("pwbg");if(!el){el=document.createElement("div");el.id="pwbg";document.body.appendChild(el);}
+let UPG=null;window.aarambhLock=function(pro,upg,paid){if(pro)PRO=true;if(paid)PAID=true;UPG=upg||null;try{panel();}catch(e){}}; // pro = trial or paid; paid = paid plan only (opens paid-only patients)
+function openPaywall(id){if(UPG){if(PAID_DIS.has(id)&&!PAID){UPG("This patient",{title:"needs a paid Pro plan",sub:"Advanced cases like HCC and liver metastases aren’t part of the free trial. Upgrade to a paid Aarambh Pro plan to open them."});}else{UPG("This patient",{title:"is a Pro case",sub:"Free in Liver USG: normal liver, gallstones and acute cholecystitis. Pro unlocks fatty liver, cirrhosis, ascites, jaundice, liver lesions and the mystery patient quiz."});}return;}let el=document.getElementById("pwbg");if(!el){el=document.createElement("div");el.id="pwbg";document.body.appendChild(el);}
  el.innerHTML=`<div class="pw-bg" data-pw="bg"><div class="pw" role="dialog" aria-modal="true" aria-label="Unlock Pro"><h2>⭐ Unlock all liver patients</h2>
   <p>Free includes the normal liver, gallstones and acute cholecystitis. Pro opens every other patient and the mystery patient quiz.</p>
   <ul><li>Fatty liver, cirrhosis, ascites, obstructive jaundice</li><li>Cyst, haemangioma, abscess, hydatid cyst, HCC, metastases</li><li>Mystery patient quiz with scoring</li></ul>
   ${PRO_URL?`<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:.6rem 0" href="${PRO_URL}" target="_top">Upgrade to Pro on Aarambh</a>`:`<p class="pw-note">Payments aren’t set up yet. If you have a Pro code, enter it below.</p>`}
-  ${msg?`<p class="pw-msg">${msg}</p>`:""}
   <div class="row" style="justify-content:flex-end"><button class="ghost" data-pw="close">Maybe later</button></div></div></div>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;const a=b.dataset.pw;
  if(a==="bg"&&e.target!==b)return;
@@ -533,8 +537,8 @@ function panel(){
    ${q.pick!=null?`<div class="result ${q.pick===q.ans?"ok":"no"}">${q.pick===q.ans?"Correct.":"Not quite: it’s "+DMAP[q.ans].n+"."}</div><ul class="feat">${DMAP[q.ans].f.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
    <div class="row"><button class="primary" data-act="nextq">${q.pick!=null?"Next patient":"Skip"}</button><button class="ghost" data-act="learn">Back to learning</button></div><p class="small">Score ${S.score||0} of ${S.answered||0}</p></div>`;}
  else top=`<div class="card"><h2>New here?</h2><p class="small">The tour walks you through every structure in 10 short steps.</p><div class="row"><button class="primary" data-act="tour">Start the guided tour</button><button class="ghost" data-act="quiz">${PRO?"":"🔒 "}Mystery patient quiz</button></div></div>
-  ${PRO?`<div class="pro-on">⭐ Pro unlocked: all 13 patients and the quiz</div>`:`<button class="pro-banner" data-act="pro"><b>⭐ Unlock Pro</b><span>Normal liver and gallbladder are free. Pro opens 10 more patients and the quiz.</span></button>`}
-  <div class="card"><h2>Choose a patient</h2>${Object.entries(groups()).map(([g,list])=>`<div class="dgroup"><h3>${g}</h3><div class="dlist">${list.map(x=>`<button class="dz ${locked(x.id)?"locked":""}" data-d="${x.id}" aria-pressed="${S.dis===x.id}">${locked(x.id)?"🔒 ":""}${x.n}${!PRO&&FREE_DIS.has(x.id)?`<span class="free-tag">Free</span>`:""}</button>`).join("")}</div></div>`).join("")}</div>
+  ${PRO?(PAID?`<div class="pro-on">⭐ Pro unlocked: all 13 patients and the quiz</div>`:`<div class="pro-on">✓ Trial: 11 patients and the quiz unlocked — HCC and metastases need a paid Pro plan</div>`):`<button class="pro-banner" data-act="pro"><b>⭐ Unlock Pro</b><span>Normal liver and gallbladder are free. Pro opens 10 more patients and the quiz.</span></button>`}
+  <div class="card"><h2>Choose a patient</h2>${Object.entries(groups()).map(([g,list])=>`<div class="dgroup"><h3>${g}</h3><div class="dlist">${list.map(x=>`<button class="dz ${locked(x.id)?"locked":""}" data-d="${x.id}" aria-pressed="${S.dis===x.id}">${locked(x.id)?"🔒 ":""}${x.n}${!PRO&&FREE_DIS.has(x.id)?`<span class="free-tag">Free</span>`:""}${PAID_DIS.has(x.id)&&!PAID?`<span class="pro-tag">Pro+</span>`:""}</button>`).join("")}</div></div>`).join("")}</div>
   <div class="card"><h2>${d.n}: what to look for</h2><ul class="feat">${d.f.map(x=>`<li>${x}</li>`).join("")}</ul><p class="small"><b>Where to look:</b> ${hintFor(S.dis)}</p></div>`;
  P.innerHTML=top+`<div class="card"><h2>Reading the screen</h2><div class="how">
   <b>Black</b><span>Fluid: blood, bile, cysts, ascites. Sound passes straight through.</span>
@@ -544,7 +548,7 @@ function panel(){
   <b>Bright band</b><span>Brighter tissue behind fluid: posterior enhancement (cysts, gallbladder).</span></div></div>`;
 }
 document.getElementById("panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.d){if(locked(b.dataset.d)){openPaywall();return;}setDisease(b.dataset.d);showBest(b.dataset.d);panel();return;}
+ if(b.dataset.d){if(locked(b.dataset.d)){openPaywall(b.dataset.d);return;}setDisease(b.dataset.d);showBest(b.dataset.d);panel();return;}
  if(b.dataset.act==="pro"){openPaywall();return;}
  if(b.dataset.act==="tour"){goTour(0);showConsole();return;}
  if(b.dataset.act==="quiz"){if(!PRO){openPaywall();return;}goTour(-1);S.mode="quiz";S.score=S.score||0;S.answered=S.answered||0;newQuiz();return;}

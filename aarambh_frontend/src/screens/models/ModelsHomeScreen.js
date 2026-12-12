@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -12,6 +12,7 @@ import { FAQS, FILTERS, FREE_FEATURES, MODELS, PRICE, PRO_FEATURES, STEPS, WHY, 
 import { getItem } from './modelsStore';
 import { THUMBS } from './thumbs';
 import { usePlanSheets } from './PlanSheets';
+import { trialInfo, formatRemaining, consumePendingUpgrade, consumePendingTrial } from './planStore';
 import { Arrow, Btn, Check, Cross, GradientPill, Segmented } from './ui';
 
 // New public landing page, built from the aarambh2.html design.
@@ -55,14 +56,13 @@ export default function ModelsHomeScreen({ navigation }) {
   useWebFonts();
   const { c } = usePalette();
   const { width } = useBreakpoint();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const scrollRef = useRef(null);
   const offsets = useRef({});
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [seen, setSeen] = useState([]);
   const [last, setLast] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const scrollTo = (key) => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[key] ?? 0) - 70), animated: true });
   const mark = (key) => (e) => {
@@ -71,9 +71,24 @@ export default function ModelsHomeScreen({ navigation }) {
 
   const plan = usePlanSheets({
     onSeePlans: () => scrollTo('pricing'),
-    onNeedAuth: (mode) => navigation.navigate(mode === 'signup' ? 'Signup' : 'Login'),
+    onNeedAuth: (mode, intent) =>
+      navigation.navigate(mode === 'signup' ? 'Signup' : 'Login', intent ? { intent } : undefined),
   });
   const { isPro } = plan;
+  // Paid Pro only (excludes the free trial) — gates paid-only models like
+  // Inguinal Canal 3D, which the trial does not unlock.
+  const paidOK = isPro && !plan.isTrial;
+
+  // Signup free-trial banner state. `trial` is derived from the server-owned
+  // user fields; while the trial is live we re-render each minute so the
+  // countdown stays fresh.
+  const trial = trialInfo(user);
+  const [, setTrialTick] = useState(0);
+  useEffect(() => {
+    if (!trial.active) return undefined;
+    const id = setInterval(() => setTrialTick((t) => t + 1), 60000);
+    return () => clearInterval(id);
+  }, [trial.active]);
 
   useFocusEffect(
     useCallback(() => {
@@ -82,8 +97,22 @@ export default function ModelsHomeScreen({ navigation }) {
     }, [])
   );
 
+  // Resume an interrupted paywall action after signup: "Upgrade to Pro" opens
+  // the payment sheet, "Start free trial" auto-starts the 1-day trial (no
+  // payment). Only one flag is ever set, by whichever button was tapped.
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      if (consumePendingUpgrade()) plan.openPay();
+      else if (consumePendingTrial()) plan.startTrial();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user])
+  );
+
   const openModel = (m) => {
-    if (m.pro && !isPro) {
+    // Paid-only models need a paid plan; other Pro models open for any Pro
+    // (trial included). Locked models show the paywall instead of opening.
+    if (m.paid ? !paidOK : m.pro && !isPro) {
       plan.showWall(m);
       return;
     }
@@ -106,6 +135,10 @@ export default function ModelsHomeScreen({ navigation }) {
 
   return (
     <View style={{ flex: 1, width: '100%', overflow: 'hidden', backgroundColor: c.bg }}>
+      {/* top announcement marquee — only for logged-out visitors; signed-in
+          users get the plan-aware trial bar further down instead */}
+      {!user ? <SignupMarquee onPress={() => navigation.navigate('Signup', { intent: 'trial' })} /> : null}
+
       {/* nav */}
       <View style={[s.nav, { backgroundColor: c.bg, borderBottomColor: c.line }]}>
         <View style={[wrap, s.navRow]}>
@@ -121,11 +154,10 @@ export default function ModelsHomeScreen({ navigation }) {
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
             <ThemeButton compact={xs} />
             {user ? (
-              <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
+              <Pressable onPress={() => navigation.navigate('Profile')} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
                 <LinearGradient colors={[c.sun, c.rose]} style={s.ini}>
                   <Text style={{ color: '#fff', fontWeight: '800' }}>{(user.name || 'S').trim()[0].toUpperCase()}</Text>
                 </LinearGradient>
-                <PlanBadge pro={isPro} />
               </Pressable>
             ) : (
               <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, xs && { paddingHorizontal: 12, paddingVertical: 7 }, { backgroundColor: c.ink }]}>
@@ -136,30 +168,32 @@ export default function ModelsHomeScreen({ navigation }) {
         </View>
       </View>
 
-      {menuOpen && user ? (
-        <View style={[s.menu, { backgroundColor: c.surface, borderColor: c.line }]}>
-          <Text style={D({ fontSize: 18, fontWeight: '700' })}>{user.name}</Text>
-          <Text style={{ color: c.muted }}>
-            {user.phone ? (user.phone.startsWith('+') ? user.phone : `+91 ${user.phone}`) : user.email}
-          </Text>
-          <View style={{ marginTop: 8 }}>
-            <PlanBadge pro={isPro} long={isPro ? 'Pro plan' : 'Free plan'} />
-          </View>
-          <View style={[s.hr, { backgroundColor: c.line }]} />
-          {!isPro ? <MenuItem label="Upgrade to Pro" onPress={() => { setMenuOpen(false); plan.openPay(); }} /> : null}
-          <MenuItem label="View plans" onPress={() => { setMenuOpen(false); scrollTo('pricing'); }} />
-          <MenuItem
-            label="Log out"
-            onPress={async () => {
-              setMenuOpen(false);
-              await logout();
-              plan.toast('Logged out');
-            }}
-          />
-        </View>
-      ) : null}
 
-      <ScrollView ref={scrollRef} onScrollBeginDrag={() => setMenuOpen(false)}>
+      <ScrollView ref={scrollRef}>
+        {/* free-trial banner: active trial, expired trial, or an offer to start
+            one for an eligible user who hasn't used theirs yet */}
+        {(() => {
+          let cfg = null;
+          if (trial.active) {
+            cfg = { bg: c.good, text: `🎁  Free trial active — Pro unlocked. Ends in ${formatRemaining(trial.msRemaining)}`, btn: 'Upgrade', onPress: plan.openPay };
+          } else if (trial.expired) {
+            cfg = { bg: c.rose, text: '⏳  Your free trial has ended — upgrade to keep Pro unlocked', btn: 'Upgrade to Pro', onPress: plan.openPay };
+          } else if (plan.canStartTrial) {
+            cfg = { bg: c.sun, text: '🎁  Try Aarambh Pro free for 1 day — no payment needed', btn: plan.startingTrial ? 'Starting…' : 'Start free trial', onPress: plan.startTrial };
+          }
+          if (!cfg) return null;
+          return (
+            <View style={{ backgroundColor: cfg.bg }}>
+              <View style={[wrap, s.trialBar]}>
+                <Text style={[s.trialText, { color: '#fff' }]}>{cfg.text}</Text>
+                <Pressable onPress={cfg.onPress} disabled={plan.startingTrial} style={s.trialBtn}>
+                  <Text style={[s.trialBtnText, { color: c.ink }]}>{cfg.btn}</Text>
+                </Pressable>
+              </View>
+            </View>
+          );
+        })()}
+
         {/* hero */}
         <View style={[s.hero, { borderBottomColor: c.line }]}>
           <LinearGradient colors={[c.heroA, c.bg, c.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={StyleSheet.absoluteFill} />
@@ -248,7 +282,7 @@ export default function ModelsHomeScreen({ navigation }) {
           </View>
           <View style={s.cards}>
             {list.map((m) => (
-              <ModelCard key={m.name} m={m} width={cardW} onPress={() => openModel(m)} />
+              <ModelCard key={m.name} m={m} width={cardW} isPro={isPro} paidOK={paidOK} onPress={() => openModel(m)} />
             ))}
           </View>
           {!list.length ? (
@@ -292,11 +326,26 @@ export default function ModelsHomeScreen({ navigation }) {
                 ))}
               </View>
               <Btn
-                title={user ? (isPro ? 'Included in Pro' : 'Your current plan') : 'Start free'}
+                title={
+                  plan.canStartTrial
+                    ? (plan.startingTrial ? 'Starting…' : 'Start 1-day free trial')
+                    : user
+                    ? isPro
+                      ? 'Included in Pro'
+                      : 'Your current plan'
+                    : 'Start free'
+                }
                 variant="dark"
                 full
+                disabled={plan.startingTrial}
                 style={{ marginTop: 'auto' }}
-                onPress={() => (user ? scrollTo('models') : navigation.navigate('Signup'))}
+                onPress={() =>
+                  plan.canStartTrial
+                    ? plan.startTrial()
+                    : user
+                    ? scrollTo('models')
+                    : navigation.navigate('Signup', { intent: 'trial' })
+                }
               />
             </View>
             <LinearGradient
@@ -440,6 +489,73 @@ function WhatsAppFab({ compact }) {
   );
 }
 
+// Sticky top announcement bar for logged-out visitors. The offer text glides
+// continuously to the left like a news ticker ("Sign up now to get 1 day free
+// trial"), with a fixed "Start free trial" pill pinned on the right side.
+// Tapping the moving text or the pill takes the visitor to Signup. Several
+// identical copies of the message sit in a row and the whole track slides by
+// exactly one copy width on an endless loop, so the scroll never shows a gap.
+function SignupMarquee({ onPress }) {
+  const { c } = usePalette();
+  const tx = useRef(new Animated.Value(0)).current;
+  const [setW, setSetW] = useState(0);
+  const COPIES = 6;
+  const MESSAGE = '🎁  Sign up now to get 1 day free trial';
+  const SEP = '        •        ';
+
+  useEffect(() => {
+    if (!setW) return undefined;
+    tx.setValue(0);
+    const anim = Animated.loop(
+      Animated.timing(tx, {
+        toValue: -setW,
+        // ~55px/sec — steady and readable, like a news ticker.
+        duration: (setW / 55) * 1000,
+        easing: Easing.linear,
+        // Web has no native animation driver; translateX animates fine on the
+        // JS driver there. Native (iOS/Android) uses the native driver.
+        useNativeDriver: Platform.OS !== 'web',
+      })
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [setW, tx]);
+
+  return (
+    <LinearGradient
+      colors={[c.sun, c.rose]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={s.mqBar}
+    >
+      <Pressable
+        onPress={onPress}
+        style={s.mqViewport}
+        accessibilityRole="button"
+        accessibilityLabel="Sign up now to get 1 day free trial"
+      >
+        <Animated.View style={[s.mqTrack, { transform: [{ translateX: tx }] }]}>
+          {Array.from({ length: COPIES }).map((_, i) => (
+            <View
+              key={i}
+              style={s.mqSet}
+              onLayout={i === 0 ? (e) => setSetW(e.nativeEvent.layout.width) : undefined}
+            >
+              <Text numberOfLines={1} style={s.mqText}>
+                {MESSAGE}
+                {SEP}
+              </Text>
+            </View>
+          ))}
+        </Animated.View>
+      </Pressable>
+      <Pressable onPress={onPress} style={s.mqBtn} accessibilityRole="button" accessibilityLabel="Start free trial">
+        <Text style={[s.mqBtnText, { color: c.ink }]}>Start free trial</Text>
+      </Pressable>
+    </LinearGradient>
+  );
+}
+
 function NavLink({ label, onPress, compact }) {
   const { c } = usePalette();
   const [hover, setHover] = useState(false);
@@ -526,7 +642,7 @@ function MenuItem({ label, onPress }) {
   );
 }
 
-function ModelCard({ m, width, onPress }) {
+function ModelCard({ m, width, onPress, isPro, paidOK }) {
   const { c } = usePalette();
   const [hover, setHover] = useState(false);
   const badge = m.live ? (m.pro ? 'pro' : m.part ? 'part' : 'free') : 'soon';
@@ -535,7 +651,9 @@ function ModelCard({ m, width, onPress }) {
       <View style={{ height: 150 }}>
         <SvgXml xml={THUMBS[m.thumb]} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
       </View>
-      {badge === 'pro' || badge === 'soon' ? (
+      {m.paid && !paidOK ? (
+        <GradientPill style={s.badgeL}>★ Pro+</GradientPill>
+      ) : (badge === 'pro' || badge === 'soon') && !isPro ? (
         <GradientPill style={s.badgeL}>★ Pro</GradientPill>
       ) : null}
       {badge === 'soon' ? (
@@ -602,6 +720,17 @@ const tagline = (c) => ({ color: c.muted, marginTop: 4, marginBottom: 14, fontSi
 const aboutP = (c) => ({ color: c.muted, marginBottom: 10, lineHeight: 24 });
 
 const s = StyleSheet.create({
+  mqBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 14, zIndex: 30 },
+  mqViewport: { flex: 1, overflow: 'hidden', ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
+  mqTrack: { flexDirection: 'row' },
+  mqSet: { flexShrink: 0 },
+  mqText: { color: '#fff', fontSize: 14, fontWeight: '800', fontFamily: FONTS.body },
+  mqBtn: { flexShrink: 0, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
+  mqBtnText: { fontSize: 13, fontWeight: '800', fontFamily: FONTS.body },
+  trialBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, flexWrap: 'wrap' },
+  trialText: { flex: 1, minWidth: 180, fontFamily: FONTS.body, fontSize: 14, fontWeight: '700' },
+  trialBtn: { backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
+  trialBtnText: { fontFamily: FONTS.body, fontSize: 13, fontWeight: '800' },
   nav: { borderBottomWidth: 1, zIndex: 20 },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 62 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1, minWidth: 0 },
@@ -609,7 +738,7 @@ const s = StyleSheet.create({
   navlink: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
   iconbtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   loginbtn: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16 },
-  avatar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 999, paddingVertical: 4, paddingLeft: 4, paddingRight: 10 },
+  avatar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 999, padding: 4 },
   ini: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   pbadge: { borderRadius: 999, paddingVertical: 2, paddingHorizontal: 8, alignSelf: 'flex-start' },
   menu: { position: 'absolute', right: 14, top: 64, width: 290, maxWidth: '90%', borderWidth: 1, borderRadius: 18, padding: 14, zIndex: 40, shadowColor: '#140a28', shadowOpacity: 0.2, shadowRadius: 22, shadowOffset: { width: 0, height: 18 }, elevation: 12 },

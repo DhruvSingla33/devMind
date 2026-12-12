@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { FONTS, usePalette } from './aarambhPalette';
@@ -90,8 +90,35 @@ export function LockIcon({ star }) {
 }
 
 // Bottom sheet on phones, centered dialog on wider screens (design: .ovl/.sheet).
-export function Sheet({ visible, onClose, children, wide }) {
+// With `fullScreen`, it instead fills the whole screen and shows a back arrow
+// at the top-left in place of the ✕ — used where the content reads better as
+// its own page (e.g. the payment flow).
+export function Sheet({ visible, onClose, children, wide, fullScreen }) {
   const { c } = usePalette();
+
+  if (fullScreen) {
+    return (
+      <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        <View style={[s.fsRoot, { backgroundColor: c.surface }]}>
+          <View style={s.fsBar}>
+            <Pressable onPress={onClose} accessibilityLabel="Back" style={[s.backBtn, { backgroundColor: c.surface2 }]}>
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M15 6l-6 6 6 6" />
+              </Svg>
+            </Pressable>
+          </View>
+          <ScrollView
+            contentContainerStyle={s.fsContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </Modal>
+    );
+  }
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={[s.ovl, wide && s.ovlWide]} onPress={onClose}>
@@ -181,6 +208,10 @@ const s = StyleSheet.create({
   sheet: { width: '100%', maxWidth: 440, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingTop: 22, paddingBottom: 28, maxHeight: '92%' },
   sheetWide: { borderRadius: 26 },
   xbtn: { position: 'absolute', right: 14, top: 14, width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  fsRoot: { flex: 1, paddingTop: Platform.select({ web: 8, default: 44 }) },
+  fsBar: { height: 52, justifyContent: 'center', alignItems: 'flex-start', paddingHorizontal: 12 },
+  backBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  fsContent: { padding: 20, paddingTop: 8, paddingBottom: 48, width: '100%', maxWidth: 480, alignSelf: 'center' },
   billing: { flexDirection: 'row', borderRadius: 999, padding: 4, gap: 2, alignSelf: 'flex-start' },
   billBtn: { borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 },
   billOn: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },

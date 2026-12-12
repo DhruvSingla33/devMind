@@ -26,9 +26,13 @@ export default function ModelViewerScreen({ route, navigation }) {
   const plan = usePlanSheets({
     onSeePlans: goHome,
     onWallClosed: goHome,
-    onNeedAuth: (mode) => navigation.navigate(mode === 'signup' ? 'Signup' : 'Login'),
+    onNeedAuth: (mode, intent) =>
+      navigation.navigate(mode === 'signup' ? 'Signup' : 'Login', intent ? { intent } : undefined),
   });
-  const locked = m?.pro && !plan.isPro;
+  // Paid-only models (m.paid) need a paid Pro plan — the free trial doesn't open
+  // them. Other Pro models open for any Pro, trial included.
+  const paidOK = plan.isPro && !plan.isTrial;
+  const locked = m?.paid ? !paidOK : (m?.pro && !plan.isPro);
 
   // --- Database progress sync (only for signed-in users) ---
   const { user, isBootstrapping } = useAuth();
@@ -165,6 +169,7 @@ export default function ModelViewerScreen({ route, navigation }) {
             title={m.name}
             isDark={dark}
             unlocked={plan.isPro}
+            paidUnlocked={plan.isPro && !plan.isTrial}
             onLockedFeature={plan.showFeatureWall}
             onProgress={handleProgress}
             seed={seed}

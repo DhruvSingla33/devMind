@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { HTTP_STATUS, AUTH_PROVIDERS } from '../constants/app.constants.js';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from './jwt.service.js';
 import { phoneCandidates } from '../utils/phone.js';
+import { trialExpiry } from '../constants/plans.js';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -21,6 +22,12 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this mobile number already exists');
   }
 
+  // Grant a complimentary 1-day Aarambh Pro trial to this brand-new account.
+  // Only this email/password path gets it (Google/OTP signups do not). The
+  // trial is just the normal Pro mechanism with a 24h expiry, so all Pro gating
+  // works and it auto-downgrades to free via the model's toJSON transform.
+  const trialStartedAt = new Date();
+
   const user = await User.create({
     name,
     email: email.toLowerCase(),
@@ -31,6 +38,10 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     // assertSignupOtp), so the email is confirmed at creation time.
     isEmailVerified: true,
     authProvider: AUTH_PROVIDERS.LOCAL,
+    plan: 'pro',
+    planExpiresAt: trialExpiry(trialStartedAt),
+    trialStartedAt,
+    isTrialPlan: true,
   });
 
   const accessToken = generateAccessToken(user);

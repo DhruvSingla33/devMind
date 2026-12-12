@@ -16,8 +16,9 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../api/client';
 import { notify } from '../../utils/alert';
-import { spacing } from '../../theme/theme';
+import { radius, spacing } from '../../theme/theme';
 import { useTheme, useThemedStyles } from '../../theme/ThemeContext';
+import { hexToRgba } from '../../utils/color';
 import { DEFAULT_COUNTRY_ISO, getCountry } from '../../constants/countries';
 
 // Signup is a single screen that reveals progressively:
@@ -245,7 +246,7 @@ function SignupSteps({ logic, Field, styles, secureProp }) {
   );
 }
 
-function WebSignup({ navigation }) {
+function WebSignup({ navigation, intent }) {
   const styles = useThemedStyles(makeStyles);
   const logic = useSignupLogic();
   const {
@@ -276,6 +277,7 @@ function WebSignup({ navigation }) {
         />
       }
     >
+      {intent === 'trial' ? <TrialHighlight styles={styles} /> : null}
       <GoogleButton onPress={handleGoogleSignup} loading={isGoogleSubmitting} />
       <AuthDivider />
 
@@ -307,7 +309,7 @@ function WebSignup({ navigation }) {
   );
 }
 
-function NativeSignup({ navigation }) {
+function NativeSignup({ navigation, intent }) {
   const { typography } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const logic = useSignupLogic();
@@ -333,6 +335,8 @@ function NativeSignup({ navigation }) {
         <Text style={[typography.bodyMuted, styles.subtitle]}>
           Start practicing high-probability NCERT questions today.
         </Text>
+
+        {intent === 'trial' ? <TrialHighlight styles={styles} /> : null}
 
         <TextField label="Full name" value={name} onChangeText={setName} placeholder="Jane Doe" />
         <PhoneField
@@ -383,11 +387,24 @@ function NativeSignup({ navigation }) {
   );
 }
 
-export default function SignupScreen({ navigation }) {
+// Shown at the top of the form when the user arrived here to start their free
+// trial (the paywall's "Start free trial", the top marquee, or the Free plan
+// button) — a highlight that reassures them signup is all it takes.
+function TrialHighlight({ styles }) {
+  return (
+    <View style={styles.trialBanner}>
+      <Text style={styles.trialBannerIcon}>🎁</Text>
+      <Text style={styles.trialBannerText}>A simple signup to start your 1-day free trial</Text>
+    </View>
+  );
+}
+
+export default function SignupScreen({ navigation, route }) {
+  const intent = route?.params?.intent;
   if (Platform.OS === 'web') {
-    return <WebSignup navigation={navigation} />;
+    return <WebSignup navigation={navigation} intent={intent} />;
   }
-  return <NativeSignup navigation={navigation} />;
+  return <NativeSignup navigation={navigation} intent={intent} />;
 }
 
 const makeStyles = ({ colors, typography }) => StyleSheet.create({
@@ -398,6 +415,27 @@ const makeStyles = ({ colors, typography }) => StyleSheet.create({
   subtitle: {
     marginTop: spacing.xs,
     marginBottom: spacing.lg,
+  },
+  trialBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: hexToRgba(colors.primary, 0.1),
+    borderWidth: 1,
+    borderColor: hexToRgba(colors.primary, 0.3),
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  trialBannerIcon: {
+    fontSize: 20,
+  },
+  trialBannerText: {
+    flex: 1,
+    color: colors.primary,
+    fontWeight: '700',
+    fontSize: 14,
   },
   otpBlock: {
     marginBottom: spacing.md,
