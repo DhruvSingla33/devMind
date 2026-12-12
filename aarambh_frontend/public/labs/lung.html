@@ -260,11 +260,11 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{padding:6px 4px
   <p style="margin:0;color:var(--mut)" id="proreason">This feature is part of Pro.</p>
   <p style="margin:10px 0 0;font-weight:700">Pro adds:</p>
   <ul>
-    <li>6 more conditions: fibrosis, pulmonary oedema, bronchiectasis, upper-airway obstruction, pleurisy, ARDS</li>
+    <li>7 more conditions: COPD/emphysema, fibrosis, pulmonary oedema, bronchiectasis, upper-airway obstruction, pleurisy, ARDS</li>
     <li>Chest expansion and trachea checks</li>
-    <li>All 26 ward-round cases (8 are free)</li>
-    <li>All 46 flashcards with category decks (15 are free)</li>
-    <li>All 11 alveoli cut-aways (6 are free)</li>
+    <li>All 26 ward-round cases (5 are free)</li>
+    <li>All 46 flashcards with category decks (16 are free)</li>
+    <li>All 11 alveoli cut-aways (5 are free)</li>
     <li>Zone hunt challenge</li>
   </ul>
   <div class="price" id="price"></div>
@@ -1452,12 +1452,12 @@ const PLAY='<svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 2.5v11l9
 /* ================= PRO LOCK ================= */
 function fnv(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
 function checkKey(k){const m=/^LUNG-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec((k||"").trim().toUpperCase());if(!m)return false;return(fnv(m[1]+m[2]+CONFIG.salt)%1679616).toString(36).toUpperCase().padStart(4,"0")===m[3]}
-const MODE="free";let PRO=true/*TEMP-FREE: Lung Sounds Lab unlocked for all; revert to MODE==="pro"*/,UPG=null;window.aarambhLock=function(pro,upg){PRO=true/*TEMP-FREE: ignore parent lock; revert to !!pro*/;UPG=upg||null;try{renderLocks()}catch(e){}};if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
-const FREE={d:["normal","pneu","asthma","copd","eff","ptx"],tool:["listen","perc"],alv:["normal","pneu","asthma","emph","eff","ptx"],cases:8,fc:[0,1,2,3,4,5,6,8,9,18,19,20,28,29,38]};
+const MODE="free";let PRO=(MODE==="pro"),UPG=null;window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;try{renderLocks()}catch(e){}};if(MODE==="keyed")try{PRO=checkKey(localStorage.getItem("lsl-pro"))}catch(e){}
+const FREE={d:["normal","pneu","asthma","eff","ptx"],tool:["listen","perc"],alv:["normal","pneu","asthma","eff","ptx"],cases:5,fc:[0,1,2,3,4,5,6,7,8,9,18,19,20,28,29,38]};
 let mystery=null;
 function locked(kind,id){if(PRO)return false;if(kind==="ctrl"||kind==="test"||kind==="blind")return false;if(mystery&&mystery.i!==undefined&&mystery.i<FREE.cases&&(kind==="tool"||kind==="ctrl"))return false;
  if(kind==="d")return!FREE.d.includes(id);if(kind==="tool")return!FREE.tool.includes(id);if(kind==="alv")return!FREE.alv.includes(id);if(kind==="case")return id>=FREE.cases;return true}
-function openPro(reason){if(UPG){UPG(reason||"This feature",{title:" ",sub:"Free in Lung Sounds Lab: 6 conditions, listen and percuss, 8 ward-round cases, 15 flashcards and 6 alveoli cut-aways. Pro unlocks fibrosis, pulmonary oedema, bronchiectasis, upper-airway obstruction, pleurisy and ARDS, chest expansion and trachea checks, all 26 cases, all 46 flashcards, all 11 cut-aways and the zone hunt."});return;}$("keybox").style.display=MODE==="keyed"?"":"none";$("freenote").style.display=MODE==="free"?"":"none";$("proreason").textContent=reason||"This feature is part of Pro.";$("price").innerHTML=`${CONFIG.price} <small>${CONFIG.priceNote}</small>`;$("buy").href=CONFIG.buyUrl;$("kmsg").textContent="";$("pro").classList.add("on");setTimeout(()=>$("prox").focus(),50)}
+function openPro(reason){if(UPG){UPG(reason||"This feature",{title:" ",sub:"Free in Lung Sounds Lab: 5 conditions, listen and percuss, 5 ward-round cases, 16 flashcards and 5 alveoli cut-aways. Pro unlocks COPD/emphysema, fibrosis, pulmonary oedema, bronchiectasis, upper-airway obstruction, pleurisy and ARDS, chest expansion and trachea checks, all 26 cases, all 46 flashcards, all 11 cut-aways and the zone hunt."});return;}$("keybox").style.display=MODE==="keyed"?"":"none";$("freenote").style.display=MODE==="free"?"":"none";$("proreason").textContent=reason||"This feature is part of Pro.";$("price").innerHTML=`${CONFIG.price} <small>${CONFIG.priceNote}</small>`;$("buy").href=CONFIG.buyUrl;$("kmsg").textContent="";$("pro").classList.add("on");setTimeout(()=>$("prox").focus(),50)}
 function gate(kind,id,reason){if(locked(kind,id)){openPro(reason);return true}return false}
 $("prox").onclick=()=>$("pro").classList.remove("on");$("pro").onclick=e=>{if(e.target.id==="pro")$("pro").classList.remove("on")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("pro").classList.remove("on");closeFocus()}});
