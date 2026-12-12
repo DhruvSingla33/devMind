@@ -105,21 +105,21 @@ export default function ModelsHomeScreen({ navigation }) {
   const wrap = { width: '100%', maxWidth: MAX_W, alignSelf: 'center', paddingHorizontal: pad };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, width: '100%', overflow: 'hidden', backgroundColor: c.bg }}>
       {/* nav */}
       <View style={[s.nav, { backgroundColor: c.bg, borderBottomColor: c.line }]}>
         <View style={[wrap, s.navRow]}>
           <Pressable style={s.brand} onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} accessibilityLabel="Aarambh home">
             <SvgXml xml={BRAND_SVG} width={34} height={34} />
-            <Text style={D({ fontWeight: '800', fontSize: 22 })}>Aarambh</Text>
+            <Text numberOfLines={1} style={D({ fontWeight: '800', fontSize: 22, flexShrink: 1 })}>Aarambh</Text>
             {!xs ? <Text style={{ fontFamily: FONTS.deva, fontSize: 15, color: c.muted }}>आरम्भ</Text> : null}
           </Pressable>
           <View style={[s.navlinks, xs && { gap: 2 }]}>
             {!sm ? <NavLink label="Models" onPress={() => scrollTo('models')} /> : null}
             {!sm ? <NavLink label="How it works" onPress={() => scrollTo('how')} /> : null}
             {!sm ? <NavLink label="About" onPress={() => scrollTo('about')} /> : null}
-            <NavLink label="Pricing" onPress={() => scrollTo('pricing')} />
-            <ThemeButton />
+            <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
+            <ThemeButton compact={xs} />
             {user ? (
               <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
                 <LinearGradient colors={[c.sun, c.rose]} style={s.ini}>
@@ -128,8 +128,8 @@ export default function ModelsHomeScreen({ navigation }) {
                 <PlanBadge pro={isPro} />
               </Pressable>
             ) : (
-              <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, { backgroundColor: c.ink }]}>
-                <Text style={{ color: c.bg, fontWeight: '700', fontSize: 15, fontFamily: FONTS.body }}>Log in</Text>
+              <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, xs && { paddingHorizontal: 12, paddingVertical: 7 }, { backgroundColor: c.ink }]}>
+                <Text style={{ color: c.bg, fontWeight: '700', fontSize: xs ? 13.5 : 15, fontFamily: FONTS.body }}>Log in</Text>
               </Pressable>
             )}
           </View>
@@ -248,7 +248,7 @@ export default function ModelsHomeScreen({ navigation }) {
           </View>
           <View style={s.cards}>
             {list.map((m) => (
-              <ModelCard key={m.name} m={m} width={cardW} seen={seen.includes(m.id)} onPress={() => openModel(m)} />
+              <ModelCard key={m.name} m={m} width={cardW} onPress={() => openModel(m)} />
             ))}
           </View>
           {!list.length ? (
@@ -440,7 +440,7 @@ function WhatsAppFab({ compact }) {
   );
 }
 
-function NavLink({ label, onPress }) {
+function NavLink({ label, onPress, compact }) {
   const { c } = usePalette();
   const [hover, setHover] = useState(false);
   return (
@@ -448,9 +448,9 @@ function NavLink({ label, onPress }) {
       onPress={onPress}
       onHoverIn={() => setHover(true)}
       onHoverOut={() => setHover(false)}
-      style={[s.navlink, hover && { backgroundColor: c.surface2 }]}
+      style={[s.navlink, compact && { paddingHorizontal: 8, paddingVertical: 6 }, hover && { backgroundColor: c.surface2 }]}
     >
-      <Text style={{ color: c.ink, fontSize: 15, fontFamily: FONTS.body }}>{label}</Text>
+      <Text style={{ color: c.ink, fontSize: compact ? 13.5 : 15, fontFamily: FONTS.body }}>{label}</Text>
     </Pressable>
   );
 }
@@ -477,17 +477,18 @@ function FooterLink({ contact }) {
 }
 
 // Cycles the app theme: system → light → dark (design's auto/light/dark button).
-function ThemeButton() {
+function ThemeButton({ compact }) {
   const { c } = usePalette();
   const { mode, setMode } = useTheme();
   const next = { system: 'light', light: 'dark', dark: 'system' }[mode] || 'light';
+  const sz = compact ? 18 : 20;
   return (
     <Pressable
       onPress={() => setMode(next)}
       accessibilityLabel={`Theme: ${mode}. Tap to change`}
-      style={[s.iconbtn, { borderColor: c.line, backgroundColor: c.surface }]}
+      style={[s.iconbtn, compact && { width: 34, height: 34, borderRadius: 10 }, { borderColor: c.line, backgroundColor: c.surface }]}
     >
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
         {mode === 'dark' ? (
           <Path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
         ) : mode === 'light' ? (
@@ -525,7 +526,7 @@ function MenuItem({ label, onPress }) {
   );
 }
 
-function ModelCard({ m, width, seen, onPress }) {
+function ModelCard({ m, width, onPress }) {
   const { c } = usePalette();
   const [hover, setHover] = useState(false);
   const badge = m.live ? (m.pro ? 'pro' : m.part ? 'part' : 'free') : 'soon';
@@ -536,11 +537,7 @@ function ModelCard({ m, width, seen, onPress }) {
       </View>
       {badge === 'pro' || badge === 'soon' ? (
         <GradientPill style={s.badgeL}>★ Pro</GradientPill>
-      ) : (
-        <View style={[s.badgeL, s.freebadge, { backgroundColor: c.surface, borderColor: c.line }]}>
-          <Text style={{ color: c.good, fontSize: 12, fontWeight: '800' }}>{badge === 'part' ? 'Free + ★ Pro' : 'Free'}</Text>
-        </View>
-      )}
+      ) : null}
       {badge === 'soon' ? (
         <View style={[s.ribbon, { backgroundColor: c.surface, borderColor: c.line }]}>
           <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700' }}>Coming soon</Text>
@@ -564,7 +561,6 @@ function ModelCard({ m, width, seen, onPress }) {
                 <Text style={{ color: c.ink, fontWeight: '700' }}>Open model</Text>
                 <Arrow color={c.ink} size={16} />
               </View>
-              {seen ? <Text style={{ color: c.good, fontSize: 12.5 }}>✓ Explored</Text> : null}
             </>
           ) : (
             <Text style={{ color: c.muted, fontWeight: '700' }}>In development</Text>
@@ -608,8 +604,8 @@ const aboutP = (c) => ({ color: c.muted, marginBottom: 10, lineHeight: 24 });
 const s = StyleSheet.create({
   nav: { borderBottomWidth: 1, zIndex: 20 },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 62 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  navlinks: { marginLeft: 'auto', flexDirection: 'row', gap: 4, alignItems: 'center' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1, minWidth: 0 },
+  navlinks: { marginLeft: 'auto', flexDirection: 'row', gap: 4, alignItems: 'center', flexShrink: 0 },
   navlink: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
   iconbtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   loginbtn: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16 },

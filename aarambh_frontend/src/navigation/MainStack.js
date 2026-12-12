@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AdminStack from './AdminStack';
 import ModelsHomeScreen from '../screens/models/ModelsHomeScreen';
 import ModelViewerScreen from '../screens/models/ModelViewerScreen';
+import { useTheme } from '../theme/ThemeContext';
 
 const Stack = createNativeStackNavigator();
 
@@ -12,8 +13,15 @@ const Stack = createNativeStackNavigator();
 // their screen files are still in the repo but nothing routes to them.
 // Admin stays reachable at /admin.
 export default function MainStack() {
+  const { colors } = useTheme();
   return (
-    <Stack.Navigator initialRouteName="Models" screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      initialRouteName="Models"
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { flex: 1, width: '100%', backgroundColor: colors.background },
+      }}
+    >
       <Stack.Screen name="Models" component={ModelsHomeScreen} options={{ title: 'Aarambh' }} />
       <Stack.Screen name="ModelViewer" component={ModelViewerScreen} />
       <Stack.Screen name="Admin" component={AdminStack} />
