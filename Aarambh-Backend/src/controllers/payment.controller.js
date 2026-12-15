@@ -6,7 +6,7 @@ import { Batch } from '../models/batch.model.js';
 import { Payment } from '../models/payment.model.js';
 import { User } from '../models/user.model.js';
 import { enrollUser } from '../models/enrollment.model.js';
-import { PRO_PLANS, TRIAL_DAYS, trialExpiry } from '../constants/plans.js';
+import { PRO_PLANS, TRIAL_DAYS, TRIAL_ENABLED, trialExpiry } from '../constants/plans.js';
 import { envConfig } from '../config/env.config.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -187,6 +187,12 @@ export const createProOrder = asyncHandler(async (req, res) => {
 // downgrade apply. New email/password signups already receive this trial at
 // registration; this endpoint is for earlier accounts and other signup methods.
 export const startProTrial = asyncHandler(async (req, res) => {
+  // Feature off: no trial can be started. Mirrors the frontend hiding every
+  // "start trial" affordance, and guards against a stale/direct client call.
+  if (!TRIAL_ENABLED) {
+    throw new ApiError(HTTP_STATUS.CONFLICT, 'Free trial is not available');
+  }
+
   const now = new Date();
 
   const updated = await User.findOneAndUpdate(

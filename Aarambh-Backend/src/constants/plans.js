@@ -7,6 +7,15 @@ export const PRO_PLANS = {
   year: { amount: 36400, label: 'yearly', durationMonths: 12 },
 };
 
+// Master switch for the whole complimentary signup trial feature. When false,
+// no new account is granted a trial at signup and the POST /payments/pro/trial
+// endpoint refuses to start one — the trial is fully disabled. The frontend has
+// its own mirror of this flag (TRIAL_ENABLED in planStore.js); keep the two in
+// sync. The schema fields, grantPro flip and admin-dashboard exclusion are left
+// in place so flipping this (and the frontend flag) back to true fully restores
+// the feature with no other changes.
+export const TRIAL_ENABLED = false;
+
 // New email/password accounts get a complimentary Aarambh Pro trial for this
 // many days, granted once at signup (see auth.service.registerUser). The trial
 // reuses the normal Pro mechanism (plan='pro' + planExpiresAt), so all Pro

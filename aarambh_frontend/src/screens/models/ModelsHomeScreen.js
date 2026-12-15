@@ -12,7 +12,7 @@ import { FAQS, FILTERS, FREE_FEATURES, MODELS, PRICE, PRO_FEATURES, STEPS, WHY, 
 import { getItem } from './modelsStore';
 import { THUMBS } from './thumbs';
 import { usePlanSheets } from './PlanSheets';
-import { trialInfo, formatRemaining, consumePendingUpgrade, consumePendingTrial } from './planStore';
+import { trialInfo, formatRemaining, consumePendingUpgrade, consumePendingTrial, TRIAL_ENABLED } from './planStore';
 import { Arrow, Btn, Check, Cross, GradientPill, Segmented } from './ui';
 
 // New public landing page, built from the aarambh2.html design.
@@ -137,7 +137,7 @@ export default function ModelsHomeScreen({ navigation }) {
     <View style={{ flex: 1, width: '100%', overflow: 'hidden', backgroundColor: c.bg }}>
       {/* top announcement marquee — only for logged-out visitors; signed-in
           users get the plan-aware trial bar further down instead */}
-      {!user ? <SignupMarquee onPress={() => navigation.navigate('Signup', { intent: 'trial' })} /> : null}
+      {TRIAL_ENABLED && !user ? <SignupMarquee onPress={() => navigation.navigate('Signup', { intent: 'trial' })} /> : null}
 
       {/* nav */}
       <View style={[s.nav, { backgroundColor: c.bg, borderBottomColor: c.line }]}>
@@ -344,7 +344,7 @@ export default function ModelsHomeScreen({ navigation }) {
                     ? plan.startTrial()
                     : user
                     ? scrollTo('models')
-                    : navigation.navigate('Signup', { intent: 'trial' })
+                    : navigation.navigate('Signup', TRIAL_ENABLED ? { intent: 'trial' } : undefined)
                 }
               />
             </View>

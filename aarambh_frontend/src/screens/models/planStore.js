@@ -23,6 +23,15 @@ export function usePlanState() {
 
 export const isProUser = (user) => user?.plan === 'pro';
 
+// Master switch for the complimentary signup-trial feature on the client. When
+// false, every trial affordance disappears: no "start free trial" buttons, no
+// trial banner/marquee, no "trial active/ended" states, and the landing page
+// behaves exactly as it did before trials existed. Must stay in sync with the
+// backend flag (TRIAL_ENABLED in Aarambh-Backend/src/constants/plans.js) — the
+// backend is what actually grants/denies a trial; this just hides the UI. Flip
+// both to true to bring the whole feature back with no other changes.
+export const TRIAL_ENABLED = false;
+
 // Signup trial status, derived from the server-owned user fields
 // (isTrialPlan + planExpiresAt; plan is downgraded to 'free' by the backend's
 // toJSON once the trial lapses). Returns:
@@ -33,7 +42,8 @@ export const isProUser = (user) => user?.plan === 'pro';
 // A verified payment clears isTrialPlan on the backend, so paid users return
 // { isTrial: false, ... } and see no trial banner.
 export function trialInfo(user) {
-  if (!user?.isTrialPlan) {
+  // Feature off, or this account was never on a trial → no trial UI at all.
+  if (!TRIAL_ENABLED || !user?.isTrialPlan) {
     return { isTrial: false, active: false, expired: false, msRemaining: 0 };
   }
   const expiresAt = user.planExpiresAt ? new Date(user.planExpiresAt).getTime() : 0;

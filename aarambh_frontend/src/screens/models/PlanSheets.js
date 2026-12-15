@@ -7,7 +7,7 @@ import { extractErrorMessage } from '../../api/client';
 import RazorpayCheckout from '../../components/RazorpayCheckout';
 import { FONTS, usePalette } from './aarambhPalette';
 import { PRICE } from './modelsData';
-import { isProUser, setPendingTrial, setPendingUpgrade, trialInfo, usePlanState } from './planStore';
+import { isProUser, setPendingTrial, setPendingUpgrade, trialInfo, TRIAL_ENABLED, usePlanState } from './planStore';
 import { Btn, LockIcon, Segmented, Sheet, useToast } from './ui';
 
 const BILLING_OPTIONS = [
@@ -29,7 +29,7 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
   // True while the user's Pro access comes from the free signup trial (not a
   // payment). Used to keep some premium content locked for trial users even
   // though they are otherwise Pro — see the liver lab's paid-only patients.
-  const isTrial = isPro && !!user?.isTrialPlan;
+  const isTrial = TRIAL_ENABLED && isPro && !!user?.isTrialPlan;
   const [toast, toastEl] = useToast();
   const [billing, setBilling] = useState('year');
 
@@ -43,7 +43,7 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
 
   // Eligible for the one-time free trial: signed in, not already Pro, and has
   // never started a trial before (trialStartedAt is set for life once claimed).
-  const canStartTrial = isAuthenticated && !isPro && !user?.trialStartedAt;
+  const canStartTrial = TRIAL_ENABLED && isAuthenticated && !isPro && !user?.trialStartedAt;
 
   // Claim the one-time 1-day Pro trial, then refresh the user so Pro unlocks
   // and the trial banner flips to "active" everywhere.
@@ -213,7 +213,7 @@ export function usePlanSheets({ onSeePlans, onWallClosed, onTrialModel, onNeedAu
         mode={wall.mode}
         name={wall.name}
         info={wall.info}
-        showTrial={!isAuthenticated || canStartTrial}
+        showTrial={TRIAL_ENABLED && (!isAuthenticated || canStartTrial)}
         onClose={closeWall}
         onPro={wallPro}
         onTry={wallTry}

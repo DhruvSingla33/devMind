@@ -4,7 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { HTTP_STATUS, AUTH_PROVIDERS } from '../constants/app.constants.js';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from './jwt.service.js';
 import { phoneCandidates } from '../utils/phone.js';
-import { trialExpiry } from '../constants/plans.js';
+import { TRIAL_ENABLED, trialExpiry } from '../constants/plans.js';
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -22,11 +22,21 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     throw new ApiError(HTTP_STATUS.CONFLICT, 'User with this mobile number already exists');
   }
 
-  // Grant a complimentary 1-day Aarambh Pro trial to this brand-new account.
-  // Only this email/password path gets it (Google/OTP signups do not). The
-  // trial is just the normal Pro mechanism with a 24h expiry, so all Pro gating
-  // works and it auto-downgrades to free via the model's toJSON transform.
+  // Complimentary 1-day Aarambh Pro trial for this brand-new account, granted
+  // only when the trial feature is switched on (TRIAL_ENABLED) and only on this
+  // email/password path (Google/OTP signups never got it). The trial is just
+  // the normal Pro mechanism with a 24h expiry, so all Pro gating works and it
+  // auto-downgrades to free via the model's toJSON transform. When disabled,
+  // the account is created as a plain free user with no trial fields.
   const trialStartedAt = new Date();
+  const trialFields = TRIAL_ENABLED
+    ? {
+        plan: 'pro',
+        planExpiresAt: trialExpiry(trialStartedAt),
+        trialStartedAt,
+        isTrialPlan: true,
+      }
+    : {};
 
   const user = await User.create({
     name,
@@ -38,10 +48,7 @@ export const registerUser = async ({ name, email, phone, classLevel, password })
     // assertSignupOtp), so the email is confirmed at creation time.
     isEmailVerified: true,
     authProvider: AUTH_PROVIDERS.LOCAL,
-    plan: 'pro',
-    planExpiresAt: trialExpiry(trialStartedAt),
-    trialStartedAt,
-    isTrialPlan: true,
+    ...trialFields,
   });
 
   const accessToken = generateAccessToken(user);
