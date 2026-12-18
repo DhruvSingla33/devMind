@@ -33,6 +33,13 @@ export const MODELS = [
     tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'],
   },
   {
+    id: 'echo', part: true, name: 'EchoLab', subj: 'Medicine · Cardiology', thumb: 'echo', live: true,
+    desc: 'Open a true-scale 3D heart for the normal echo or any pathology, with the matching standard echo views and clips underneath.',
+    feat: ['3D', 'Ultrasound', '48 pathologies'],
+    keys: 'echo echocardiography echocardiogram cardiac ultrasound usg sonography 3d heart valve mitral aortic tricuspid pulmonary stenosis regurgitation prolapse vegetation endocarditis cardiomyopathy dcm hcm lv thrombus pericardial effusion tamponade myxoma mass asd vsd pda pfo avsd coarctation aortic dissection marfan ebstein eisenmenger carcinoid prosthetic valve plax psax a4c a2c a5c subcostal ivc suprasternal parasternal apical',
+    tips: ['Start with the normal echo, then compare a pathology', 'Drag the probe to scan · drag elsewhere to rotate', '🔒 pathologies are Pro'],
+  },
+  {
     id: 'inguinal', pro: true, paid: true, name: 'Inguinal Canal 3D', subj: 'Anatomy · Surgery', thumb: 'inguinal', live: true,
     desc: 'Rotate, peel the layers and watch indirect, direct and femoral hernias form, including the laparoscopic view.',
     feat: ['3D', 'Hernias', 'Dissection'],
@@ -73,6 +80,7 @@ export const FREE_FEATURES = [
   { ok: true, text: 'ECG Lab: normal and sinus rhythms, STEMI, NSTEMI and pericarditis' },
   { ok: true, text: 'Diagnose the Patient: 2 free cases in every subject' },
   { ok: true, text: 'Liver USG: normal liver, gallstones and acute cholecystitis' },
+  { ok: true, text: 'EchoLab: normal echo and three aortic pathologies' },
   { ok: true, text: 'Quizzes inside free models' },
   { ok: true, text: 'Light and dark mode, slow‑motion controls' },
   { ok: true, text: 'Progress saved on this device' },
