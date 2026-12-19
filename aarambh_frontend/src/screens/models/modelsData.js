@@ -114,7 +114,7 @@ export const PRO_FEATURES = [
 
 export const FAQS = [
   ['Is Aarambh really free to start?', 'Yes! You can get started with Aarambh without paying anything. Explore the available free features and upgrade if you want access to additional features.'],
-  ['Can I cancel my Pro subscription anytime?', 'No. Once you purchase a Pro subscription, it cannot be cancelled or refunded. Please review the plan details carefully before purchasing.'],
+  ['Can I cancel my Pro subscription anytime?', 'You can stop using Pro anytime. A refund is given only if your Pro subscription is not working, and only within 7 days of purchase. We do not offer refunds if you simply change your mind or no longer want Pro. See our Cancellation and Refund Policy for details.'],
   ['Which payment methods will you accept?', 'We support secure online payments through the payment options available at checkout. Available methods may include UPI, debit cards, credit cards and net banking.'],
   ['Is there a student or group discount?', 'Currently, we do not offer student or group discounts. All subscriptions are available at the prices listed on our Pricing page.'],
 ];

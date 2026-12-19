@@ -1297,12 +1297,38 @@ requestAnimationFrame(frame);
 const PRO={on:false};try{PRO.on=localStorage.getItem('hml_pro')==='1';}catch(e){}
 const FREE_C=['normal','as','ar','ms','mr'],FREE_MAN=2,FREE_PAIRS=3,FREE_Q=4;
 const isFreeC=id=>PRO.on||FREE_C.includes(id);
-document.body.insertAdjacentHTML('beforeend',`<div id="proM" class="prom" hidden><div class="probox" role="dialog" aria-modal="true" aria-labelledby="proT"><button class="prox" aria-label="Close">×</button><div class="prost">⭐ PRO</div><h2 id="proT">Unlock Heart Murmur Lab Pro</h2><p id="proD"></p><ul><li>All 16 conditions: congenital defects, HCM, S3 and S4, and more valvular murmurs</li><li>All bedside maneuvers</li><li>Unlimited quiz questions</li><li>All compare pairs</li></ul><button class="probtn" id="proBuy">Upgrade to Pro</button><p class="prosm">Payments are not set up yet.</p></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="proM" class="prom" hidden><div class="probox" role="dialog" aria-modal="true" aria-labelledby="proT"><button class="prox" aria-label="Close">×</button><div class="prost">⭐ PRO</div><h2 id="proT">Unlock Heart Murmur Lab Pro</h2><p id="proD"></p><ul><li>All 16 conditions: congenital defects, HCM, S3 and S4, and more valvular murmurs</li><li>All bedside maneuvers</li><li>Unlimited quiz questions</li><li>All compare pairs</li></ul><button class="probtn" id="proBuy">Upgrade to Pro</button><p class="prosm">Secure payment by UPI, card or net banking · cancel anytime.</p></div></div>`);
 if(!PRO.on)$('header h1').insertAdjacentHTML('beforebegin','<button class="gopro" id="goPro">⭐ Go Pro</button>');
 function showPro(msg){$('#proD').textContent=msg;$('#proM').hidden=false;}
 $('#proM').addEventListener('click',e=>{if(e.target.id==='proM'||e.target.classList.contains('prox'))$('#proM').hidden=true;});
-$('#proBuy').addEventListener('click',()=>{$('#proBuy').textContent='Coming soon';});
+
+// Bridge to the host app's payment flow. The React shell (ModelFrame) calls
+// window.aarambhLock(unlocked, cb, paid) once it knows the user's Pro status;
+// `cb` opens the app's Razorpay upgrade sheet. Until then LOCKCB is null and we
+// just keep the informational Pro modal open.
+let LOCKCB=null;
+function goProUpgrade(){
+  $('#proM').hidden=true;
+  if(typeof LOCKCB==='function'){try{LOCKCB('Heart Murmur Lab',{title:'is a Pro model',sub:'Free plan: the normal heart and 4 valvular murmurs, 2 maneuvers, 4 quiz questions a day and 3 compare pairs. Go Pro to unlock all 16 conditions, every maneuver, unlimited quiz and all compare pairs.'});return;}catch(e){}}
+  // Fallback (lab opened standalone, outside the app): reopen the info modal.
+  showPro('Open the Heart Murmur Lab inside the Aarambh app to upgrade to Pro.');
+}
+$('#proBuy').addEventListener('click',goProUpgrade);
 if($('#goPro'))$('#goPro').addEventListener('click',()=>showPro('Free plan: the normal heart and 4 valvular murmurs, 2 maneuvers, 4 quiz questions a day and 3 compare pairs.'));
+
+// Called by the host app with the user's live Pro status. When Pro, unlock the
+// whole lab and drop the Go Pro button; otherwise keep it locked and remember
+// the upgrade callback so the Pro buttons can open the app's payment sheet.
+window.aarambhLock=function(unlocked, cb, paid){
+  LOCKCB=cb||null;
+  const on=!!unlocked;
+  if(on!==PRO.on){
+    PRO.on=on;
+    try{localStorage.setItem('hml_pro',on?'1':'0');}catch(e){}
+    if(on){const g=$('#goPro');if(g)g.remove();$('#proM').hidden=true;}
+    try{lockUI();}catch(e){}
+  }
+};
 function addLk(b,l){b.classList.toggle('locked',l);const k=b.querySelector('.lk');if(l&&!k)b.insertAdjacentHTML('beforeend','<span class="lk">🔒</span>');if(!l&&k)k.remove();}
 function lockUI(){
   document.querySelectorAll('#picker .chip').forEach(b=>addLk(b,!isFreeC(b.dataset.id)));

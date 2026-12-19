@@ -38,6 +38,13 @@ const CONTACT_LINKS = [
   { key: 'youtube', glyph: 'YT', label: 'YouTube', value: '@chale_mukul7', url: 'https://youtube.com/@chale_mukul7?si=fNWGKMVEPmeBu_rw' },
   { key: 'email', glyph: '@', label: 'Email', value: 'aggarwal7m@gmail.com', url: 'mailto:aggarwal7m@gmail.com' },
 ];
+const LEGAL_LINKS = [
+  { label: 'Terms & Conditions', url: '/legal/terms.html' },
+  { label: 'Privacy Policy', url: '/legal/privacy.html' },
+  { label: 'Cancellation & Refund', url: '/legal/refund.html' },
+  { label: 'Shipping & Exchange', url: '/legal/shipping.html' },
+  { label: 'Contact Us', url: '/legal/contact.html' },
+];
 const MAX_W = 1160;
 
 function useWebFonts() {
@@ -213,10 +220,10 @@ export default function ModelsHomeScreen({ navigation }) {
               </Text>
               <View style={s.ctas}>
                 <Btn title="Explore models" icon={<Arrow color="#fff" />} onPress={() => scrollTo('models')} />
-                <Btn title="Start with the cardiac cycle" variant="ghost" onPress={() => openModel(MODELS[0])} />
+                <Btn title="Start with the Heart Murmur Lab" variant="ghost" onPress={() => openModel(MODELS.find((m) => m.id === 'heart-sounds') || MODELS[0])} />
               </View>
               <View style={s.trust}>
-                {['Free, no login', 'Works on phone', 'Sound, 3D and quizzes'].map((t) => (
+                {['Works on phone', 'Sound, 3D and quizzes'].map((t) => (
                   <View key={t} style={s.trustItem}>
                     <Check color={c.good} size={16} />
                     <Text style={{ color: c.muted, fontSize: 14, fontFamily: FONTS.body }}>{t}</Text>
@@ -453,7 +460,16 @@ export default function ModelsHomeScreen({ navigation }) {
                 <FooterLink key={contact.key} contact={contact} />
               ))}
             </View>
-            <View style={[s.footRow, { marginTop: 28 }]}>
+            <View style={s.legalRow}>
+              {LEGAL_LINKS.map((l) => (
+                <Pressable key={l.url} onPress={() => Linking.openURL(l.url)}>
+                  {({ hovered }) => (
+                    <Text style={{ color: hovered ? c.sun : c.muted, fontSize: 14, fontFamily: FONTS.body }}>{l.label}</Text>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+            <View style={[s.footRow, { marginTop: 18 }]}>
               <Text style={{ color: c.muted, fontSize: 14 }}>© Aarambh. Simplified teaching models for learning only, not for clinical decisions.</Text>
               <Text style={{ color: c.muted, fontSize: 14 }}>Made with care for MBBS students</Text>
             </View>
@@ -819,6 +835,7 @@ const s = StyleSheet.create({
   footer: { borderTopWidth: 1, paddingTop: 28, paddingBottom: 40 },
   footRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 10, justifyContent: 'space-between' },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  legalRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 10, marginTop: 28 },
   contactLink: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
   contactBadge: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

@@ -12,6 +12,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "aarambhstudy.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -27,6 +29,12 @@
     "plugins": [
       "expo-secure-store",
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3e68c7e0-b293-44ca-bb50-0e498cc1b5e3"
+      }
+    },
+    "owner": "aarambhstudy"
   }
 }

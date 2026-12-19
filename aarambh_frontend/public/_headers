@@ -6,6 +6,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /labs/*
   Cache-Control: public, max-age=0, must-revalidate
+/legal/*
+  Cache-Control: public, max-age=0, must-revalidate
 /
   Cache-Control: public, max-age=0, must-revalidate
 
