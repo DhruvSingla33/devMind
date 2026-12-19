@@ -120,24 +120,46 @@
     }).join("");
     return '<div class="card"><div class="chart">' + bars + "</div></div>";
   }
-  function modelTable(title, rows) {
+  function modelTable(title, subtitle, rows) {
     var h = '<div class="section-title">' + esc(title) + "</div>";
+    if (subtitle) {
+      h += '<div class="muted" style="font-size:12.5px;margin:-6px 0 10px;max-width:760px">' + esc(subtitle) + "</div>";
+    }
     if (!rows || !rows.length) {
-      return h + '<div class="card" style="padding:16px;color:var(--muted)">No model usage in this period.</div>';
+      return h + '<div class="card" style="padding:16px;color:var(--muted)">No lab activity in this period.</div>';
     }
     var body = rows.map(function (m, i) {
+      var people = m.users || 0;
+      var finished = m.plays || 0;
+      // finished === 0 => people opened the lab but nobody completed a full run.
+      var finishedCell = finished === 0
+        ? '<span class="pill created">0 finished</span>'
+        : finished;
+      // How deeply each person engages: average completed runs per person.
+      var avgCell = finished === 0
+        ? '<span class="muted">—</span>'
+        : (finished / people).toFixed(1) + "×";
       return "<tr><td>" + (i + 1) + "</td><td>" + esc(m.name) + "</td><td>" +
-        (m.users || 0) + "</td><td>" + (m.plays || 0) + "</td></tr>";
+        people + "</td><td>" + finishedCell + "</td><td>" + avgCell + "</td></tr>";
     }).join("");
-    return h + '<div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th>Users</th><th>Completions</th></tr></thead><tbody>' +
-      body + "</tbody></table></div>";
+    return h + '<div class="table-wrap"><table><thead><tr>' +
+      "<th>#</th><th>Lab / activity</th><th>People</th><th>Times finished</th><th>Avg per person</th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table></div>";
   }
   // Re-renders both model tables (used on overview load and on period change).
   function renderModelTables(models) {
     models = models || {};
     $("m-tables").innerHTML =
-      modelTable("Most used models", models.top) +
-      modelTable("Models used by Pro users", models.proUsers);
+      modelTable(
+        "Most used labs",
+        "Ranked by how many different students opened each lab. “People” = distinct users who opened it. “Times finished” = total completed runs across everyone.",
+        models.top
+      ) +
+      modelTable(
+        "Labs used by Pro (paying) users",
+        "The same numbers, but counting only users on an active paid Pro plan — so you can see what your paying students actually use.",
+        models.proUsers
+      );
   }
   function loadModels(period) {
     $("m-tables").innerHTML = '<div class="center">Loading…</div>';
@@ -191,7 +213,12 @@
       html += statCard("3D model plays", e.modelPlays || 0, "");
       html += "</div>";
 
-      html += '<div class="section-title">Model usage</div>';
+      html += '<div class="section-title">Lab / model usage</div>';
+      html += '<div class="muted" style="font-size:13px;margin:-6px 0 14px;max-width:760px">' +
+        'Each row below is one interactive lab on the site (Diagnose the Patient, ABG Lab, ECG Lab, and so on). ' +
+        '<b>People</b> = how many different students opened that lab. <b>Times finished</b> = how many full runs were completed. ' +
+        'A lab that shows people but <b>“0 finished”</b> means students started it but nobody completed a run yet — worth a look.' +
+        "</div>";
       html += '<div style="margin-bottom:12px"><label style="margin:0 8px 0 0;color:var(--muted);font-size:13px">Period</label>' +
         '<select id="m-period" style="width:auto;display:inline-block;min-width:150px">' +
         '<option value="all">All time</option><option value="today">Today</option>' +
@@ -229,6 +256,19 @@
         tb.innerHTML = d.items.map(function (u) {
           var planCls = u.plan === "pro" ? "pro" : "free";
           var ver = u.isEmailVerified ? pill("yes", "yes") : pill("no", "no");
+          // Manual Pro-plan upsell on WhatsApp. Offered only to non-pro users
+          // who have a phone number; opens WhatsApp with the message prefilled.
+          var proWa = "";
+          if (u.plan !== "pro" && u.phone) {
+            var uwa = waUrl(u.phone,
+              "Hi " + (u.name || "there") + ", welcome to Aarambh Study! 🎉\n\n" +
+              "Upgrade to Aarambh Pro to unlock everything.\n\n" +
+              "YEAR END SALE IS LIVE\n" +
+              "❌999✅364 INR for 1 year\n" +
+              "less than 1 ruppee per day..\n" +
+              "https://aarambhstudy.in/");
+            if (uwa) proWa = ' <a class="row-btn" style="text-decoration:none" href="' + uwa + '" target="_blank" rel="noopener">WhatsApp</a>';
+          }
           return "<tr>" +
             "<td>" + esc(u.name) + "</td>" +
             "<td>" + (u.email ? esc(u.email) : '<span class="muted">—</span>') + "</td>" +
@@ -239,7 +279,7 @@
             "<td>" + ver + "</td>" +
             "<td>" + fmtDate(u.createdAt) + "</td>" +
             "<td>" + fmtDate(u.lastLoginAt) + "</td>" +
-            '<td><button class="row-btn" data-id="' + esc(u._id) + '">View</button></td>' +
+            '<td><button class="row-btn" data-id="' + esc(u._id) + '">View</button>' + proWa + '</td>' +
             "</tr>";
         }).join("");
       }
@@ -291,9 +331,15 @@
           var remind = '<span class="muted">—</span>';
           if (p.status === "created") {
             var phone = user.phone || p.contact || "";
-            var wa = waUrl(phone, "Hi " + (user.name || "there") +
-              ", aapne Aarambh " + (p.type === "batch" ? "batch" : "Pro") +
-              " ka payment start kiya tha par complete nahi hua. Koi dikkat ho to bataiye, main help kar deta hoon 🙏");
+            var wa = waUrl(phone,
+              "I am founder of Aarambh study.\n" +
+              "You created payment for aarambh pro subscription, but didn't complete.\n\n" +
+              "Is there was any problem related to payment, then let me know, I will help you.\n\n" +
+              "And also...\n" +
+              "YEAR END SALE IS LIVE\n" +
+              "❌999✅364 INR for 1 year\n" +
+              "less than 1 ruppee per day..\n" +
+              "https://aarambhstudy.in/");
             remind = wa
               ? '<a class="row-btn" style="text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>'
               : '<span class="muted">no phone</span>';

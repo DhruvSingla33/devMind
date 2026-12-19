@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 // updates back out.
 export default function ModelFrame({
   id,
+  file,
   title,
   isDark,
   unlocked,
@@ -47,9 +48,11 @@ export default function ModelFrame({
     // with clean/pretty URLs rewrites /models/<id> -> /models/<id>.html on a
     // hard refresh and serves the bare standalone lab (dark theme, no back
     // button, Pro locked) instead of this React screen.
+    // `file` lets a model serve a differently-named HTML (e.g. a v2) while keeping
+    // its id/route/saved-state stable; falls back to the id when not set.
     setLoaded(false);
-    setSrc(`/labs/${id}.html`);
-  }, [id, seed]);
+    setSrc(`/labs/${file || id}.html`);
+  }, [id, file, seed]);
 
   // Listen for the lab posting its progress out.
   useEffect(() => {

@@ -9,6 +9,7 @@ const BASE_URL = 'https://aarambhstudy.in';
 
 export default function ModelFrame({
   id,
+  file,
   isDark,
   unlocked,
   paidUnlocked = false,
@@ -26,8 +27,12 @@ export default function ModelFrame({
     return `(function(){try{var s=${json};Object.keys(s).forEach(function(k){try{if(s[k]!=null)localStorage.setItem(k,s[k]);}catch(e){}});}catch(e){}})(); true;`;
   }, [seed]);
 
-  // Remount the WebView when the seed changes so the before-content script re-runs.
-  const webKey = useMemo(() => `${id}:${seedScript.length}`, [id, seedScript]);
+  // `file` lets a model serve a differently-named HTML (e.g. a v2) while keeping its
+  // id/route/saved-state stable; falls back to the id when not set.
+  const labFile = file || id;
+
+  // Remount the WebView when the seed or lab file changes so the before-content script re-runs.
+  const webKey = useMemo(() => `${labFile}:${seedScript.length}`, [labFile, seedScript]);
 
   const themeScript = `(function(){try{
     document.documentElement.setAttribute('data-theme', ${JSON.stringify(isDark ? 'dark' : 'light')});
@@ -62,7 +67,7 @@ export default function ModelFrame({
     <WebView
       key={webKey}
       ref={ref}
-      source={{ uri: `${BASE_URL}/labs/${id}.html` }}
+      source={{ uri: `${BASE_URL}/labs/${labFile}.html` }}
       style={{ flex: 1 }}
       originWhitelist={['*']}
       javaScriptEnabled

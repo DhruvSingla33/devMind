@@ -166,6 +166,7 @@ export default function ModelViewerScreen({ route, navigation }) {
         {!locked && seedReady ? (
           <ModelFrame
             id={m.id}
+            file={m.file}
             title={m.name}
             isDark={dark}
             unlocked={plan.isPro}
