@@ -1299,7 +1299,12 @@ const FREE_C=['normal','as','ar','ms','mr'],FREE_MAN=2,FREE_PAIRS=3,FREE_Q=4;
 const isFreeC=id=>PRO.on||FREE_C.includes(id);
 document.body.insertAdjacentHTML('beforeend',`<div id="proM" class="prom" hidden><div class="probox" role="dialog" aria-modal="true" aria-labelledby="proT"><button class="prox" aria-label="Close">×</button><div class="prost">⭐ PRO</div><h2 id="proT">Unlock Heart Murmur Lab Pro</h2><p id="proD"></p><ul><li>All 16 conditions: congenital defects, HCM, S3 and S4, and more valvular murmurs</li><li>All bedside maneuvers</li><li>Unlimited quiz questions</li><li>All compare pairs</li></ul><button class="probtn" id="proBuy">Upgrade to Pro</button><p class="prosm">Secure payment by UPI, card or net banking · cancel anytime.</p></div></div>`);
 if(!PRO.on)$('header h1').insertAdjacentHTML('beforebegin','<button class="gopro" id="goPro">⭐ Go Pro</button>');
-function showPro(msg){$('#proD').textContent=msg;$('#proM').hidden=false;}
+function showPro(msg){
+  // Inside the Aarambh app the shell shows its own Pro sheet, so route straight to
+  // it (like the other labs) instead of stacking our in-lab modal on top of it.
+  if(typeof LOCKCB==='function'){try{LOCKCB('Heart Murmur Lab',{title:'is a Pro model',sub:msg});return;}catch(e){}}
+  $('#proD').textContent=msg;$('#proM').hidden=false;
+}
 $('#proM').addEventListener('click',e=>{if(e.target.id==='proM'||e.target.classList.contains('prox'))$('#proM').hidden=true;});
 
 // Bridge to the host app's payment flow. The React shell (ModelFrame) calls

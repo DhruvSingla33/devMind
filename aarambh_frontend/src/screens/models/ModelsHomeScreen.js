@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -233,7 +233,11 @@ export default function ModelsHomeScreen({ navigation }) {
               {lastModel ? (
                 <Pressable onPress={() => openModel(lastModel)} style={[s.continue, { backgroundColor: c.surface, borderColor: c.line }]}>
                   <View style={s.contIc}>
-                    <SvgXml xml={THUMBS[lastModel.thumb]} width={44} height={44} />
+                    {lastModel.img ? (
+                      <Image source={lastModel.img} style={{ width: 44, height: 44, borderRadius: 10 }} resizeMode="cover" />
+                    ) : (
+                      <SvgXml xml={THUMBS[lastModel.thumb]} width={44} height={44} />
+                    )}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: c.muted, fontSize: 13 }}>Continue where you left off</Text>
@@ -664,8 +668,12 @@ function ModelCard({ m, width, onPress, isPro, paidOK }) {
   const badge = m.live ? (m.pro ? 'pro' : m.part ? 'part' : 'free') : 'soon';
   const body = (
     <>
-      <View style={{ height: 150 }}>
-        <SvgXml xml={THUMBS[m.thumb]} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+      <View style={{ height: 150, backgroundColor: m.img ? (m.imgBg || '#fdeee6') : undefined }}>
+        {m.img ? (
+          <Image source={m.img} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+        ) : (
+          <SvgXml xml={THUMBS[m.thumb]} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+        )}
       </View>
       {m.paid && !paidOK ? (
         <GradientPill style={s.badgeL}>★ Pro+</GradientPill>

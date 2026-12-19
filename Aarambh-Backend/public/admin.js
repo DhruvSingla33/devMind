@@ -331,8 +331,10 @@
           var remind = '<span class="muted">—</span>';
           if (p.status === "created") {
             var phone = user.phone || p.contact || "";
+            var firstName = (user.name || "").trim().split(/\s+/)[0];
             var wa = waUrl(phone,
-              "I am founder of Aarambh study.\n" +
+              "Hi " + (firstName || "there") + ",\n\n" +
+              "I am Mukul Singla, founder of Aarambh study.\n" +
               "You created payment for aarambh pro subscription, but didn't complete.\n\n" +
               "Is there was any problem related to payment, then let me know, I will help you.\n\n" +
               "And also...\n" +
