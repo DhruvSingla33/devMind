@@ -225,7 +225,6 @@ export default function ModelsHomeScreen({ navigation }) {
               </Text>
               <View style={s.ctas}>
                 <Btn title="Explore models" icon={<Arrow color="#fff" />} onPress={() => scrollTo('models')} />
-                {sm ? <Btn title="Notes" variant="ghost" onPress={goNotes} /> : null}
                 <Btn title="Start with the Heart Murmur Lab" variant="ghost" onPress={() => openModel(MODELS.find((m) => m.id === 'heart-sounds') || MODELS[0])} />
               </View>
               <View style={s.trust}>
@@ -471,6 +470,11 @@ export default function ModelsHomeScreen({ navigation }) {
               ))}
             </View>
             <View style={s.legalRow}>
+              <Pressable onPress={goNotes}>
+                {({ hovered }) => (
+                  <Text style={{ color: hovered ? c.sun : c.muted, fontSize: 14, fontFamily: FONTS.body }}>Notes</Text>
+                )}
+              </Pressable>
               {LEGAL_LINKS.map((l) => (
                 <Pressable key={l.url} onPress={() => Linking.openURL(l.url)}>
                   {({ hovered }) => (
