@@ -73,6 +73,9 @@ export default function ModelsHomeScreen({ navigation }) {
   const [last, setLast] = useState(null);
 
   const scrollTo = (key) => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[key] ?? 0) - 70), animated: true });
+  // Notes is an in-app screen (Blog route) — navigate within the SPA so there
+  // is no full-page reload and no new tab.
+  const goNotes = () => navigation.navigate('Blog');
   const mark = (key) => (e) => {
     offsets.current[key] = e.nativeEvent.layout.y;
   };
@@ -159,7 +162,7 @@ export default function ModelsHomeScreen({ navigation }) {
             {!sm ? <NavLink label="Models" onPress={() => scrollTo('models')} /> : null}
             {!sm ? <NavLink label="How it works" onPress={() => scrollTo('how')} /> : null}
             {!sm ? <NavLink label="About" onPress={() => scrollTo('about')} /> : null}
-            <NavLink label="Notes" onPress={() => Linking.openURL('/notes.html')} compact={xs} />
+            {!sm ? <NavLink label="Notes" onPress={goNotes} /> : null}
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
             <ThemeButton compact={xs} />
             {user ? (
@@ -222,6 +225,7 @@ export default function ModelsHomeScreen({ navigation }) {
               </Text>
               <View style={s.ctas}>
                 <Btn title="Explore models" icon={<Arrow color="#fff" />} onPress={() => scrollTo('models')} />
+                {sm ? <Btn title="Notes" variant="ghost" onPress={goNotes} /> : null}
                 <Btn title="Start with the Heart Murmur Lab" variant="ghost" onPress={() => openModel(MODELS.find((m) => m.id === 'heart-sounds') || MODELS[0])} />
               </View>
               <View style={s.trust}>

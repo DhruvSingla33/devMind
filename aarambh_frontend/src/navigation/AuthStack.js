@@ -1,7 +1,10 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ModelsHomeScreen from '../screens/models/ModelsHomeScreen';
 import ModelViewerScreen from '../screens/models/ModelViewerScreen';
+import BlogListScreen from '../screens/public/blog/BlogListScreen';
+import BlogPostScreen from '../screens/public/blog/BlogPostScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
@@ -21,6 +24,9 @@ export default function AuthStack() {
     <Stack.Navigator initialRouteName="Models" screenOptions={{ ...headerOptions, headerShown: false }}>
       <Stack.Screen name="Models" component={ModelsHomeScreen} options={{ title: 'Aarambh' }} />
       <Stack.Screen name="ModelViewer" component={ModelViewerScreen} />
+      {/* Notes (in-app study notes) — reachable for logged-out visitors too. */}
+      <Stack.Screen name="Blog" component={BlogListScreen} options={{ headerShown: Platform.OS !== 'web', title: 'Notes' }} />
+      <Stack.Screen name="BlogPost" component={BlogPostScreen} options={{ headerShown: Platform.OS !== 'web', title: 'Notes' }} />
       <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Log in' }} />
       <Stack.Screen name="Signup" component={SignupScreen} options={{ title: 'Sign up' }} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: 'Forgot password' }} />

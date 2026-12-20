@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aarambhstudy.in/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+
+  <!-- Study notes (static, crawlable articles) -->
+  <url><loc>https://aarambhstudy.in/blogs/abg-interpretation.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://aarambhstudy.in/blogs/ecg-interpretation.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://aarambhstudy.in/blogs/heart-murmurs.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://aarambhstudy.in/blogs/heart-sounds-auscultation.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://aarambhstudy.in/blogs/cardiac-cycle.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://aarambhstudy.in/blogs/echocardiography-findings.html</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>
+
+  <!-- Legal / info -->
+  <url><loc>https://aarambhstudy.in/legal/about.html</loc><priority>0.4</priority></url>
+  <url><loc>https://aarambhstudy.in/legal/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://aarambhstudy.in/legal/contact.html</loc><priority>0.3</priority></url>
+  <url><loc>https://aarambhstudy.in/legal/terms.html</loc><priority>0.2</priority></url>
+  <url><loc>https://aarambhstudy.in/legal/refund.html</loc><priority>0.2</priority></url>
+  <url><loc>https://aarambhstudy.in/legal/shipping.html</loc><priority>0.2</priority></url>
+</urlset>

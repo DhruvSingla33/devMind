@@ -22,6 +22,11 @@ const linking = {
       Models: '',
       ModelViewer: 'models/:id',
 
+      // Notes (in-app study notes). Note articles themselves are static files
+      // under /blogs/*.html; these routes are the in-app list and reader.
+      Blog: 'notes',
+      BlogPost: 'notes/:slug',
+
       Admin: {
         screens: {
           AdminHub: 'admin',

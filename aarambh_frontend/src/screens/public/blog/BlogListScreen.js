@@ -25,9 +25,9 @@ export default function BlogListScreen({ navigation }) {
       <PublicHeader activeKey="blog" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={[typography.h1, styles.title]}>Aarambh</Text>
+          <Text style={[typography.h1, styles.title]}>Notes</Text>
           <Text style={[typography.bodyMuted, styles.subtitle]}>
-            New way of medical study.
+            Exam-ready study notes — the written companion to Aarambh's interactive models.
           </Text>
         </View>
 

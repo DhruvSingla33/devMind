@@ -63,11 +63,9 @@ export default function PublicHeader({ activeKey = 'blog' }) {
   if (Platform.OS !== 'web') return null;
 
   const goHome = () => {
-    if (isAuthenticated) {
-      navigation.navigate('Tabs', { screen: 'Home' });
-    } else {
-      navigation.navigate('Models');
-    }
+    // The old tabbed shell was removed; the Models home now owns "/" for both
+    // logged-in and logged-out users.
+    navigation.navigate('Models');
   };
 
   const onNavigate = (key) => {

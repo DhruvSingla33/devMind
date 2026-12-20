@@ -78,50 +78,6 @@ const blogs = [
     tags: ['Medical', 'Article'],
   },
 
-  {
-    slug: 'cardiac-cycle-lab', // -> loads /blogs/cardiac-cycle-lab.html
-    title: 'Cardiac Cycle Lab',
-    excerpt:
-      'An interactive cardiac cycle lab: watch one heartbeat unfold with pressures, volumes, valves, ECG and heart sounds all in sync. Scrub the Wiggers diagram, change the heart rate, try diseases, then test yourself.',
-    date: '2026-11-27', // YYYY-MM-DD
-    author: 'Mukul',
-    authorUrl: 'https://www.instagram.com/chale_mukul',
-    tags: ['Medical', 'Interactive'],
-  },
-
-  {
-    slug: 'diagnose-the-patient', // -> loads /blogs/diagnose-the-patient.html
-    title: 'Diagnose the Patient',
-    excerpt:
-      'An interactive clinical game: meet a patient, ask history questions, examine and order tests — each move costs points — then make the diagnosis and earn up to three stars across 250 cases in Medicine, Surgery, OBGY and Pediatrics.',
-    date: '2026-11-26', // YYYY-MM-DD
-    author: 'Mukul',
-    authorUrl: 'https://www.instagram.com/chale_mukul',
-    tags: ['Medical', 'Interactive'],
-  },
-
-  {
-    slug: 'ecg-lab', // -> loads /blogs/ecg-lab.html
-    title: 'ECG Lab',
-    excerpt:
-      'An interactive ECG lab: pick a cardiac condition and watch the monitor, the conduction system and the 12-lead ECG respond together, all driven by the same simulated heart.',
-    date: '2026-11-25', // YYYY-MM-DD
-    author: 'Mukul',
-    authorUrl: 'https://www.instagram.com/chale_mukul',
-    tags: ['Medical', 'Interactive'],
-  },
-
-  {
-    slug: 'heart-murmur-lab', // -> loads /blogs/heart-murmur-lab.html
-    title: 'Heart Murmur Lab',
-    excerpt:
-      'An interactive lab to learn heart murmurs: pick a condition and press Listen. The valves, the abnormal blood flow and the sound trace all move in time with what you hear.',
-    date: '2026-11-23', // YYYY-MM-DD
-    author: 'Mukul',
-    authorUrl: 'https://www.instagram.com/chale_mukul',
-    tags: ['Medical', 'Interactive'],
-  },
-
   // Add more posts here, e.g.:
   // {
   //   slug: 'my-next-blog',
