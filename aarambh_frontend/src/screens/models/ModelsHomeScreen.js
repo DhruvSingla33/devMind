@@ -39,6 +39,7 @@ const CONTACT_LINKS = [
   { key: 'email', glyph: '@', label: 'Email', value: 'aggarwal7m@gmail.com', url: 'mailto:aggarwal7m@gmail.com' },
 ];
 const LEGAL_LINKS = [
+  { label: 'About Us', url: '/legal/about.html' },
   { label: 'Terms & Conditions', url: '/legal/terms.html' },
   { label: 'Privacy Policy', url: '/legal/privacy.html' },
   { label: 'Cancellation & Refund', url: '/legal/refund.html' },
