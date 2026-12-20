@@ -159,6 +159,7 @@ export default function ModelsHomeScreen({ navigation }) {
             {!sm ? <NavLink label="Models" onPress={() => scrollTo('models')} /> : null}
             {!sm ? <NavLink label="How it works" onPress={() => scrollTo('how')} /> : null}
             {!sm ? <NavLink label="About" onPress={() => scrollTo('about')} /> : null}
+            <NavLink label="Notes" onPress={() => Linking.openURL('/notes.html')} compact={xs} />
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
             <ThemeButton compact={xs} />
             {user ? (
