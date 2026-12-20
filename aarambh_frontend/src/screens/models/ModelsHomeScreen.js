@@ -114,7 +114,8 @@ export default function ModelsHomeScreen({ navigation }) {
   useFocusEffect(
     useCallback(() => {
       if (!user) return;
-      if (consumePendingUpgrade()) plan.openPay();
+      const pendingUp = consumePendingUpgrade();
+      if (pendingUp) plan.resumeUpgrade(pendingUp);
       else if (consumePendingTrial()) plan.startTrial();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user])
@@ -149,6 +150,24 @@ export default function ModelsHomeScreen({ navigation }) {
       {/* top announcement marquee — only for logged-out visitors; signed-in
           users get the plan-aware trial bar further down instead */}
       {TRIAL_ENABLED && !user ? <SignupMarquee onPress={() => navigation.navigate('Signup', { intent: 'trial' })} /> : null}
+
+      {/* Yearly sale strip — hidden for anyone already on paid Pro. Apply opens
+          checkout on Yearly with NEWYEAR2027 already applied (₹499 + confetti). */}
+      {!paidOK ? (
+        <LinearGradient colors={[c.sun, c.rose]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+          <View style={[wrap, s.trialBar, { paddingVertical: 8 }]}>
+            <Text style={[s.trialText, { color: '#fff', fontSize: xs ? 13 : 14 }]}>
+              🎉 Yearly sale is live — code NEWYEAR2027 for ₹200 off
+            </Text>
+            <Pressable
+              onPress={() => plan.resumeUpgrade({ billing: 'year', coupon: 'NEWYEAR2027' })}
+              style={s.trialBtn}
+            >
+              <Text style={[s.trialBtnText, { color: c.ink }]}>Apply coupon</Text>
+            </Pressable>
+          </View>
+        </LinearGradient>
+      ) : null}
 
       {/* nav */}
       <View style={[s.nav, { backgroundColor: c.bg, borderBottomColor: c.line }]}>
@@ -320,11 +339,14 @@ export default function ModelsHomeScreen({ navigation }) {
               onChange={plan.setBilling}
               options={[
                 { value: 'month', label: 'Monthly' },
-                { value: 'year', label: 'Yearly', save: 'Save 61%' },
+                { value: 'half', label: '6 months' },
+                { value: 'year', label: 'Yearly' },
               ]}
             />
           </View>
           <View style={[s.plans, width >= 760 && s.plansWide]}>
+            {/* Free plan card — hidden on small-screen web to keep pricing compact */}
+            {!sm ? (
             <View style={[s.plan, { backgroundColor: c.surface, borderColor: c.line }, width >= 760 && { flex: 1 }]}>
               <Text style={D({ fontSize: 24, fontWeight: '800' })}>Free</Text>
               <Text style={T(tagline(c))}>Everything you need to get started.</Text>
@@ -364,6 +386,7 @@ export default function ModelsHomeScreen({ navigation }) {
                 }
               />
             </View>
+            ) : null}
             <LinearGradient
               colors={[c.sun, c.rose, c.indigo]}
               start={{ x: 0, y: 0 }}
@@ -380,7 +403,21 @@ export default function ModelsHomeScreen({ navigation }) {
                     <Text style={{ color: c.muted, fontSize: 17, textDecorationLine: 'line-through' }}>{PRICE[plan.billing].was}</Text>
                   ) : null}
                 </View>
-                <Text style={[s.permonth, { color: c.good }]}>{PRICE[plan.billing].mo}</Text>
+                {PRICE[plan.billing].mo ? (
+                  <Text style={[s.permonth, { color: c.good }]}>{PRICE[plan.billing].mo}</Text>
+                ) : null}
+                {plan.billing === 'year' ? (
+                  <Pressable
+                    onPress={() => plan.resumeUpgrade({ billing: 'year', coupon: 'NEWYEAR2027' })}
+                    style={Platform.OS === 'web' ? { outlineStyle: 'none' } : null}
+                  >
+                    {({ hovered }) => (
+                      <Text style={{ color: c.sun, fontSize: 13, fontWeight: '800', marginTop: 2, textDecorationLine: hovered ? 'underline' : 'none' }}>
+                        🎉 Use code NEWYEAR2027 for ₹200 off
+                      </Text>
+                    )}
+                  </Pressable>
+                ) : null}
                 <View style={s.ul}>
                   {PRO_FEATURES.map((f) => (
                     <View key={f.text} style={s.li}>
@@ -393,7 +430,28 @@ export default function ModelsHomeScreen({ navigation }) {
                     </View>
                   ))}
                 </View>
-                <Btn title={isPro ? 'You’re on Pro ✓' : 'Go Pro'} full style={{ marginTop: 'auto' }} onPress={plan.openPay} />
+                {/* Coupon box right above Go Pro (yearly only): tapping Apply opens
+                    checkout with NEWYEAR2027 already applied (₹499 + confetti). */}
+                {plan.billing === 'year' && !isPro ? (
+                  <View style={[s.coupBox, { borderColor: c.sun }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: c.ink, fontSize: 14, fontWeight: '800' }}>🎉 NEWYEAR2027</Text>
+                      <Text style={{ color: c.muted, fontSize: 13, marginTop: 2 }}>Get ₹200 off · pay just ₹499</Text>
+                    </View>
+                    <Pressable
+                      onPress={() => plan.resumeUpgrade({ billing: 'year', coupon: 'NEWYEAR2027' })}
+                      style={[s.coupApplyBtn, { backgroundColor: c.sun }]}
+                    >
+                      <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Apply</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+                <Btn
+                  title={isPro ? 'You’re on Pro ✓' : 'Go Pro'}
+                  full
+                  style={{ marginTop: plan.billing === 'year' && !isPro ? 0 : 'auto' }}
+                  onPress={plan.openPay}
+                />
                 <Text style={{ color: c.muted, fontSize: 13, textAlign: 'center', marginTop: 8 }}>Cancel anytime · Secure payment by UPI or card</Text>
               </View>
               <GradientPill style={s.pop}>Most popular</GradientPill>
@@ -854,6 +912,8 @@ const s = StyleSheet.create({
   footRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 10, justifyContent: 'space-between' },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legalRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 10, marginTop: 28 },
+  coupBox: { marginTop: 'auto', marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 14, paddingVertical: 10, paddingLeft: 14, paddingRight: 10 },
+  coupApplyBtn: { borderRadius: 10, paddingVertical: 9, paddingHorizontal: 18 },
   contactLink: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
   contactBadge: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });

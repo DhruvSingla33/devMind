@@ -7,6 +7,7 @@ import { Payment } from '../models/payment.model.js';
 import { User } from '../models/user.model.js';
 import { enrollUser } from '../models/enrollment.model.js';
 import { PRO_PLANS, TRIAL_DAYS, TRIAL_ENABLED, trialExpiry } from '../constants/plans.js';
+import { resolveCoupon } from '../constants/coupons.js';
 import { envConfig } from '../config/env.config.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -128,11 +129,20 @@ export const createOrder = asyncHandler(async (req, res) => {
   );
 });
 
-// POST /payments/pro/orders  { plan: 'month' | 'year' }
+// POST /payments/pro/orders  { plan: 'month' | 'half' | 'year', couponCode?: string }
 export const createProOrder = asyncHandler(async (req, res) => {
-  const { plan } = req.body;
+  const { plan, couponCode } = req.body;
   const planConfig = PRO_PLANS[plan];
-  if (!planConfig) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Choose a monthly or yearly plan');
+  if (!planConfig) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Choose a monthly, 6-month or yearly plan');
+
+  // A coupon was typed: it must be a real code that applies to THIS plan, else
+  // we reject rather than silently charging full price (so the buyer is never
+  // surprised). resolveCoupon handles case/whitespace and the plan check.
+  let coupon = null;
+  if (couponCode && String(couponCode).trim()) {
+    coupon = resolveCoupon(couponCode, plan);
+    if (!coupon) throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'This code is not valid for the selected plan');
+  }
 
   // Block only a *paid* active Pro. A user on the free signup trial is still
   // flagged plan:'pro', but they must be able to upgrade to a real plan — so
@@ -146,19 +156,23 @@ export const createProOrder = asyncHandler(async (req, res) => {
     throw new ApiError(HTTP_STATUS.CONFLICT, 'You are already on Aarambh Pro');
   }
 
-  // Amount is read from the server-side plan config, never from the client.
-  const amount = planConfig.amount;
+  // Amount is read from the server-side plan config, never from the client, then
+  // the coupon's flat discount is subtracted (floored at Razorpay's ₹1 minimum).
+  const appliedCode = coupon ? String(couponCode).trim().toUpperCase() : null;
+  const discount = coupon ? coupon.discountPaise : 0;
+  const amount = Math.max(planConfig.amount - discount, 100);
   const order = await getRazorpay().orders.create({
     amount,
     currency: 'INR',
     receipt: `pro_${Date.now()}`,
-    notes: { userId: String(req.user._id), plan },
+    notes: { userId: String(req.user._id), plan, coupon: appliedCode || '' },
   });
 
   await Payment.create({
     user: req.user._id,
     type: 'pro',
     plan,
+    coupon: appliedCode,
     amount: amount / 100, // stored in rupees (Razorpay order uses paise)
     currency: order.currency,
     razorpayOrderId: order.id,

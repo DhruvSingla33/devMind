@@ -86,8 +86,17 @@ export const MODELS = [
 export const FILTERS = ['All', 'Physiology', 'Medicine', 'Anatomy', 'Coming soon'];
 
 export const PRICE = {
-  month: { p: 59, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
-  year: { p: 364, label: 'yearly', per: '/ year', was: '₹708', mo: 'Less than ₹1 per day' },
+  month: { p: 99, label: 'monthly', per: '/ month', was: '', mo: 'Billed every month' },
+  half: { p: 399, label: '6 months', per: '/ 6 months', was: '₹594', mo: 'About ₹67 per month' },
+  year: { p: 699, label: 'yearly', per: '/ year', was: '₹1,188', mo: '' },
+};
+
+// Display-only mirror of the server's coupons (Aarambh-Backend/src/constants/
+// coupons.js). `off` is the flat ₹ discount; `plans` are the PRICE keys it works
+// on. The actual charged amount is always recomputed by the backend — this is
+// only so the pay sheet can show the discount before the user pays.
+export const COUPONS = {
+  NEWYEAR2027: { off: 200, plans: ['year'], label: '₹200 off' },
 };
 
 export const FREE_FEATURES = [
