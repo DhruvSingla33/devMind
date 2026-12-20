@@ -1,0 +1,25 @@
+# === Dependencies ===
+node_modules/
+
+# === Expo / build output ===
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# === Logs & debug ===
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# === Local env files (secrets) ===
+.env
+.env*.local
+
+# === OS / editor ===
+.DS_Store
+Thumbs.db
+
+# === Temp ===
+_tmp_*
