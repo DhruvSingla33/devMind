@@ -9,6 +9,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { useBreakpoint } from '../../theme/responsive';
 import { FONTS, usePalette } from './aarambhPalette';
 import { FAQS, FILTERS, FREE_FEATURES, MODELS, PRICE, PRO_FEATURES, STEPS, WHY, filterModels } from './modelsData';
+import { prefetchLab } from './labPrefetch';
 import { getItem } from './modelsStore';
 import { THUMBS } from './thumbs';
 import { usePlanSheets } from './PlanSheets';
@@ -129,6 +130,9 @@ export default function ModelsHomeScreen({ navigation }) {
       plan.showWall(m);
       return;
     }
+    // Start downloading the lab now so it's (mostly) cached by the time the
+    // viewer has fetched saved progress and mounts the iframe.
+    prefetchLab(m);
     navigation.navigate('ModelViewer', { id: m.id });
   };
 

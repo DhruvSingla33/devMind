@@ -110,6 +110,33 @@ export default function ModelFrame({
     setLoaded(true);
   }, [sync]);
 
+  // Reveal as soon as the lab's document has been parsed and its scripts have
+  // run (readyState 'interactive'), instead of waiting for the iframe's full
+  // `load` event. `load` also waits for every async/third-party script (the
+  // AdSense tag in each lab) and images, which on the live site held the model
+  // behind "Loading…" long after it was ready. Every lab sets itself up (and
+  // defines aarambhLock) in inline scripts during parsing, so sync() works the
+  // same here as it does in onLoad. onLoad still runs afterwards as before.
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  useEffect(() => {
+    if (!src || loaded) return undefined;
+    const target = new URL(src, window.location.href).href;
+    const timer = setInterval(() => {
+      try {
+        const d = ref.current?.contentDocument;
+        // Skip the initial about:blank document, which is already 'complete'.
+        if (!d || d.location.href !== target || d.readyState === 'loading') return;
+        clearInterval(timer);
+        syncRef.current();
+        setLoaded(true);
+      } catch {
+        // cross-origin or not ready yet; onLoad remains the fallback
+      }
+    }, 30);
+    return () => clearInterval(timer);
+  }, [src, loaded]);
+
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <iframe

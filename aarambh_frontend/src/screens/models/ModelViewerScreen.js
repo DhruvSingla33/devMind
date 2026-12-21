@@ -5,6 +5,7 @@ import { FONTS, usePalette } from './aarambhPalette';
 import { getModel } from './modelsData';
 import { markSeen } from './modelsStore';
 import ModelFrame from './ModelFrame';
+import { prefetchLab } from './labPrefetch';
 import { usePlanSheets } from './PlanSheets';
 import { useAuth } from '../../context/AuthContext';
 import { getProgress, saveProgress } from '../../api/progress.api';
@@ -46,6 +47,13 @@ export default function ModelViewerScreen({ route, navigation }) {
   const [seedReady, setSeedReady] = useState(false);
   const saveTimer = useRef(null);
   const pending = useRef(null);
+
+  // Download the lab HTML in parallel with the progress fetch below (covers a
+  // direct link / refresh to /models/:id, where the home-screen tap prefetch
+  // never ran). Locked models aren't loaded, so don't fetch those.
+  useEffect(() => {
+    if (m && !locked) prefetchLab(m);
+  }, [m, locked]);
 
   // Fetch this user's saved progress for the model, then let the frame load.
   useEffect(() => {
