@@ -64,13 +64,14 @@ export default function ModelsHomeScreen({ navigation }) {
   useWebFonts();
   const { c } = usePalette();
   const { width } = useBreakpoint();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const scrollRef = useRef(null);
   const offsets = useRef({});
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [seen, setSeen] = useState([]);
   const [last, setLast] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const scrollTo = (key) => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[key] ?? 0) - 70), animated: true });
   // Notes is an in-app screen (Blog route) — navigate within the SPA so there
@@ -163,7 +164,7 @@ export default function ModelsHomeScreen({ navigation }) {
               onPress={() => plan.resumeUpgrade({ billing: 'year', coupon: 'NEWYEAR2027' })}
               style={s.trialBtn}
             >
-              <Text style={[s.trialBtnText, { color: c.ink }]}>Apply coupon</Text>
+              <Text style={s.trialBtnText}>Apply coupon</Text>
             </Pressable>
           </View>
         </LinearGradient>
@@ -181,14 +182,15 @@ export default function ModelsHomeScreen({ navigation }) {
             {!sm ? <NavLink label="Models" onPress={() => scrollTo('models')} /> : null}
             {!sm ? <NavLink label="How it works" onPress={() => scrollTo('how')} /> : null}
             {!sm ? <NavLink label="About" onPress={() => scrollTo('about')} /> : null}
-            {!sm ? <NavLink label="Notes" onPress={goNotes} /> : null}
+            {/* {!sm ? <NavLink label="Notes" onPress={goNotes} /> : null} */}
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
             <ThemeButton compact={xs} />
             {user ? (
-              <Pressable onPress={() => navigation.navigate('Profile')} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
+              <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
                 <LinearGradient colors={[c.sun, c.rose]} style={s.ini}>
                   <Text style={{ color: '#fff', fontWeight: '800' }}>{(user.name || 'S').trim()[0].toUpperCase()}</Text>
                 </LinearGradient>
+                <PlanBadge pro={isPro} />
               </Pressable>
             ) : (
               <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, xs && { paddingHorizontal: 12, paddingVertical: 7 }, { backgroundColor: c.ink }]}>
@@ -197,10 +199,34 @@ export default function ModelsHomeScreen({ navigation }) {
             )}
           </View>
         </View>
+
+        {/* account dropdown — anchored under the nav (not the screen top) so it
+            stays put whether or not the sale/trial strips are showing */}
+        {menuOpen && user ? (
+          <View style={[s.menu, { top: '100%', marginTop: 8, backgroundColor: c.surface, borderColor: c.line }]}>
+            <Text style={D({ fontSize: 18, fontWeight: '700' })}>{user.name}</Text>
+            <Text style={{ color: c.muted }}>
+              {user.phone ? (user.phone.startsWith('+') ? user.phone : `+91 ${user.phone}`) : user.email}
+            </Text>
+            <View style={{ marginTop: 8 }}>
+              <PlanBadge pro={isPro} long={isPro ? 'Pro plan' : 'Free plan'} />
+            </View>
+            <View style={[s.hr, { backgroundColor: c.line }]} />
+            {!isPro ? <MenuItem label="Upgrade to Pro" onPress={() => { setMenuOpen(false); plan.openPay(); }} /> : null}
+            <MenuItem label="View plans" onPress={() => { setMenuOpen(false); scrollTo('pricing'); }} />
+            <MenuItem
+              label="Log out"
+              onPress={async () => {
+                setMenuOpen(false);
+                await logout();
+                plan.toast('Logged out');
+              }}
+            />
+          </View>
+        ) : null}
       </View>
 
-
-      <ScrollView ref={scrollRef}>
+      <ScrollView ref={scrollRef} onScrollBeginDrag={() => setMenuOpen(false)}>
         {/* free-trial banner: active trial, expired trial, or an offer to start
             one for an eligible user who hasn't used theirs yet */}
         {(() => {
@@ -218,7 +244,7 @@ export default function ModelsHomeScreen({ navigation }) {
               <View style={[wrap, s.trialBar]}>
                 <Text style={[s.trialText, { color: '#fff' }]}>{cfg.text}</Text>
                 <Pressable onPress={cfg.onPress} disabled={plan.startingTrial} style={s.trialBtn}>
-                  <Text style={[s.trialBtnText, { color: c.ink }]}>{cfg.btn}</Text>
+                  <Text style={s.trialBtnText}>{cfg.btn}</Text>
                 </Pressable>
               </View>
             </View>
@@ -822,7 +848,7 @@ const s = StyleSheet.create({
   trialBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, flexWrap: 'wrap' },
   trialText: { flex: 1, minWidth: 180, fontFamily: FONTS.body, fontSize: 14, fontWeight: '700' },
   trialBtn: { backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  trialBtnText: { fontFamily: FONTS.body, fontSize: 13, fontWeight: '800' },
+  trialBtnText: { fontFamily: FONTS.body, fontSize: 13, fontWeight: '800', color: '#1a1026' },
   nav: { borderBottomWidth: 1, zIndex: 20 },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 62 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1, minWidth: 0 },

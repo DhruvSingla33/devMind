@@ -22,6 +22,16 @@
     return "₹" + v.toLocaleString("en-IN");
   }
   function pill(text, cls) { return '<span class="pill ' + cls + '">' + esc(text) + "</span>"; }
+  // Current Aarambh Pro prices for the WhatsApp messages below. This is a
+  // static admin file, so it can't import the server's constants. Keep it in
+  // sync with src/constants/plans.js (PRO_PLANS) and coupons.js (COUPONS).
+  var PRO_PRICING_MSG =
+    "🎉 YEARLY SALE IS LIVE\n" +
+    "Yearly: ❌₹699 ✅₹499 with code NEWYEAR2027\n" +
+    "6 months: ₹399\n" +
+    "Monthly: ₹99\n\n" +
+    "https://aarambhstudy.in/";
+
   // Build a click-to-chat wa.me link (opens WhatsApp with a prefilled message).
   function waUrl(phone, text) {
     var digits = String(phone || "").replace(/\D/g, "");
@@ -263,10 +273,7 @@
             var uwa = waUrl(u.phone,
               "Hi " + (u.name || "there") + ", welcome to Aarambh Study! 🎉\n\n" +
               "Upgrade to Aarambh Pro to unlock everything.\n\n" +
-              "YEAR END SALE IS LIVE\n" +
-              "❌999✅364 INR for 1 year\n" +
-              "less than 1 ruppee per day..\n" +
-              "https://aarambhstudy.in/");
+              PRO_PRICING_MSG);
             if (uwa) proWa = ' <a class="row-btn" style="text-decoration:none" href="' + uwa + '" target="_blank" rel="noopener">WhatsApp</a>';
           }
           return "<tr>" +
@@ -338,10 +345,7 @@
               "You created payment for aarambh pro subscription, but didn't complete.\n\n" +
               "Is there was any problem related to payment, then let me know, I will help you.\n\n" +
               "And also...\n" +
-              "YEAR END SALE IS LIVE\n" +
-              "❌999✅364 INR for 1 year\n" +
-              "less than 1 ruppee per day..\n" +
-              "https://aarambhstudy.in/");
+              PRO_PRICING_MSG);
             remind = wa
               ? '<a class="row-btn" style="text-decoration:none" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>'
               : '<span class="muted">no phone</span>';

@@ -4,7 +4,15 @@ import { useNavigation } from '@react-navigation/native';
 import { radius, shadow, spacing } from '../theme/theme';
 import { useTheme, useThemedStyles } from '../theme/ThemeContext';
 import { useBreakpoint } from '../theme/responsive';
-import Logo from './Logo';
+import { SvgXml } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
+
+// Same heartbeat brand mark as the Models home nav (ModelsHomeScreen.js), so the
+// auth pages match the new design instead of the old "A" logo. The gradient
+// tile is a LinearGradient View rather than an SVG <linearGradient>: on web an
+// SVG url(#id) gradient can fail to paint when the screen is reached by
+// in-app navigation (it only showed after a hard refresh).
+const BRAND_PATH_SVG = `<svg viewBox="0 0 40 40"><path d="M6 23 H13 L16 15 L20 30 L24 10 L27 23 H34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 // The floating-card auth layout used by the web variant of Login/Signup/etc.
 // Uses the app's shared theme tokens (colors.js) so it follows the same
@@ -19,7 +27,16 @@ export function AuthCard({ title, subtitle, children, footer, onLogoPress }) {
   // let it fill the screen edge-to-edge instead (same 620 breakpoint the models
   // flow uses). Desktop keeps the centered card.
   const fullScreen = (width ?? 0) < 620;
-  const logo = <Logo size="md" align="column" />;
+  const logo = (
+    <LinearGradient
+      colors={['#ff7a1a', '#ff4f6d']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ alignSelf: 'center', width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <SvgXml xml={BRAND_PATH_SVG} width={52} height={52} />
+    </LinearGradient>
+  );
 
   const goBack = () => {
     if (navigation.canGoBack()) navigation.goBack();

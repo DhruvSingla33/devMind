@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { Platform } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import * as Crypto from 'expo-crypto';
@@ -81,6 +82,61 @@ export function AuthProvider({ children }) {
     if (user) saveUser(user);
     else clearUser();
   }, [user, isBootstrapping]);
+
+  // Web: keep this tab in step with the session actually stored in the browser.
+  // localStorage is shared by every tab, but each tab's React state is not.
+  // Mobile Chrome restores old tabs from memory without reloading them, so a
+  // tab opened earlier with a free account kept showing that account even after
+  // the user signed into their Pro account elsewhere. The stored tokens now
+  // belonged to Pro, but the screen still showed free. Re-read storage + /me
+  // whenever the tab comes back into view, and whenever another tab changes
+  // the session.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+    // Only swap the user object when something really changed. A fresh object
+    // on every tab focus would remount the model viewer's iframe.
+    const apply = (next) =>
+      setUser((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    let running = false;
+    const resync = async () => {
+      if (running) return;
+      running = true;
+      try {
+        const token = await getAccessToken();
+        if (!token) {
+          apply(null);
+          return;
+        }
+        const cached = await getCachedUser();
+        if (cached) apply(cached);
+        try {
+          apply(await authApi.getMe());
+        } catch {
+          // Offline or a temporary error: keep the cached profile. A dead
+          // session is already handled by the API client's 401 → logout path.
+        }
+      } finally {
+        running = false;
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') resync();
+    };
+    const onPageShow = (e) => {
+      if (e.persisted) resync();
+    };
+    const onStorage = (e) => {
+      if (e.key === null || e.key === 'aarambh_access_token' || e.key === 'aarambh_user') resync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   // Log the user out automatically if the refresh token is ever rejected.
   useEffect(() => {

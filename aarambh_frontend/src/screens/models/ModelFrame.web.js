@@ -77,6 +77,14 @@ export default function ModelFrame({
     }
   }, [settingsTick]);
 
+  // Publish the app theme on the parent window. Each lab's <head> reads
+  // window.parent.__aarambhTheme and sets data-theme BEFORE its scripts draw,
+  // so canvases never paint in the OS colour scheme first and then flip to the
+  // app's theme a moment later (the "random theme change" when opening a model
+  // whenever the OS scheme differs from the app's). Runs during render so it's
+  // set before the iframe's src is ever assigned.
+  window.__aarambhTheme = isDark ? 'dark' : 'light';
+
   const sync = useCallback(() => {
     try {
       const w = ref.current?.contentWindow;

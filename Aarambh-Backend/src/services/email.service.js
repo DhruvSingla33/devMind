@@ -1,5 +1,7 @@
 import { Resend } from 'resend';
 import nodemailer from 'nodemailer';
+import { PRO_PLANS } from '../constants/plans.js';
+import { COUPONS } from '../constants/coupons.js';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM = process.env.EMAIL_FROM || 'Aarambh Learning <onboarding@resend.dev>';
@@ -35,6 +37,26 @@ const otpBlock = (otpCode) => `
 /**
  * Email templates
  */
+// Current Aarambh Pro prices for the reminder email, built from the server's
+// own PRO_PLANS + COUPONS so the email never drifts from what checkout charges.
+const rupees = (paise) => `₹${(paise / 100).toLocaleString('en-IN')}`;
+const proPricingHtml = () => {
+  const { month, half, year } = PRO_PLANS;
+  const yearCoupon = Object.entries(COUPONS).find(([, c]) => c.plans.includes('year'));
+  const rows = [
+    `Monthly — <strong>${rupees(month.amount)}</strong>`,
+    `6 months — <strong>${rupees(half.amount)}</strong>`,
+    yearCoupon
+      ? `Yearly — <s>${rupees(year.amount)}</s> <strong>${rupees(year.amount - yearCoupon[1].discountPaise)}</strong> with code <strong>${yearCoupon[0]}</strong>`
+      : `Yearly — <strong>${rupees(year.amount)}</strong>`,
+  ];
+  return `
+      <p style="font-size: 16px; color: #333; margin-bottom: 4px;"><strong>Aarambh Pro plans</strong></p>
+      <ul style="font-size: 16px; color: #333; margin-top: 0; padding-left: 20px;">
+        ${rows.map((r) => `<li>${r}</li>`).join('')}
+      </ul>`;
+};
+
 export const emailTemplates = {
   otp: (otpCode) => ({
     subject: 'Your Aarambh Verification OTP Code',
@@ -64,6 +86,7 @@ export const emailTemplates = {
       <p style="font-size: 16px; color: #333;">Hi ${name},</p>
       <p style="font-size: 16px; color: #333;">You started getting <strong>${label}</strong>${amount ? ` (₹${amount})` : ''} on Aarambh, but the payment didn't go through.</p>
       <p style="font-size: 16px; color: #333;">Pick up where you left off — open the Aarambh app and complete your purchase in a couple of taps.</p>
+      ${label === 'Aarambh Pro' ? proPricingHtml() : ''}
       <p style="font-size: 14px; color: #666;">Faced an issue or have a question? Just reply to this email and we'll help you out.</p>
     `),
   }),
