@@ -15,7 +15,9 @@ const paymentSchema = new mongoose.Schema(
       },
     },
     // Set only for type 'pro'.
-    plan: { type: String, enum: ['month', 'year', null], default: null },
+    plan: { type: String, enum: ['month', 'half', 'year', null], default: null },
+    // Coupon code applied to a 'pro' purchase (uppercased), null if none.
+    coupon: { type: String, default: null },
     amount: { type: Number, required: true }, // in rupees
     currency: { type: String, default: 'INR' },
     razorpayOrderId: { type: String, required: true, unique: true },

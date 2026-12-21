@@ -278,6 +278,7 @@ function WebSignup({ navigation, intent }) {
       }
     >
       {intent === 'trial' ? <TrialHighlight styles={styles} /> : null}
+      {intent === 'pro' ? <ProHighlight styles={styles} /> : null}
       <GoogleButton onPress={handleGoogleSignup} loading={isGoogleSubmitting} />
       <AuthDivider />
 
@@ -337,6 +338,7 @@ function NativeSignup({ navigation, intent }) {
         </Text>
 
         {intent === 'trial' ? <TrialHighlight styles={styles} /> : null}
+        {intent === 'pro' ? <ProHighlight styles={styles} /> : null}
 
         <TextField label="Full name" value={name} onChangeText={setName} placeholder="Jane Doe" />
         <PhoneField
@@ -395,6 +397,17 @@ function TrialHighlight({ styles }) {
     <View style={styles.trialBanner}>
       <Text style={styles.trialBannerIcon}>🎁</Text>
       <Text style={styles.trialBannerText}>A simple signup to start your 1-day free trial</Text>
+    </View>
+  );
+}
+
+// Shown when the visitor was sent here mid-checkout (intent 'pro'): one quick
+// signup and they land straight back on the payment sheet (coupon kept).
+function ProHighlight({ styles }) {
+  return (
+    <View style={styles.trialBanner}>
+      <Text style={styles.trialBannerIcon}>🔒</Text>
+      <Text style={styles.trialBannerText}>Do a simple signup to proceed to payment</Text>
     </View>
   );
 }

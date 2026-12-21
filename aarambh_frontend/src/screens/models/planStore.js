@@ -76,14 +76,20 @@ export function allowTrial(key) {
 // up swaps the whole nav stack (dropping any in-memory continuation). The
 // freshly-mounted landing screen reads this once on focus and opens the
 // payment sheet, so the flow stays: sign up → pay.
-let pendingUpgrade = false;
-export function setPendingUpgrade() {
-  pendingUpgrade = true;
+// Holds the in-progress upgrade across the signup nav-swap: null when none,
+// otherwise { billing, coupon } so the chosen plan and any applied coupon the
+// visitor set BEFORE logging in are restored and the pay sheet reopens exactly
+// where they left off. It's a module variable (not component state), so it
+// survives the whole nav stack being replaced at signup.
+let pendingUpgrade = null;
+export function setPendingUpgrade(payload = {}) {
+  pendingUpgrade = { billing: payload.billing || null, coupon: payload.coupon || null };
 }
 export function consumePendingUpgrade() {
-  if (!pendingUpgrade) return false;
-  pendingUpgrade = false;
-  return true;
+  if (!pendingUpgrade) return null;
+  const p = pendingUpgrade;
+  pendingUpgrade = null;
+  return p;
 }
 
 // Sibling of pendingUpgrade, set when a logged-out visitor taps "Start free

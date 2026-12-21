@@ -3,8 +3,9 @@
 // Amounts are in paise and must stay in sync with the frontend PRICE map in
 // aarambh_frontend/src/screens/models/modelsData.js.
 export const PRO_PLANS = {
-  month: { amount: 5900, label: 'monthly', durationMonths: 1 },
-  year: { amount: 36400, label: 'yearly', durationMonths: 12 },
+  month: { amount: 9900, label: 'monthly', durationMonths: 1 },
+  half: { amount: 39900, label: 'half-yearly', durationMonths: 6 },
+  year: { amount: 69900, label: 'yearly', durationMonths: 12 },
 };
 
 // Master switch for the whole complimentary signup trial feature. When false,
