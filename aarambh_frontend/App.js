@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import UpdateBanner from './src/components/UpdateBanner';
+import PhonePrompt from './src/components/PhonePrompt';
 import { AuthProvider } from './src/context/AuthContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
@@ -20,6 +21,8 @@ export default function App() {
           <RootNavigator />
           {/* Web only: offers an Update button when a newer deploy is live. */}
           <UpdateBanner />
+          {/* Asks signed-in users with no mobile on file (e.g. Google sign-ups) for one. */}
+          <PhonePrompt />
         </View>
       </AuthProvider>
     </ThemeProvider>

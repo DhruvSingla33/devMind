@@ -75,7 +75,10 @@ export default function ModelsHomeScreen({ navigation }) {
   const [last, setLast] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const scrollTo = (key) => scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[key] ?? 0) - 70), animated: true });
+  const scrollTo = (key) => {
+    setMenuOpen(false);
+    scrollRef.current?.scrollTo({ y: Math.max(0, (offsets.current[key] ?? 0) - 70), animated: true });
+  };
   // Notes is an in-app screen (Blog route) — navigate within the SPA so there
   // is no full-page reload and no new tab.
   const goNotes = () => navigation.navigate('Blog');
@@ -173,6 +176,17 @@ export default function ModelsHomeScreen({ navigation }) {
             </Pressable>
           </View>
         </LinearGradient>
+      ) : null}
+
+      {/* tap-outside catcher for the account dropdown: covers the screen below
+          the nav (zIndex 15 < nav's 20), so any tap outside closes the menu
+          while the avatar itself still toggles it */}
+      {menuOpen && user ? (
+        <Pressable
+          style={[StyleSheet.absoluteFill, { zIndex: 15 }, Platform.OS === 'web' && { cursor: 'default' }]}
+          onPress={() => setMenuOpen(false)}
+          accessibilityLabel="Close account menu"
+        />
       ) : null}
 
       {/* nav */}

@@ -17,7 +17,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aarambhstudy.in/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://aarambhstudy.in/api/v1",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "515646645196-8j9kl5khqv6t2sed1ffl5v06h3cpr1or.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -26,7 +27,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aarambhstudy.in/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://aarambhstudy.in/api/v1",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "515646645196-8j9kl5khqv6t2sed1ffl5v06h3cpr1or.apps.googleusercontent.com"
       }
     }
   },
