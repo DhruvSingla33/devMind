@@ -1,4 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import UpdateBanner from './src/components/UpdateBanner';
 import { AuthProvider } from './src/context/AuthContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
@@ -14,7 +16,11 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <ThemedStatusBar />
-        <RootNavigator />
+        <View style={{ flex: 1 }}>
+          <RootNavigator />
+          {/* Web only: offers an Update button when a newer deploy is live. */}
+          <UpdateBanner />
+        </View>
       </AuthProvider>
     </ThemeProvider>
   );

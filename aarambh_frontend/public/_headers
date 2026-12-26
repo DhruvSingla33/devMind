@@ -12,6 +12,10 @@
   Cache-Control: public, max-age=0, must-revalidate
 /
   Cache-Control: public, max-age=0, must-revalidate
+# Build id of the live deploy, polled by the web app's Update banner
+# (src/components/UpdateBanner.web.js). Must never be cached anywhere.
+/version.json
+  Cache-Control: no-store
 
 # Fingerprinted bundles and assets are safe to cache forever (their URLs change
 # on every build), so keep them fast.
