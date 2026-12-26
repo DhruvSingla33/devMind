@@ -48,6 +48,15 @@ export const MODELS = [
     tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'],
   },
   {
+    // JVP Lab — standalone HTML at /labs/jvp.html. 4 conditions + the 10-question quiz
+    // are free; the rest are locked inside the HTML itself (it has no aarambhLock hook yet).
+    id: 'jvp', part: true, name: 'JVP Lab', subj: 'Medicine · Cardiology', thumb: 'jvp', img: require('../../images/models/jvp.png'), imgBg: '#000000', live: true,
+    desc: 'Watch the a, c and v waves and x and y descents rise and fall with a moving heart, then compare TR, tamponade, complete heart block and more.',
+    feat: ['Animation', 'Quiz', 'Conditions'],
+    keys: 'jvp jugular venous pressure pulse waves a c v x y descent cannon tricuspid regurgitation stenosis tamponade constrictive pericarditis complete heart block atrial fibrillation kussmaul right heart failure neck veins ijv',
+    tips: ['Start with Learn to step through each wave', 'In Conditions, tap Breathing to see the JVP change', 'Tap any label on the heart to learn about it'],
+  },
+  {
     id: 'echo', part: true, name: 'EchoLab', subj: 'Medicine · Cardiology', thumb: 'echo', img: require('../../images/models/echo.png'), imgBg: '#0a1016', live: true,
     desc: 'Open a true-scale 3D heart for the normal echo or any pathology, with the matching standard echo views and clips underneath.',
     feat: ['3D', 'Ultrasound', '48 pathologies'],
@@ -76,15 +85,6 @@ export const MODELS = [
     tips: ['Type in the pH, pCO₂ and HCO₃ values', 'Read the step‑by‑step working, not just the verdict', 'Check whether compensation is appropriate'],
   },
   { id: 'lung', part: true, name: 'Lung Sounds Lab', subj: 'Medicine · Respiratory', thumb: 'lung', img: require('../../images/models/lung.png'), imgBg: '#0e1a1a', live: true, desc: 'Crackles, wheeze, stridor, bronchial breathing and pleural rub on a tap‑to‑listen chest.', feat: ['Sound'], keys: 'lung breath sounds crackles wheeze stridor respiratory chest bronchial pleural rub auscultation' },
-  {
-    // JVP Lab — standalone HTML at /labs/jvp.html. 4 conditions + the 10-question quiz
-    // are free; the rest are locked inside the HTML itself (it has no aarambhLock hook yet).
-    id: 'jvp', part: true, name: 'JVP Lab', subj: 'Medicine · Cardiology', thumb: 'jvp', img: require('../../images/models/jvp.png'), imgBg: '#000000', live: true,
-    desc: 'Watch the a, c and v waves and x and y descents rise and fall with a moving heart, then compare TR, tamponade, complete heart block and more.',
-    feat: ['Animation', 'Quiz', 'Conditions'],
-    keys: 'jvp jugular venous pressure pulse waves a c v x y descent cannon tricuspid regurgitation stenosis tamponade constrictive pericarditis complete heart block atrial fibrillation kussmaul right heart failure neck veins ijv',
-    tips: ['Start with Learn to step through each wave', 'In Conditions, tap Breathing to see the JVP change', 'Tap any label on the heart to learn about it'],
-  },
   { id: 'fetal', name: 'Fetal Circulation', subj: 'Physiology · OBGY', thumb: 'fetal', live: false, desc: 'Follow blood through the foramen ovale and ductus arteriosus, and watch what changes at birth.', feat: ['Animation'], keys: 'fetal circulation foramen ovale ductus arteriosus obgy paediatrics' },
   { id: 'ctg', name: 'CTG Lab', subj: 'OBGY', thumb: 'ctg', live: false, desc: 'Accelerations and early, late and variable decelerations with fetal heart sounds.', feat: ['Sound', 'Quiz'], keys: 'ctg cardiotocography fetal heart rate deceleration obgy labour' },
   { id: 'eye', name: 'Visual Pathway', subj: 'Anatomy · Ophthalmology', thumb: 'eye', live: false, desc: 'Tap a lesion anywhere along the pathway and see the field defect it causes.', feat: ['Interactive'], keys: 'visual pathway field defect hemianopia optic chiasma ophthalmology neuro' },

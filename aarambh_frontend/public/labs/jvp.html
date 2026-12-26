@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Jugular venous pulse model</title>
+<html lang="en"><head>
+<script>/* Aarambh app: adopt the parent app's theme before anything paints, so canvases never draw in the OS scheme first. No-op when opened standalone. */try{var __t=window.parent!==window&&window.parent.__aarambhTheme;if(__t==="dark"||__t==="light")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script><meta charset="utf-8"><title>Jugular venous pulse model</title>
 <meta name="description" content="Free jugular venous pulse (JVP) teaching model: four conditions with moving heart diagrams and a 10-question quiz.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
@@ -7,7 +8,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#555,#b8b8b8);--tint:light-dark(#f4f4f4,#141414);--line:light-dark(#cfcfcf,#3d3d3d);--hot:light-dark(#c81e1e,#ff7070);--sys:light-dark(#efefef,#1d1d1d);--ra:light-dark(#f3b4b8,#6a2329);--rv:light-dark(#fbdfe0,#3d1417);--blood:light-dark(#cf1626,#ff5c62);--def:light-dark(#0a55c4,#79b0ff);--def2:light-dark(#b5d0f7,#1f4a86);--mus:light-dark(#a3a3a3,#7a7a7a);--mid:#858585}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}.buy::after{content:"Pro"}:root.aarambh-pro .buy::after{content:"Coming soon"}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.band>*{max-width:1180px;margin-inline:auto}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800}h2{font-size:clamp(25px,3.4vw,34px);line-height:1.1;font-weight:800}h3{font-size:18px;line-height:1.3}
 button,select{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;border-radius:10px;padding:8px 16px;cursor:pointer}
@@ -91,6 +92,11 @@ const EX={3:'tr',4:'ts',5:'ph',6:'tamp',7:'con',8:'big',9:'svc',10:'asd',11:'low
 const BUY='';
 // display-only lock: free condition numbers and the free 10-question set
 const FREE=[0,1,3,6],FREEQ=[0,1,2,3,4,5,6,7,8,9],LOCK='<svg class="lk" viewBox="0 0 20 22" aria-hidden="true"><path d="M5.500 10V6.500a4.500 4.500 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="2.500" y="9.500" width="15" height="11" rx="2.500" fill="currentColor"/></svg>',free=j=>FREE.includes(j);
+// Aarambh app hook (same contract as the other labs): pro = user has Pro, upg(name, info) opens the app's Pro sheet.
+// This free build only ships the free conditions and quiz, so for Pro users the rest show as "Coming soon".
+let PRO=false,UPG=null;
+const PRO_SUB='Free in JVP Lab: normal, atrial fibrillation, tricuspid regurgitation and cardiac tamponade, plus the 10-question quiz. Pro adds 14 more conditions with moving heart diagrams, the full 38-question quiz and separate trace, knowledge and case quizzes.';
+window.aarambhLock=function(pro,upg){PRO=!!pro;UPG=upg||null;document.documentElement.classList.toggle('aarambh-pro',PRO)};
 let mode='learn',step=0,quiz=false,qz=null;
 const EASY=["A low level that moves gently: two small rises and two small falls with each heartbeat.", "The upper chambers quiver instead of squeezing. One wave goes missing and the beat is uneven.", "", "The valve between the right chambers leaks, so each heartbeat pushes a big wave back up the neck.", "", "", "Fluid around the heart squeezes it. The heart struggles to fill and the neck veins become very full.", "", "", "", "", "", "", "", "", "", "", ""];
 const URG=[6,9,12,15,16],GR=[['Start here',[0]],['Heart rhythm',[1,2,13,16]],['Valves and chambers',[3,4,5,17,15,8,12,14,10]],['Heart being squeezed',[6,7]],['Very full or very empty veins',[9,11]]],ORD=GR.flatMap(g=>g[1]);
@@ -202,7 +208,7 @@ $('sl').innerHTML=SL.map(([k,n,u,a,b,s])=>`<label for="s-${k}"><span>${n}</span>
 const sync=()=>SL.forEach(([k,,u])=>{$('s-'+k).value=p[k];$('o-'+k).textContent=p[k]+' '+u});
 SL.forEach(([k])=>$('s-'+k).addEventListener('input',e=>{p[k]=+e.target.value;sync();draw()}));
 $('cmp').innerHTML=GR.filter(g=>g[1].some(free)).map(([g,l])=>`<optgroup label="${g}">${l.filter(free).map(j=>`<option value="${j}" >${C[j].n}</option>`).join('')}</optgroup>`).join('');
-$('all').innerHTML=[...ORD].sort((a,b)=>free(b)-free(a)).map(j=>{const c=C[j];if(!free(j))return`<button class="locked" data-pro="${j}">${LOCK}<span>${c.n}</span><small class="buy">Buy Pro</small></button>`;const q={...N,...c.p},T=c.hb?4:2.4,b=beats(c,q,T);return`<button data-j="${j}">${c.n}<svg viewBox="0 0 240 96" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="240" y1="58" y2="58" stroke="var(--hot)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${path(t=>92-val(c,q,b,t)*4.2,T,t=>240*t/T,200)}" fill="none" stroke="var(--ink)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><small>${c.s}</small></button>`}).join('');
+$('all').innerHTML=[...ORD].sort((a,b)=>free(b)-free(a)).map(j=>{const c=C[j];if(!free(j))return`<button class="locked" data-pro="${j}">${LOCK}<span>${c.n}</span><small class="buy"></small></button>`;const q={...N,...c.p},T=c.hb?4:2.4,b=beats(c,q,T);return`<button data-j="${j}">${c.n}<svg viewBox="0 0 240 96" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="240" y1="58" y2="58" stroke="var(--hot)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${path(t=>92-val(c,q,b,t)*4.2,T,t=>240*t/T,200)}" fill="none" stroke="var(--ink)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><small>${c.s}</small></button>`}).join('');
 function ui(){const c=C[i],L=mode==='learn',E=mode==='conditions',Q=quiz=mode==='quiz';
  document.querySelectorAll('#tabs button').forEach(e=>{if(e.dataset.m===mode)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});
  document.querySelectorAll('[data-in]').forEach(e=>e.hidden=!e.dataset.in.split(' ').includes(mode));
@@ -234,7 +240,7 @@ const mix=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)
 function begin(ids){qz={ids:mix(ids),n:0,ans:[],ord:ids.map(()=>mix([0,1,2,3]))};play=!still;show()}
 function show(){const q=qz&&BANK[qz.ids[qz.n]];if(q){done=qz.ans[qz.n]??null;if(q.c!==undefined){load(q.c);breath=true}}ui()}
 function quizUI(){const el=$('quiz'),q=qz&&BANK[qz.ids[qz.n]],tr=!!q&&q.c!==undefined;document.querySelector('.view').hidden=!tr;$('play').hidden=$('speed').hidden=$('breath').hidden=!tr;
- if(!qz){const n=38,t=11;el.innerHTML=`<h2>Test yourself</h2><p>The 10-question quiz is free. Every answer comes with an explanation.</p><button class="go" data-go="free">Start free quiz, 10 questions</button>`+[`Full quiz, ${n} questions`,`Read the traces, ${t} questions`,`Knowledge and cases, ${n-t} questions`].map(x=>`<button class="lq" data-pro="${x}">${LOCK}<span>${x}<br><small class="buy">Buy Pro</small></span></button>`).join('');return}
+ if(!qz){const n=38,t=11;el.innerHTML=`<h2>Test yourself</h2><p>The 10-question quiz is free. Every answer comes with an explanation.</p><button class="go" data-go="free">Start free quiz, 10 questions</button>`+[`Full quiz, ${n} questions`,`Read the traces, ${t} questions`,`Knowledge and cases, ${n-t} questions`].map(x=>`<button class="lq" data-pro="${x}">${LOCK}<span>${x}<br><small class="buy"></small></span></button>`).join('');return}
  const T=qz.ids.length,said=j=>qz.ans[j]!==undefined&&qz.ans[j]!==null;
  if(!q){const bad=qz.ids.filter((_,j)=>said(j)&&qz.ans[j]!==0),left=qz.ids.filter((_,j)=>!said(j)).length,ok=T-bad.length-left;el.innerHTML=`<h2>You scored ${ok} of ${T}</h2><p>${left?`You left ${left} unanswered. `:''}${bad.length?'Look over the ones you missed, then try them again.':left?'':'Every answer was right.'}</p>${left?'<button class="go" data-go="left">Answer the rest</button>':''}${qz.ids.map((b,j)=>said(j)&&qz.ans[j]!==0?`<div class="miss"><b>${j+1}. ${BANK[b].c!==undefined?'Trace: '+C[BANK[b].c].n:BANK[b].q}</b><p>${BANK[b].c!==undefined?'':'Answer: '+BANK[b].o[0]+'. '}${BANK[b].e}</p></div>`:'').join('')}${bad.length&&!left?'<button class="go" data-go="miss">Retry missed questions</button>':''}<button data-go="back">Back to questions</button><button data-go="new">Finish</button>`;return}
  const see=q.c??q.s;
@@ -245,14 +251,14 @@ function quizUI(){const el=$('quiz'),q=qz&&BANK[qz.ids[qz.n]],tr=!!q&&q.c!==unde
 function goStep(n){step=n;clock=LS[n].t;play=!still&&(n===0||n===LS.length-1);ui()}
 $('tabs').onclick=e=>{const m=e.target.dataset.m;if(m)go(m)};
 $('back').onclick=()=>goStep(Math.max(0,step-1));$('fwd').onclick=()=>{if(step===LS.length-1){step=0;go('conditions',1)}else goStep(step+1)};
-const pro=t=>{$('prow').textContent=t;$('proa').innerHTML=BUY?`<a href="${BUY}">Buy Pro</a>`:'<p class="soon">Pro is not on sale yet.</p>';$('pro').showModal()};$('prox').onclick=()=>$('pro').close();$('pro').onclick=e=>{if(e.target===$('pro'))$('pro').close()};
-const proC=j=>pro(C[j].n+' is part of Pro. You also get:');
-$('cond').onclick=()=>{const F=ORD.filter(free),K=ORD.filter(j=>!free(j));$('listb').innerHTML=`<h3>Free</h3>${F.map(j=>`<button data-j="${j}" ${j===i?'aria-current="true"':''}><span>${C[j].n}</span></button>`).join('')}<h3>Locked, ${K.length} conditions in Pro</h3>${K.map(j=>`<button class="locked" data-j="${j}">${LOCK}<span>${C[j].n}</span><small class="buy">Buy Pro</small></button>`).join('')}`;$('list').showModal();$('list').scrollTop=0};
+const pro=(t,name,kind)=>{const ul=$('pro').querySelector('ul');if(PRO){$('proh').textContent='Coming soon';$('prow').textContent=(name||'This')+' is coming to the JVP Lab soon. As a Pro member you will get it automatically.';ul.hidden=true;$('proa').innerHTML='';$('prox').textContent='OK';$('pro').showModal();return}if(UPG){UPG(name||'JVP Lab Pro',kind==='quiz'?{title:'is a Pro quiz',sub:PRO_SUB}:{sub:PRO_SUB});return}$('proh').textContent='Buy Pro';ul.hidden=false;$('prox').textContent='Keep using the free version';$('prow').textContent=t;$('proa').innerHTML=BUY?`<a href="${BUY}">Buy Pro</a>`:'<p class="soon">Pro is not on sale yet.</p>';$('pro').showModal()};$('prox').onclick=()=>$('pro').close();$('pro').onclick=e=>{if(e.target===$('pro'))$('pro').close()};
+const proC=j=>pro(C[j].n+' is part of Pro. You also get:',C[j].n);
+$('cond').onclick=()=>{const F=ORD.filter(free),K=ORD.filter(j=>!free(j));$('listb').innerHTML=`<h3>Free</h3>${F.map(j=>`<button data-j="${j}" ${j===i?'aria-current="true"':''}><span>${C[j].n}</span></button>`).join('')}<h3>Locked, ${K.length} conditions in Pro</h3>${K.map(j=>`<button class="locked" data-j="${j}">${LOCK}<span>${C[j].n}</span><small class="buy"></small></button>`).join('')}`;$('list').showModal();$('list').scrollTop=0};
 $('listx').onclick=()=>$('list').close();$('list').onclick=e=>{if(e.target===$('list'))return $('list').close();const B=e.target.closest('[data-j]');if(!B)return;const j=+B.dataset.j;$('list').close();if(free(j)){load(j);ui()}else proC(j)};
-const hop=d=>{const F=ORD.filter(free);if(d>0&&i===F[F.length-1])return pro('That was the last free condition. Pro adds:');load(F[(F.indexOf(i)+d+F.length)%F.length]);ui()};$('prev').onclick=()=>hop(-1);$('nxt').onclick=()=>hop(1);
+const hop=d=>{const F=ORD.filter(free);if(d>0&&i===F[F.length-1]&&!PRO)return pro('That was the last free condition. Pro adds:','More JVP conditions');load(F[(F.indexOf(i)+d+F.length)%F.length]);ui()};$('prev').onclick=()=>hop(-1);$('nxt').onclick=()=>hop(1);
 $('reset').onclick=()=>{load(i);ui()};$('cmp').onchange=e=>{cmp=+e.target.value;ui()};
 $('play').onclick=()=>{play=!play;ui()};$('breath').onclick=()=>{breath=!breath;ui()};$('speed').onclick=()=>{sp=(sp+1)%SP.length;ui()};
-$('quiz').onclick=e=>{const B=e.target.closest('button');if(!B||B.disabled)return;if(B.dataset.pro)return pro(B.dataset.pro.split(',')[0]+' is part of Pro. You also get:');const g=B.dataset.go;
+$('quiz').onclick=e=>{const B=e.target.closest('button');if(!B||B.disabled)return;if(B.dataset.pro){const x=B.dataset.pro.split(',')[0];return pro(x+' is part of Pro. You also get:',x,'quiz')}const g=B.dataset.go;
  if(B.dataset.a){done=qz.ans[qz.n]=+B.dataset.a;ui();document.querySelector('.exp').scrollIntoView({block:'center'});return}
  if(B.dataset.see)return go('conditions',+B.dataset.see);
  if(B.dataset.n)qz.n=+B.dataset.n;else if(g==='next')qz.n++;else if(g==='back')qz.n--;else if(g==='left')qz.n=qz.ids.findIndex((_,j)=>(qz.ans[j]??null)===null);
