@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { SvgXml } from 'react-native-svg';
 import { useAuth } from '../../context/AuthContext';
+import { hardReload } from '../../components/UpdateBanner';
 import { useTheme } from '../../theme/ThemeContext';
 import { useBreakpoint } from '../../theme/responsive';
 import { FONTS, usePalette } from './aarambhPalette';
@@ -176,10 +177,10 @@ export default function ModelsHomeScreen({ navigation }) {
 
       {/* nav */}
       <View style={[s.nav, { backgroundColor: c.bg, borderBottomColor: c.line }]}>
-        <View style={[wrap, s.navRow]}>
-          <Pressable style={s.brand} onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} accessibilityLabel="Aarambh home">
-            <SvgXml xml={BRAND_SVG} width={34} height={34} />
-            <Text numberOfLines={1} style={D({ fontWeight: '800', fontSize: 22, flexShrink: 1 })}>Aarambh</Text>
+        <View style={[wrap, s.navRow, xs && { gap: 8 }]}>
+          <Pressable style={[s.brand, xs && { gap: 7 }]} onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} accessibilityLabel="Aarambh home">
+            <SvgXml xml={BRAND_SVG} width={xs ? 28 : 34} height={xs ? 28 : 34} />
+            <Text numberOfLines={1} style={D({ fontWeight: '800', fontSize: xs ? 19 : 22, flexShrink: 0 })}>Aarambh</Text>
             {!xs ? <Text style={{ fontFamily: FONTS.deva, fontSize: 15, color: c.muted }}>आरम्भ</Text> : null}
           </Pressable>
           <View style={[s.navlinks, xs && { gap: 2 }]}>
@@ -190,11 +191,13 @@ export default function ModelsHomeScreen({ navigation }) {
             <NavLink label="Pricing" onPress={() => scrollTo('pricing')} compact={xs} />
             <ThemeButton compact={xs} />
             {user ? (
-              <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
+              <Pressable onPress={() => setMenuOpen((o) => !o)} style={[s.avatar, xs && { padding: 2 }, { borderColor: c.line, backgroundColor: c.surface }]} accessibilityLabel="Account">
                 <LinearGradient colors={[c.sun, c.rose]} style={s.ini}>
                   <Text style={{ color: '#fff', fontWeight: '800' }}>{(user.name || 'S').trim()[0].toUpperCase()}</Text>
                 </LinearGradient>
-                <PlanBadge pro={isPro} />
+                {/* on small phones the plan pill pushes the brand name into "Aara…";
+                    the plan is still shown in the account menu */}
+                {!xs ? <PlanBadge pro={isPro} /> : null}
               </Pressable>
             ) : (
               <Pressable onPress={() => navigation.navigate('Login')} style={[s.loginbtn, xs && { paddingHorizontal: 12, paddingVertical: 7 }, { backgroundColor: c.ink }]}>
@@ -258,12 +261,15 @@ export default function ModelsHomeScreen({ navigation }) {
         {/* hero */}
         <View style={[s.hero, { borderBottomColor: c.line }]}>
           <LinearGradient colors={[c.heroA, c.bg, c.heroB]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.4 }} style={StyleSheet.absoluteFill} />
-          <View style={[wrap, s.heroWrap, wide && s.heroWide]}>
+          <View style={[wrap, s.heroWrap, sm && { paddingTop: 20, paddingBottom: 32 }, wide && s.heroWide]}>
             <View style={wide ? { flex: 1.1 } : null}>
-              <View style={[s.kicker, { backgroundColor: c.surface, borderColor: c.line }]}>
-                <Text style={T({ fontSize: 14 })}>
-                  <Text style={{ color: c.sun, fontWeight: '700' }}>●</Text> A new way of MBBS study
-                </Text>
+              <View style={[s.kickerRow, xs && { gap: 6 }]}>
+                <View style={[s.kicker, xs && { paddingHorizontal: 10 }, { backgroundColor: c.surface, borderColor: c.line, flexShrink: 1 }]}>
+                  <Text numberOfLines={1} style={T({ fontSize: xs ? 12.5 : 14 })}>
+                    <Text style={{ color: c.sun, fontWeight: '700' }}>●</Text> A new way of MBBS study
+                  </Text>
+                </View>
+                {Platform.OS === 'web' ? <UpdateNowButton compact={xs} short={width < 400} /> : null}
               </View>
               <Text style={D({ fontSize: Math.max(38, Math.min(72, width * 0.072)), fontWeight: '800', lineHeight: Math.max(38, Math.min(72, width * 0.072)) * 1.02, marginTop: 16, marginBottom: 14 })}>
                 Don’t just read medicine. <Text style={{ color: c.sun }}>Watch it </Text>
@@ -674,6 +680,33 @@ function SignupMarquee({ onPress }) {
   );
 }
 
+// Web only: clears any cached copy of the site and reloads onto the latest deploy
+// (same routine the automatic UpdateBanner uses).
+function UpdateNowButton({ compact, short }) {
+  const { c } = usePalette();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Pressable
+      onPress={() => {
+        if (busy) return;
+        setBusy(true);
+        hardReload();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Update to latest version"
+      style={({ hovered }) => [s.updateBtn, compact && { paddingHorizontal: 10, gap: 5 }, { backgroundColor: c.ink, opacity: busy ? 0.7 : hovered ? 0.88 : 1 }]}
+    >
+      <Svg width={compact ? 12 : 14} height={compact ? 12 : 14} viewBox="0 0 24 24" fill="none" stroke={c.bg} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <Path d="M21 3v6h-6" />
+      </Svg>
+      <Text numberOfLines={1} style={{ color: c.bg, fontSize: compact ? 12.5 : 13.5, fontWeight: '700', fontFamily: FONTS.body }}>
+        {busy ? 'Updating…' : short ? 'Update to latest' : 'Update to latest version'}
+      </Text>
+    </Pressable>
+  );
+}
+
 function NavLink({ label, onPress, compact }) {
   const { c } = usePalette();
   const [hover, setHover] = useState(false);
@@ -869,6 +902,8 @@ const s = StyleSheet.create({
   hero: { borderBottomWidth: 1, overflow: 'hidden' },
   heroWrap: { gap: 26, paddingTop: 42, paddingBottom: 46 },
   heroWide: { flexDirection: 'row', alignItems: 'center', paddingTop: 64, paddingBottom: 70 },
+  kickerRow: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: 8 },
+  updateBtn: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12, ...Platform.select({ web: { cursor: 'pointer' }, default: {} }) },
   kicker: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12 },
   ctas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   trust: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 8, marginTop: 22 },

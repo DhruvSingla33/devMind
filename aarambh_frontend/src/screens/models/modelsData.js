@@ -48,8 +48,8 @@ export const MODELS = [
     tips: ['Choose a condition (🔒 ones are Pro)', 'Tap different leads above the monitor', 'Scroll down for beat anatomy and the 12‑lead'],
   },
   {
-    // JVP Lab — standalone HTML at /labs/jvp.html. 4 conditions + the 10-question quiz
-    // are free; the rest are locked inside the HTML itself (it has no aarambhLock hook yet).
+    // JVP Lab — standalone HTML at /labs/jvp.html (built from "JVP model Pro"). 4 conditions
+    // + the 10-question quiz are free; aarambhLock(pro) unlocks all 18 conditions and every quiz.
     id: 'jvp', part: true, name: 'JVP Lab', subj: 'Medicine · Cardiology', thumb: 'jvp', img: require('../../images/models/jvp.png'), imgBg: '#000000', live: true,
     desc: 'Watch the a, c and v waves and x and y descents rise and fall with a moving heart, then compare TR, tamponade, complete heart block and more.',
     feat: ['Animation', 'Quiz', 'Conditions'],

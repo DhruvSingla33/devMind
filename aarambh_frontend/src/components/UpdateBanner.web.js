@@ -49,7 +49,8 @@ async function liveBuild() {
 }
 
 // Throw away anything that could serve the old site again, then reload.
-async function hardReload() {
+// Also used by the "Update to latest version" button on the home hero.
+export async function hardReload() {
   try {
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
