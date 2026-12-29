@@ -8,9 +8,6 @@ const REFRESH_TOKEN_KEY = 'aarambh_refresh_token';
 // user is Pro instantly, without waiting on /me — and so a transient /me failure
 // never downgrades a Pro user to "free" (which would lock every Pro model).
 const USER_KEY = 'aarambh_user';
-// How the current session signed in: 'google' | 'password' | 'otp' | 'signup'.
-// Lets the app ask for a mobile number only after Google Sign-In (PhonePrompt).
-export const SIGN_IN_METHOD_KEY = 'aarambh_sign_in_method';
 
 // expo-secure-store wraps Keychain/Keystore, which don't exist on web — its
 // web shim doesn't implement these methods at all (throws instead of
@@ -56,23 +53,6 @@ export async function getCachedUser() {
 
 export async function clearUser() {
   await deleteItem(USER_KEY);
-  await deleteItem(SIGN_IN_METHOD_KEY);
-}
-
-export async function saveSignInMethod(method) {
-  try {
-    await setItem(SIGN_IN_METHOD_KEY, method);
-  } catch {
-    /* non-critical */
-  }
-}
-
-export async function getSignInMethod() {
-  try {
-    return (await getItem(SIGN_IN_METHOD_KEY)) || null;
-  } catch {
-    return null;
-  }
 }
 
 export async function clearTokens() {
@@ -80,5 +60,4 @@ export async function clearTokens() {
   await deleteItem(REFRESH_TOKEN_KEY);
   // Tokens and the cached profile die together.
   await deleteItem(USER_KEY);
-  await deleteItem(SIGN_IN_METHOD_KEY);
 }

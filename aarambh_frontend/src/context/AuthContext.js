@@ -5,18 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Crypto from 'expo-crypto';
 import { GOOGLE_CLIENT_ID } from '../api/config';
 import * as authApi from '../api/auth.api';
-import {
-  saveTokens,
-  clearTokens,
-  getAccessToken,
-  saveUser,
-  getCachedUser,
-  clearUser,
-  saveSignInMethod,
-  getSignInMethod,
-  SIGN_IN_METHOD_KEY,
-} from '../utils/tokenStorage';
-import { SIGN_IN_METHODS } from '../components/phonePromptPolicy';
+import { saveTokens, clearTokens, getAccessToken, saveUser, getCachedUser, clearUser } from '../utils/tokenStorage';
 import { setSessionExpiredHandler } from '../api/client';
 import { trackVisit } from '../utils/visitor';
 
@@ -30,17 +19,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
   const [authError, setAuthError] = useState(null);
-  // How this session signed in (see phonePromptPolicy). Persisted with the
-  // tokens so a reload still knows; null for sessions from before it existed.
-  const [signInMethod, setSignInMethod] = useState(null);
-
-  // Store tokens + record the sign-in method, then set the user.
-  const startSession = useCallback(async (result, method) => {
-    await saveTokens(result);
-    await saveSignInMethod(method);
-    setSignInMethod(method);
-    setUser(result.user);
-  }, []);
 
   // A fresh nonce per app session ties the returned Google id_token to this
   // auth request, guarding against replay. Generated synchronously so it's
@@ -70,7 +48,6 @@ export function AuthProvider({ children }) {
       try {
         const token = await getAccessToken();
         if (!token) return;
-        setSignInMethod(await getSignInMethod());
         // Hydrate instantly from the last-known profile so a hard refresh knows
         // the user is Pro right away — no blank/locked flash while /me is in
         // flight, and no downgrade to "free" if /me fails transiently.
@@ -88,7 +65,6 @@ export function AuthProvider({ children }) {
           // so the Pro user stays unlocked and the next reload can retry.
           if (error?.response?.status === 401) {
             await clearTokens();
-            setSignInMethod(null);
             setUser(null);
           }
         }
@@ -128,11 +104,9 @@ export function AuthProvider({ children }) {
       try {
         const token = await getAccessToken();
         if (!token) {
-          setSignInMethod(null);
           apply(null);
           return;
         }
-        setSignInMethod(await getSignInMethod());
         const cached = await getCachedUser();
         if (cached) apply(cached);
         try {
@@ -152,7 +126,7 @@ export function AuthProvider({ children }) {
       if (e.persisted) resync();
     };
     const onStorage = (e) => {
-      if (e.key === null || e.key === 'aarambh_access_token' || e.key === 'aarambh_user' || e.key === SIGN_IN_METHOD_KEY) resync();
+      if (e.key === null || e.key === 'aarambh_access_token' || e.key === 'aarambh_user') resync();
     };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('pageshow', onPageShow);
@@ -166,10 +140,7 @@ export function AuthProvider({ children }) {
 
   // Log the user out automatically if the refresh token is ever rejected.
   useEffect(() => {
-    setSessionExpiredHandler(() => {
-      setSignInMethod(null);
-      setUser(null);
-    });
+    setSessionExpiredHandler(() => setUser(null));
   }, []);
 
   // Record a site visit on load and whenever auth state changes. Logged-out
@@ -185,13 +156,14 @@ export function AuthProvider({ children }) {
       (async () => {
         try {
           const result = await authApi.googleAuth(response.params.id_token);
-          await startSession(result, SIGN_IN_METHODS.GOOGLE);
+          await saveTokens(result);
+          setUser(result.user);
         } catch (error) {
           setAuthError(error);
         }
       })();
     }
-  }, [response, startSession]);
+  }, [response]);
 
   const requestGoogleSignIn = useCallback(() => {
     if (!GOOGLE_CLIENT_ID) {
@@ -204,9 +176,10 @@ export function AuthProvider({ children }) {
 
   const loginWithPassword = useCallback(async (email, password) => {
     const result = await authApi.login({ email, password });
-    await startSession(result, SIGN_IN_METHODS.PASSWORD);
+    await saveTokens(result);
+    setUser(result.user);
     return result.user;
-  }, [startSession]);
+  }, []);
 
   // Signup step 1: email an OTP for the name/phone/email (no account yet).
   const requestSignupOtp = useCallback(
@@ -224,17 +197,19 @@ export function AuthProvider({ children }) {
   // Signup step 3: submit the password, create the account and start the session.
   const completeSignup = useCallback(async (payload) => {
     const result = await authApi.signupVerify(payload);
-    await startSession(result, SIGN_IN_METHODS.SIGNUP);
+    await saveTokens(result);
+    setUser(result.user);
     return result.user;
-  }, [startSession]);
+  }, []);
 
   const requestOtp = useCallback((target, purpose = 'login') => authApi.sendOtp({ target, purpose }), []);
 
   const confirmOtp = useCallback(async (target, otpCode, purpose = 'login', name, phone) => {
     const result = await authApi.verifyOtp({ target, otpCode, purpose, name, phone });
-    await startSession(result, SIGN_IN_METHODS.OTP);
+    await saveTokens(result);
+    setUser(result.user);
     return result.user;
-  }, [startSession]);
+  }, []);
 
   // Unlike confirmOtp, this never logs the user in — it only verifies the
   // reset_password OTP and sets a new password. The caller sends the user
@@ -267,7 +242,6 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await clearTokens();
-    setSignInMethod(null);
     setUser(null);
   }, []);
 
@@ -276,7 +250,6 @@ export function AuthProvider({ children }) {
       user,
       isAuthenticated: !!user,
       isBootstrapping,
-      signInMethod,
       loginWithPassword,
       requestSignupOtp,
       verifySignupOtp,
@@ -295,7 +268,6 @@ export function AuthProvider({ children }) {
     [
       user,
       isBootstrapping,
-      signInMethod,
       loginWithPassword,
       requestSignupOtp,
       verifySignupOtp,

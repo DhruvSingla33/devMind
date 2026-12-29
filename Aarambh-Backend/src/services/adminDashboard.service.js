@@ -175,6 +175,7 @@ export const getOverview = async () => {
   const [
     active7d,
     active30d,
+    profilesCompleted,
     revenueByTypeAgg,
     testAttemptsTotal,
     testAttemptsCompleted,
@@ -189,6 +190,7 @@ export const getOverview = async () => {
   ] = await Promise.all([
     User.countDocuments({ lastLoginAt: { $gte: daysAgo(7) } }),
     User.countDocuments({ lastLoginAt: { $gte: daysAgo(30) } }),
+    User.countDocuments({ role: ROLES.STUDENT, profileCompletedAt: { $ne: null } }),
     Payment.aggregate([
       { $match: { status: 'paid' } },
       { $group: { _id: '$type', revenue: { $sum: '$amount' }, count: { $sum: 1 } } },
@@ -245,6 +247,7 @@ export const getOverview = async () => {
       active30d,
       emailVerified,
       phoneVerified,
+      profilesCompleted,
       byProvider: byProvider.reduce(
         (acc, cur) => ({ ...acc, [cur._id || 'unknown']: cur.count }),
         {}
@@ -344,6 +347,10 @@ export const listUsers = async (q = {}) => {
   if (q.role) filter.role = q.role;
   if (q.plan) filter.plan = q.plan;
   if (q.authProvider) filter.authProvider = q.authProvider;
+  if (q.userType) filter.userType = q.userType;
+  if (q.yearOfStudy) filter.yearOfStudy = q.yearOfStudy;
+  if (q.profile === 'complete') filter.profileCompletedAt = { $ne: null };
+  if (q.profile === 'incomplete') filter.profileCompletedAt = null;
   if (q.verified === 'true') filter.isEmailVerified = true;
   if (q.verified === 'false') filter.isEmailVerified = false;
 

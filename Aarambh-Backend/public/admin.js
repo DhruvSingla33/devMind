@@ -187,6 +187,7 @@
       html += statCard("New today", u.newToday, u.new7d + " in 7d · " + u.new30d + " in 30d");
       html += statCard("Active users", u.active7d, "7d · " + u.active30d + " in 30d (by last login)");
       html += statCard("Email verified", u.emailVerified, u.phoneVerified + " phone verified");
+      html += statCard("Profiles completed", u.profilesCompleted || 0, "of " + u.students + " students");
       html += statCard("Admins", u.admins, "");
       html += statCard("By signup method",
         (prov.local || 0) + " / " + (prov.google || 0) + " / " + (prov.phone || 0),
@@ -244,10 +245,24 @@
   }
 
   // ---------- users ----------
+  // Labels for the "Complete your profile" answers (keys match the backend's
+  // USER_TYPES / YEARS_OF_STUDY in src/constants/app.constants.js).
+  var USER_TYPE_LABELS = {
+    medical_student: "Medical Student (MBBS/MD)", nursing_student: "Nursing Student",
+    doctor: "Doctor / Medical Professional", allied_health: "Allied Health Student", other: "Other",
+  };
+  var YEAR_LABELS = {
+    "1st": "1st Year", "2nd": "2nd Year", "3rd": "3rd Year", "4th": "4th Year", "5th": "5th Year",
+    internship: "Internship", postgraduate: "Postgraduate", na: "Not Applicable",
+  };
+  function userTypeLabel(u) { return u.userType ? (USER_TYPE_LABELS[u.userType] || u.userType) : ""; }
+  function yearLabel(u) { return u.yearOfStudy ? (YEAR_LABELS[u.yearOfStudy] || u.yearOfStudy) : ""; }
+  function orDash(v) { return v ? esc(v) : '<span class="muted">—</span>'; }
   var uPage = 1;
   function userQuery() {
     var q = "?page=" + uPage + "&limit=20";
     var map = { search: "u-search", role: "u-role", plan: "u-plan", authProvider: "u-auth",
+      profile: "u-profile", userType: "u-type", yearOfStudy: "u-year",
       verified: "u-verified", from: "u-from", to: "u-to" };
     Object.keys(map).forEach(function (key) {
       var v = $(map[key]).value.trim();
@@ -258,10 +273,10 @@
   var lastUsers = [];
   function loadUsers() {
     var tb = $("u-table").querySelector("tbody");
-    tb.innerHTML = '<tr><td colspan="10" class="center">Loading…</td></tr>';
+    tb.innerHTML = '<tr><td colspan="13" class="center">Loading…</td></tr>';
     api("/admin/dashboard/users" + userQuery()).then(function (d) {
       lastUsers = d.items || [];
-      if (!d.items.length) { tb.innerHTML = '<tr><td colspan="10" class="center">No users match these filters.</td></tr>'; }
+      if (!d.items.length) { tb.innerHTML = '<tr><td colspan="13" class="center">No users match these filters.</td></tr>'; }
       else {
         tb.innerHTML = d.items.map(function (u) {
           var planCls = u.plan === "pro" ? "pro" : "free";
@@ -280,6 +295,9 @@
             "<td>" + esc(u.name) + "</td>" +
             "<td>" + (u.email ? esc(u.email) : '<span class="muted">—</span>') + "</td>" +
             "<td>" + (u.phone ? esc(u.phone) : '<span class="muted">—</span>') + "</td>" +
+            "<td>" + orDash(userTypeLabel(u)) + "</td>" +
+            "<td>" + orDash(yearLabel(u)) + "</td>" +
+            "<td>" + orDash(u.country) + "</td>" +
             "<td>" + pill(u.role, u.role) + "</td>" +
             "<td>" + pill(u.plan || "free", planCls) + "</td>" +
             "<td>" + esc(u.authProvider) + "</td>" +
@@ -294,7 +312,7 @@
       $("u-page").textContent = "Page " + d.page + " / " + d.pages;
       $("u-prev").disabled = d.page <= 1;
       $("u-next").disabled = d.page >= d.pages;
-    }).catch(function (e) { tb.innerHTML = '<tr><td colspan="10" class="center">' + esc(e.message) + "</td></tr>"; });
+    }).catch(function (e) { tb.innerHTML = '<tr><td colspan="13" class="center">' + esc(e.message) + "</td></tr>"; });
   }
   // Delegated handler for the per-row "View" buttons.
   $("u-table").addEventListener("click", function (e) {
@@ -303,7 +321,7 @@
   });
   $("u-apply").addEventListener("click", function () { uPage = 1; loadUsers(); });
   $("u-reset").addEventListener("click", function () {
-    ["u-search", "u-role", "u-plan", "u-auth", "u-verified", "u-from", "u-to"].forEach(function (id) { $(id).value = ""; });
+    ["u-search", "u-role", "u-plan", "u-auth", "u-profile", "u-type", "u-year", "u-verified", "u-from", "u-to"].forEach(function (id) { $(id).value = ""; });
     uPage = 1; loadUsers();
   });
   $("u-search").addEventListener("keydown", function (e) { if (e.key === "Enter") { uPage = 1; loadUsers(); } });
@@ -451,6 +469,12 @@
       h += box("Signed up", u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—");
       h += box("Last login", u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : "—");
       h += "</div>";
+      h += '<div class="section-title">Profile details</div><div class="kv">';
+      h += box("Describes them", userTypeLabel(u) || "—");
+      h += box("Year of study", yearLabel(u) || "—");
+      h += box("Country", u.country || "—");
+      h += box("Profile completed", u.profileCompletedAt ? new Date(u.profileCompletedAt).toLocaleString() : "Not yet");
+      h += "</div>";
       h += '<div class="section-title">Activity</div><div class="kv">';
       h += box("Total paid", money(t.totalPaid));
       h += box("Payments", t.payments);
@@ -495,9 +519,11 @@
   $("u-export").addEventListener("click", function () {
     if (!lastUsers.length) return;
     downloadCsv("users.csv",
-      ["Name", "Email", "Phone", "Role", "Plan", "Auth", "EmailVerified", "SignedUp", "LastLogin"],
+      ["Name", "Email", "Phone", "Describes", "YearOfStudy", "Country", "ProfileCompleted",
+        "Role", "Plan", "Auth", "EmailVerified", "SignedUp", "LastLogin"],
       lastUsers.map(function (u) {
-        return [u.name, u.email || "", u.phone || "", u.role, u.plan || "free", u.authProvider,
+        return [u.name, u.email || "", u.phone || "", userTypeLabel(u), yearLabel(u), u.country || "",
+          u.profileCompletedAt || "", u.role, u.plan || "free", u.authProvider,
           u.isEmailVerified ? "yes" : "no", u.createdAt || "", u.lastLoginAt || ""];
       }));
   });

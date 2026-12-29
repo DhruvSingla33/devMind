@@ -24,6 +24,31 @@ export const ROLES = {
   MENTOR: 'mentor',
 };
 
+// "Complete your profile" details every student fills in after signing in.
+// Keys are stored in the DB; labels are what the app and admin panel show.
+export const USER_TYPES = {
+  medical_student: 'Medical Student (MBBS/MD)',
+  nursing_student: 'Nursing Student',
+  doctor: 'Doctor / Medical Professional',
+  allied_health: 'Allied Health Student',
+  other: 'Other',
+};
+
+export const YEARS_OF_STUDY = {
+  '1st': '1st Year',
+  '2nd': '2nd Year',
+  '3rd': '3rd Year',
+  '4th': '4th Year',
+  '5th': '5th Year',
+  internship: 'Internship',
+  postgraduate: 'Postgraduate',
+  na: 'Not Applicable',
+};
+
+// A profile is complete once it has all of these (name is always set).
+export const isProfileComplete = (u) =>
+  !!(u && u.phone && u.userType && u.country && u.yearOfStudy);
+
 export const AUTH_PROVIDERS = {
   LOCAL: 'local',
   GOOGLE: 'google',

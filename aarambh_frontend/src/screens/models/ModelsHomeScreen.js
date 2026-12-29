@@ -47,6 +47,7 @@ const LEGAL_LINKS = [
   { label: 'Cancellation & Refund', url: '/legal/refund.html' },
   { label: 'Shipping & Exchange', url: '/legal/shipping.html' },
   { label: 'Contact Us', url: '/legal/contact.html' },
+  { label: 'Delete account', url: '/legal/delete-account.html' },
 ];
 const MAX_W = 1160;
 

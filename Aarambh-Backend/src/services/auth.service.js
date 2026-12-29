@@ -1,7 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import { User } from '../models/user.model.js';
 import { ApiError } from '../utils/ApiError.js';
-import { HTTP_STATUS, AUTH_PROVIDERS } from '../constants/app.constants.js';
+import { HTTP_STATUS, AUTH_PROVIDERS, isProfileComplete } from '../constants/app.constants.js';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from './jwt.service.js';
 import { phoneCandidates } from '../utils/phone.js';
 import { TRIAL_ENABLED, trialExpiry } from '../constants/plans.js';
@@ -198,7 +198,10 @@ export const updateProfileService = async ({ userId, ...fields }) => {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, 'User not found');
   }
 
-  const ALLOWED = ['name', 'phone', 'classLevel', 'targetExam', 'targetYear', 'institute'];
+  const ALLOWED = [
+    'name', 'phone', 'classLevel', 'targetExam', 'targetYear', 'institute',
+    'userType', 'country', 'yearOfStudy',
+  ];
 
   if (fields.phone && fields.phone !== user.phone) {
     const existingPhone = await User.findOne({
@@ -215,6 +218,12 @@ export const updateProfileService = async ({ userId, ...fields }) => {
       user[key] = fields[key];
     }
   });
+
+  // First time every "Complete your profile" detail is present, stamp it so the
+  // app stops asking and the admin panel can tell complete from incomplete.
+  if (!user.profileCompletedAt && isProfileComplete(user)) {
+    user.profileCompletedAt = new Date();
+  }
 
   await user.save();
 

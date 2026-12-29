@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { ROLES, AUTH_PROVIDERS } from '../constants/app.constants.js';
+import { ROLES, AUTH_PROVIDERS, USER_TYPES, YEARS_OF_STUDY } from '../constants/app.constants.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -47,6 +47,26 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: [120, 'Institute name cannot exceed 120 characters'],
       default: '',
+    },
+    // "Complete your profile" details (asked once after sign-in, any method).
+    userType: {
+      type: String,
+      enum: Object.keys(USER_TYPES),
+    },
+    country: {
+      type: String,
+      trim: true,
+      maxlength: [60, 'Country cannot exceed 60 characters'],
+    },
+    yearOfStudy: {
+      type: String,
+      enum: Object.keys(YEARS_OF_STUDY),
+    },
+    // Set the first time the profile has every required detail; null = the app
+    // still shows the "Complete your profile" page.
+    profileCompletedAt: {
+      type: Date,
+      default: null,
     },
     password: {
       type: String,

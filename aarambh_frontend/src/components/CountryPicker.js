@@ -136,19 +136,27 @@ export function PhoneField({
 }
 
 // Standalone full-width country field (flag + name + dial), kept for any screen
-// that wants to pick a country on its own.
-export default function CountryPicker({ label = 'Country', value, onChange }) {
+// that wants to pick a country on its own. With `placeholder`, an empty value
+// shows that text instead of defaulting to the first country; `showDial={false}`
+// hides the "(+91)" part when the field is about where you live, not a phone.
+export default function CountryPicker({ label = 'Country', value, onChange, placeholder, showDial = true }) {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const selected = getCountry(value);
+  const empty = !value && !!placeholder;
 
   return (
     <View style={styles.wrapper}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <Pressable style={styles.field} onPress={() => setOpen(true)}>
-        <Text style={styles.value}>
-          {selected.flag}  {selected.name}  (+{selected.dial})
-        </Text>
+        {empty ? (
+          <Text style={[styles.value, { color: colors.textMuted }]}>{placeholder}</Text>
+        ) : (
+          <Text style={styles.value}>
+            {selected.flag}  {selected.name}{showDial ? `  (+${selected.dial})` : ''}
+          </Text>
+        )}
         <Text style={styles.chevron}>▾</Text>
       </Pressable>
 

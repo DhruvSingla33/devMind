@@ -1,5 +1,5 @@
 import Joi from 'joi';
-import { OTP_PURPOSE } from '../constants/app.constants.js';
+import { OTP_PURPOSE, USER_TYPES, YEARS_OF_STUDY } from '../constants/app.constants.js';
 
 export const signupSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100).required().messages({
@@ -84,6 +84,15 @@ export const updateProfileSchema = Joi.object({
   targetExam: Joi.string().trim().allow('').max(60),
   targetYear: Joi.number().integer().min(2000).max(2100).allow(null),
   institute: Joi.string().trim().allow('').max(120),
+  userType: Joi.string().valid(...Object.keys(USER_TYPES)).messages({
+    'any.only': 'Choose what best describes you',
+  }),
+  country: Joi.string().trim().min(2).max(60).messages({
+    'string.min': 'Choose your country',
+  }),
+  yearOfStudy: Joi.string().valid(...Object.keys(YEARS_OF_STUDY)).messages({
+    'any.only': 'Choose your year of study',
+  }),
 })
   .min(1)
   .messages({ 'object.min': 'Provide at least one field to update' });
